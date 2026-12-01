@@ -17,12 +17,10 @@
           />
       }
     </span>
-    <span class="river-exp-value">
-      <input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
+    <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
         [maxLength]="4" [valueAsNumber]="quantity" [min]="min"
         [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"
-        (change)="quantityChanged($event)"/> EXP
-    </span>
+        (change)="quantityChanged($event)"/><span class="river-exp-unit"> EXP</span></span>
   </div>
 </ng-template>
 

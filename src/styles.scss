@@ -82,3 +82,13 @@ label {
     text-align: right;
     white-space: nowrap;
 }
+
+.river-exp-value-with-unit {
+    display: grid;
+    grid-template-columns: 3rem 2rem;
+    text-align: right;
+}
+
+.river-exp-unit {
+    text-align: left;
+}

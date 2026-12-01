@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PickExpComponent } from './pick-exp.component';
 import { AppModule } from '../../app.module';
-import { Attribute, Experience, Skill, Statistic, Trait } from '../common';
+import { Attribute, Experience, Skill, Stat, Statistic, Trait } from '../common';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -166,6 +166,40 @@ describe('PickExpComponent', () => {
       { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Military History', Quantity: 10 },
       { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Local Politics', Quantity: 10 }
     ]);
+  });
+
+  it('renders a subskill input when a freeform skill is selected from an OR option', () => {
+    fixture.destroy();
+    fixture = TestBed.createComponent(PickExpComponent);
+    component = fixture.componentInstance;
+    component.count = 1;
+    component.options = [
+      { Kind: Statistic.Skill, Skill: Skill.Art },
+      { Kind: Statistic.Skill, Skill: Skill.Administration }
+    ] as Stat[];
+    component.quantity = 10;
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('app-or-exp select') as HTMLSelectElement;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('app-star-exp input') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    expect(component.isComplete).toBe(false);
+
+    input.value = 'Painting';
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.isComplete).toBe(true);
+    expect(component.experience).toEqual([{
+      Kind: Statistic.Skill,
+      Skill: Skill.Art,
+      Subskill: 'Painting',
+      Quantity: 10
+    }]);
   });
 
   it('shows and hides the configured quantity', () => {

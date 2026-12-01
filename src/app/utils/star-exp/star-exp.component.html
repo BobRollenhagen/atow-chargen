@@ -9,7 +9,7 @@
         [required]="true" [minLength]="1" />
     </span>
     @if (showQuantity) {
-      <span class="river-exp-value">{{ quantity }} EXP</span>
+      <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantity }}</span><span class="river-exp-unit"> EXP</span></span>
     }
   </span>
 }
@@ -24,7 +24,7 @@
         [minLength]="1" />
     </span>
     @if (showQuantity) {
-      <span class="river-exp-value">{{ quantity }} EXP</span>
+      <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantity }}</span><span class="river-exp-unit"> EXP</span></span>
     }
   </span>
 }

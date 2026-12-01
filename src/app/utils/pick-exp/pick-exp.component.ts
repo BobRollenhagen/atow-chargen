@@ -124,11 +124,15 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
       this.needsExtra(firstOption) &&
       this.extraType(firstOption) === 'text';
 
-    this.options.map(opt => JSON.stringify(opt)).forEach(opt => {
+    this.options
+      .map(option => JSON.stringify(this.withSubskillPlaceholder(option)))
+      .forEach(opt => {
       this.maxPickedCounts[opt] = opt in this.maxPickedCounts ? this.maxPickedCounts[opt] + 1 : 1;
     });
     this.indexes.forEach(i => {
-      this.pickedOption[i] = this.isDirectFreeformOption ? this.options[0] : undefined;
+      this.pickedOption[i] = this.isDirectFreeformOption
+        ? this.withSubskillPlaceholder(this.options[0])
+        : undefined;
       this.disabledIndexes[i] = [...this.disabledOptionIndexes];
     });
 
@@ -203,6 +207,7 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
             case Skill.Survival:
             case Skill.Art:
             case Skill.Interest:
+            case Skill.Science:
               if('Subskill' in stat && stat.Subskill instanceof RegExp) return true;
               return !('Subskill' in stat 
                       && typeof stat.Subskill === 'string' 
@@ -274,6 +279,23 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
     return ret;
   }
 
+  private withSubskillPlaceholder(stat: Stat): Stat {
+    if (stat.Kind !== Statistic.Skill || Object.hasOwn(stat, 'Subskill')) return stat;
+    switch (stat.Skill) {
+      case Skill.Language:
+      case Skill.Career:
+      case Skill.Protocol:
+      case Skill.Streetwise:
+      case Skill.Survival:
+      case Skill.Art:
+      case Skill.Interest:
+      case Skill.Science:
+        return { ...stat, Subskill: '*' };
+      default:
+        return stat;
+    }
+  }
+
   
   asOpts(stat:Stat | undefined): Stat[] {
     if(!stat) return [];
@@ -334,8 +356,10 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onPickerChoice(e: Record<'add',Experience[]> & Record<'remove', Experience[]>, index: number) {
-    const added = [...e.add].map<Stat>(item => { return <Stat>{...item}});
-    const removed = [...e.remove].map<Stat>(item => { return <Stat>{...item}});
+    const added = [...e.add].map<Stat>(item =>
+      this.withSubskillPlaceholder(<Stat>{...item}));
+    const removed = [...e.remove].map<Stat>(item =>
+      this.withSubskillPlaceholder(<Stat>{...item}));
     [...added, ...removed].forEach(item => {
       if('Quantity' in item) delete item.Quantity;
     });
@@ -347,8 +371,6 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
       this.cachedSubOptions[index] = this.asOpts(this.pickedOption[index]);
       this.ref.detectChanges();
     }
-
-    this.pickedOption[index] = added[0];
 
     const nonspecial: {
       json: string,

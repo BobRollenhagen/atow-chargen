@@ -5,7 +5,7 @@
     <li>
       <div class="river-exp-row">
         <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
-        <span class="river-exp-value">{{ exp | exp:'amount' }}</span>
+        <span class="river-exp-value river-exp-value-with-unit"><span>{{ exp.Quantity > 0 ? "+" : "" }}{{ exp.Quantity }}</span><span class="river-exp-unit"> EXP</span></span>
       </div>
     </li>
   }

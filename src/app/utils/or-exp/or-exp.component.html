@@ -7,6 +7,6 @@
       </option>
     }
   </select>@if (showQuantity) {
-  <span class="river-exp-value">{{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP</span>
+  <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantity > 0 ? "+" : "" }}{{ quantity }}</span><span class="river-exp-unit"> EXP</span></span>
 }
 </span>

@@ -80,6 +80,7 @@ export class StatPipe implements PipeTransform {
           case Skill.Survival:
           case Skill.Art:
           case Skill.Interest:
+          case Skill.Science:
             const requiredSubskill = 'Subskill' in value
             ? `/${hasSubskillDefined ? value.Subskill : ''}`
             : '/';

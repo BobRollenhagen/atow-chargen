@@ -6,7 +6,7 @@
           [assignedIndex]="i"
           [showLabel]="true"
           [showQuantity]="false"
-          [exp]="asExp(options[0])" />
+          [exp]="asExp(pickedOption[i]!)" />
       } @else {
         <app-or-exp #pickerChoices
           (choice)="onPickerChoice($event, i)"
@@ -37,7 +37,7 @@
       }
     </span>
     @if (showQuantity) {
-      <span class="river-exp-value">{{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP</span>
+      <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantity > 0 ? "+" : "" }}{{ quantity }}</span><span class="river-exp-unit"> EXP</span></span>
     }
   </div>
 </ng-template>

@@ -11,10 +11,13 @@ div {
         width: 3rem;
         min-width: 3rem;
         max-width: 5rem;
+        box-sizing: border-box;
         text-align: right; 
 
         padding-top: 0px;
         margin-top: 0px;
+        margin-left: 0px;
+        margin-right: 0px;
         padding-bottom: 0px;
         margin-bottom: 0px;
         max-height: 18px;
