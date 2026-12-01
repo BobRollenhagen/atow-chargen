@@ -2,9 +2,13 @@
   <h1><label for="toggleVisibilityStage4">Stage 4 - Real Life</label>@if (hasHideButton) {
   <input type="button" title="toggleVisibilityStage4" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage4" name="toggleVisibilityStage4" (click)="toggleVisibility(!visible)"/>
   }</h1>
+  <section class="stage-timeline" aria-label="Stage timeline">
+    <p>Start year: {{currentStartingYear}} - End year: {{stageEndYear ?? 'Not selected'}}</p>
+    <p>Age at completion: {{stageCompletionAge ?? 'Not selected'}}</p>
+  </section>
 }
 <div [hidden]="!visible">
-  @if (!embedded) {
+  @if (!embedded && !currentBackground) {
     <p>Select a background for your character.</p>
   }
 
@@ -27,7 +31,7 @@
     {{ currentBackground ? (currentBackground.Citation | citation) : '' }}
 
     <app-requirement-display [requirement]="currentBackgroundReq" />
-    <h4>Subtotal: {{subtotal}}</h4>
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
     @if (currentBackgroundOptions.length > 0) {
@@ -44,7 +48,7 @@
         {{ currengBackgroundOption ? (currengBackgroundOption.Citation | citation) : '' }}
         <div>
           <app-requirement-display [requirement]="currentBackgroundOptionReq" />
-          <h4>{{currengBackgroundOption.Name}} Subtotal: {{optionSubtotal}}</h4>
+          <h4 class="river-exp-total"><span>{{currengBackgroundOption.Name}} Subtotal: </span><span class="river-exp-value">{{optionSubtotal}}</span></h4>
           <app-exp [values]="fixedOptionExperience" #optionalexp />
         </div>
       }

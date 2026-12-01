@@ -53,15 +53,29 @@ describe('DefaultExpComponent', () => {
     expect(component.defaultExperience).toHaveLength(10);
   });
 
+  it('calculates the subtotal for default experience', () => {
+    expect(component.subtotal).toBe(830);
+  });
+
+  it('includes additional experience in the subtotal', () => {
+    component.additionalExperience = 20;
+
+    expect(component.subtotal).toBe(850);
+  });
+
   it('renders the experience entries and citation', () => {
     const listItems = Array.from(
       fixture.nativeElement.querySelectorAll('li') as NodeListOf<HTMLLIElement>
-    ).map(item => item.textContent?.trim());
+    ).map(item => item.textContent?.replace(/\u200B/g, '').trim());
 
     expect(listItems).toHaveLength(10);
     expect(listItems).toContain('Strength +100 EXP');
     expect(listItems).toContain('Language/English +20 EXP');
     expect(listItems).toContain('Perception +10 EXP');
+    const subtotal = fixture.nativeElement.querySelector('h4') as HTMLElement;
+    const list = fixture.nativeElement.querySelector('ul') as HTMLElement;
+    expect(subtotal.textContent).toBe('Subtotal: 830');
+    expect(subtotal.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('See A Time Of War, pg: 52');
   });
 });

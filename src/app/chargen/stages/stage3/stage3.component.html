@@ -3,8 +3,14 @@
     title="toggleVisibilityStage3" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage3"
     name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />
 }</h1>
+<section class="stage-timeline" aria-label="Stage timeline">
+  <p>Start year: {{currentStartingYear}} - End year: {{stageEndYear ?? 'Not selected'}}</p>
+  <p>Age at completion: {{stageCompletionAge ?? 'Not selected'}}</p>
+</section>
 <div [hidden]="!visible">
-  <p>Select an education background for your character.</p>
+  @if (!currentBackground) {
+    <p>Select an education background for your character.</p>
+  }
 
   <span [class.incomplete]="currentBackground === undefined">
     <form>
@@ -29,7 +35,7 @@
       {{ currentBackground.Citation | citation }}
 
       <app-requirement-display [requirement]="currentBackgroundReq" />
-      <h4>Subtotal: {{ subtotal }}</h4>
+      <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp [values]="fixedBackgroundExperience" #exp
         (choice)="checkForComplete()" (completed)="checkForComplete()" />
       <p>Choose one Basic Field, then optionally add Advanced Fields and a Special Field. A school may provide up to three Fields. For rules {{ EduCitation | citation }}</p>
@@ -54,7 +60,7 @@
           @if (selection.field) {
             <p>This will take {{ fieldDuration(selection.type) }} year{{ fieldDuration(selection.type) === 1 ? '' : 's' }} to complete.</p>
             <app-requirement-display [requirement]="selectedFieldReq(selection)" />
-            <h4>Field XP: {{ fieldSubtotal(selection) }}</h4>
+            <h4 class="river-exp-total"><span>Field XP: </span><span class="river-exp-value">{{ fieldSubtotal(selection) }}</span></h4>
             <app-exp [values]="fieldExperience(selection)" #fieldExp
               (choice)="checkForComplete()" (completed)="checkForComplete()" />
           }

@@ -70,6 +70,7 @@ describe('Stage2Component', () => {
     component.startingYear = startingYear;
     component.endingYear = endingYear;
     component.yearAt18 = 3069 as Eternal;
+    component.birthYear = 3051 as Eternal;
     component.archtype = Archtype.Academic;
     component.affiliation = affiliation;
     component.language = language;
@@ -90,6 +91,7 @@ describe('Stage2Component', () => {
     affiliation.ChildLabor = true;
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.textContent).toContain('Select a late childhood background');
     const backgroundSelect = fixture.nativeElement.querySelector('#bkg') as HTMLSelectElement;
     const checkbox = fixture.nativeElement.querySelector('#childLabor') as HTMLInputElement;
     expect(checkbox).toBeTruthy();
@@ -102,6 +104,16 @@ describe('Stage2Component', () => {
 
     expect(component.childLaborSelected).toBe(true);
     expect(childLaborSelected).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain('Select a late childhood background');
+    expect(component.stageEndYear).toBe(3069);
+    expect(component.stageCompletionAge).toBe(18);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3051 - End year: 3069',
+      'Age at completion: 18'
+    ]);
     expect(fixture.nativeElement.querySelector('h1')?.textContent.trim())
       .toBe('Stage 2 - Late Childhood: Child Labor');
     expect(component.childLaborBackgrounds.map(option => option.Name)).toEqual(['Civilian Job']);
@@ -176,10 +188,21 @@ describe('Stage2Component', () => {
   it('updates the selected background, subtotal, and backgroundChanged output', () => {
     let changedBackground: BackgroundInfo | undefined;
     component.backgroundChanged.subscribe(value => changedBackground = value);
+    expect(fixture.nativeElement.textContent).toContain('Select a late childhood background');
 
     select('#bkg', 1);
 
     expect(component.currentBackground).toBe(background);
+    expect(component.stageEndYear).toBe(3055);
+    expect(component.stageCompletionAge).toBe(4);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3051 - End year: 3055',
+      'Age at completion: 4'
+    ]);
+    expect(fixture.nativeElement.textContent).not.toContain('Select a late childhood background');
     expect(component.subtotal).toBe(70);
     expect(changedBackground).toBe(background);
   });

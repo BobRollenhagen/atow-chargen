@@ -67,20 +67,49 @@ describe('Stage0Component', () => {
     expect(component.languages).toEqual([]);
     expect(component.isComplete).toBe(false);
     expect(component.experience).toHaveLength(10);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3051 - End year: 3051',
+      'Age at completion: 0'
+    ]);
   });
 
   it('renders default reqs through the dedicated component', () => {
-    expect(fixture.nativeElement.querySelector('app-stage0-default-reqs')).not.toBeNull();
+    const defaultReqs = fixture.nativeElement.querySelector('app-stage0-default-reqs') as HTMLElement;
+    const defaultExperience = fixture.nativeElement.querySelector('app-stage0-default-exp') as HTMLElement;
+
+    expect(defaultReqs).not.toBeNull();
+    expect(defaultReqs.compareDocumentPosition(defaultExperience) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('Strength > 0');
   });
 
   it('provides language choices and delegates affiliation data after selection', () => {
+    expect(fixture.nativeElement.textContent).toContain('We only want to show options');
+
     selectOption('#aff', 1);
 
     expect(component.currentAffiliation).toBe(affiliation);
+    expect(fixture.nativeElement.textContent).not.toContain('We only want to show options');
     expect(component.languages).toEqual([affiliation.PrimaryLanguage, ...affiliation.SecondaryLanguages]);
     expect(component.affiliationExperience).toEqual(affiliation.Experience);
     expect(component.affReqs).toEqual([]);
+  });
+
+  it('includes the subaffiliation language choice in the default EXP subtotal list', () => {
+    selectOption('#aff', 1);
+
+    const defaultExperience = fixture.nativeElement.querySelector('app-stage0-default-exp') as HTMLElement;
+    const languageEntry = defaultExperience.querySelector('li.lang') as HTMLLIElement;
+    const languageValue = languageEntry.querySelector('.river-exp-value') as HTMLElement;
+    const note = defaultExperience.querySelector('p') as HTMLParagraphElement;
+
+    expect(defaultExperience.querySelector('.river-exp-total')?.textContent).toContain('850');
+    expect(languageEntry).not.toBeNull();
+    expect(languageValue.textContent).toBe('+20 EXP');
+    expect(note.textContent).toContain('selected subaffiliation');
+    expect(note.compareDocumentPosition(languageEntry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('adds the selected language to experience and emits languageChanged', () => {
@@ -160,7 +189,7 @@ describe('Stage0Component', () => {
     selectLanguage();
 
     const toggle = fixture.nativeElement.querySelector('#toggleVisibilityStage0') as HTMLInputElement;
-    const stageContent = fixture.nativeElement.querySelector('h1 + div') as HTMLDivElement;
+    const stageContent = fixture.nativeElement.querySelector('.stage-timeline + div') as HTMLDivElement;
     expect(toggle.value).toBe('hide');
     toggle.click();
     fixture.detectChanges();

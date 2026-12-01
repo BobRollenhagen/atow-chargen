@@ -1,31 +1,45 @@
 <ng-template #body let-i>
-  <app-or-exp #pickerChoices
-    (choice)="onPickerChoice($event, i)"
-    [options]="options"
-    [quantity]="quantity"
-    [showLabel]="true"
-    [showQuantity]="false"
-    [disabledOptionIndexes]="disabledIndexes[i]"/>
-  <span>
-    @if (extraType(pickedOption[i]) === 'text') {
-      <app-star-exp #starChoices
-        [assignedIndex]="i"
-        [showLabel]="false"
-        [showQuantity]="false"
-        [exp]="asExp(pickedOption[i]!)" />
+  <div [class.river-exp-row]="showQuantity">
+    <span class="river-exp-label">
+      @if (isDirectFreeformOption) {
+        <app-star-exp #starChoices
+          [assignedIndex]="i"
+          [showLabel]="true"
+          [showQuantity]="false"
+          [exp]="asExp(options[0])" />
+      } @else {
+        <app-or-exp #pickerChoices
+          (choice)="onPickerChoice($event, i)"
+          [options]="options"
+          [quantity]="quantity"
+          [showLabel]="true"
+          [showQuantity]="false"
+          [disabledOptionIndexes]="disabledIndexes[i]"/>
+      }
+      @if (!isDirectFreeformOption) {
+        <span>
+          @if (extraType(pickedOption[i]) === 'text') {
+            <app-star-exp #starChoices
+              [assignedIndex]="i"
+              [showLabel]="false"
+              [showQuantity]="false"
+              [exp]="asExp(pickedOption[i]!)" />
+          }
+          @if (extraType(pickedOption[i]) === 'dropdown') {
+            <app-or-exp #orChoices
+              [assignedIndex]="i"
+              [options]="cachedSubOptions[i]"
+              [quantity]="quantity"
+              [showLabel]="false"
+              [showQuantity]="false" />
+          }
+        </span>
+      }
+    </span>
+    @if (showQuantity) {
+      <span class="river-exp-value">{{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP</span>
     }
-    @if (extraType(pickedOption[i]) === 'dropdown') {
-      <app-or-exp #orChoices
-        [assignedIndex]="i"
-        [options]="cachedSubOptions[i]"
-        [quantity]="quantity"
-        [showLabel]="false"
-        [showQuantity]="false" />
-    }
-  </span>
-  @if (showQuantity) {
-    {{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP
-  }
+  </div>
 </ng-template>
 
 

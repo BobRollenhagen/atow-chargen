@@ -1,6 +1,5 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Experience, Stat } from '../common';
-import { StatPipe } from '../stat.pipe';
 
 @Component({
     selector: 'app-or-exp',
@@ -16,8 +15,6 @@ export class OrExpComponent  {
   @Input() showLabel: boolean = true;
   @Input() assignedIndex?: number;
   @Input() disabledOptionIndexes: number[] = [];
-  
-  @ViewChild('or') or!: ElementRef<HTMLSelectElement>
   
   @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
 
@@ -44,9 +41,7 @@ export class OrExpComponent  {
   private _currentIndex = 0;
   private _currentValue: Stat | undefined = undefined;
 
-  statPipe: StatPipe;
   constructor(private ref: ChangeDetectorRef) {
-    this.statPipe = new StatPipe();
   }
 
   get experience(): Experience | undefined {
@@ -63,7 +58,7 @@ export class OrExpComponent  {
     this.ref.markForCheck();  
   }
 
-  set selectedValue(value: Stat) {
+  set selectedValue(value: Stat | undefined) {
     this._currentValue = value;
     this.ref.detectChanges();
     this.ref.markForCheck();  
@@ -74,17 +69,13 @@ export class OrExpComponent  {
     const src: HTMLSelectElement = e.target as HTMLSelectElement;
     this.ref.markForCheck(); 
     this.selectedIndex = src.selectedIndex;
-    this.selectedValue = this.options[this.selectedIndex-1];
+    this.selectedValue = this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex-1];
     this.choice.emit({
       add: this.experience ? [this.experience] : [],
       remove: this.lastIndex === 0 ? [] : [{ ...this.options[this.lastIndex-1], Quantity: -this.quantity}]
     });
 
     this.lastIndex = this.selectedIndex;
-    
-    const transform = this.statPipe.transform(this.selectedValue!, this.showLabel ? undefined : this.labelArgs);
-    this.or.nativeElement.value = transform;
-    src.value = transform;
 
     this.ref.detectChanges();
   }

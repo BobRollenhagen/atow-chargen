@@ -58,6 +58,8 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
     return [...Array(this.count).keys()]
   }
 
+  isDirectFreeformOption = false;
+
   _cachedSubOptions:{ [any: number]: Stat[] } = {};
   get cachedSubOptions(): { [any: number]: Stat[] } {
     return this._cachedSubOptions;
@@ -104,17 +106,29 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
         }));
       });
     }));
+    this.starChoices.forEach(star => {
+      this.starSubs.push(star.choice.subscribe(change => {
+        this.sendUpdate(change);
+      }));
+    });
 
     this.ref.detectChanges();
     this.ref.markForCheck();
   }
 
   ngOnInit(): void {
+    const firstOption = this.options[0];
+    this.isDirectFreeformOption = this.options.length >= this.count &&
+      !!firstOption &&
+      this.options.every(option => JSON.stringify(option) === JSON.stringify(firstOption)) &&
+      this.needsExtra(firstOption) &&
+      this.extraType(firstOption) === 'text';
+
     this.options.map(opt => JSON.stringify(opt)).forEach(opt => {
       this.maxPickedCounts[opt] = opt in this.maxPickedCounts ? this.maxPickedCounts[opt] + 1 : 1;
     });
     this.indexes.forEach(i => {
-      this.pickedOption[i] = undefined;
+      this.pickedOption[i] = this.isDirectFreeformOption ? this.options[0] : undefined;
       this.disabledIndexes[i] = [...this.disabledOptionIndexes];
     });
 

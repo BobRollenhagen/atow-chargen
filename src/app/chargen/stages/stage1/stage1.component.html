@@ -2,8 +2,14 @@
   <h1><label for="toggleVisibilityStage1">Stage 1 - Early Childhood</label>@if (hasHideButton) {
   <input type="button" title="toggleVisibilityStage1" [value]="isComplete ? 'hide' : 'show'" [hidden]="!isComplete" id="toggleVisibilityStage1" name="toggleVisibilityStage1" (click)="toggleVisibility(!visible)"/>
 }</h1>
+<section class="stage-timeline" aria-label="Stage timeline">
+  <p>Start year: {{currentStartingYear}} - End year: {{stageEndYear ?? 'Not selected'}}</p>
+  <p>Age at completion: {{stageCompletionAge ?? 'Not selected'}}</p>
+</section>
 <div [hidden]="!visible">
-  <p>Select an early childhood background for your character.</p>
+    @if (!currentBackground) {
+      <p>Select an early childhood background for your character.</p>
+    }
 
   <span [class.incomplete]="currentBackgroundIndex === undefined"><form>
     <label for="bkg"><h3>Background</h3></label>
@@ -18,7 +24,7 @@
   <div [hidden]="!currentBackground">
     {{ $safeNavigationMigration(currentBackground?.Citation) | citation }}
     <app-requirement-display [requirement]="currentBackgroundReq" />
-    <h4>Subtotal: {{subtotal}}</h4>
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
     <app-random-life-event #rle

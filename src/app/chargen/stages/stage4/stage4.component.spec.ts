@@ -96,6 +96,7 @@ describe('Stage4Component', () => {
     component.endingYear = endingYear;
     component.archtype = Archtype.Academic;
     component.affiliation = affiliation;
+    component.birthYear = 3030 as Eternal;
     component.language = language;
     fixture.detectChanges();
   });
@@ -153,10 +154,21 @@ describe('Stage4Component', () => {
   it('updates the selected background, subtotal, and backgroundChanged output', () => {
     let changedBackground: BackgroundInfo | undefined;
     component.backgroundChanged.subscribe(value => changedBackground = value);
+    expect(fixture.nativeElement.textContent).toContain('Select a background for your character');
 
     selectBackground();
 
     expect(component.currentBackground).toBe(background);
+    expect(component.stageEndYear).toBe(3054);
+    expect(component.stageCompletionAge).toBe(24);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3050 - End year: 3054',
+      'Age at completion: 24'
+    ]);
+    expect(fixture.nativeElement.textContent).not.toContain('Select a background for your character');
     expect(component.subtotal).toBe(55);
     expect(changedBackground).toBe(background);
   });

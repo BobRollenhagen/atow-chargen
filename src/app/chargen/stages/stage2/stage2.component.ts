@@ -27,6 +27,7 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) startingYear!: Observable<Eternal>;
   @Input({ required: true }) endingYear!: Observable<Eternal>;
   @Input({ required: true }) yearAt18!: Eternal;
+  @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) archtype!: Archtype | undefined;
   private _affiliation!: AffiliationInfo;
   @Input({ required: true })
@@ -70,6 +71,15 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
     return (this.currentStartingYear
       + (this.currentBackground?.Duration ?? 0)
       + (this.currentBackgroundOption?.DurationModifier ?? 0)) as Eternal;
+  }
+
+  get stageEndYear(): Eternal | undefined {
+    if (this.childLaborSelected) return this.yearAt18;
+    return this.currentBackground ? this.affYear : undefined;
+  }
+
+  get stageCompletionAge(): number | undefined {
+    return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.birthYear;
   }
 
   get currentAffiliation(): AffiliationInfo {

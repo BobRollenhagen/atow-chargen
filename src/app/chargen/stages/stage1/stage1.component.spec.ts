@@ -108,10 +108,21 @@ describe('Stage1Component', () => {
   it('updates the selected background, subtotal, and backgroundChanged output', () => {
     let changedBackground: BackgroundInfo | undefined;
     component.backgroundChanged.subscribe(value => changedBackground = value);
+    expect(fixture.nativeElement.textContent).toContain('Select an early childhood background');
 
     select('#bkg', 1);
 
     expect(component.currentBackground).toBe(background);
+    expect(component.stageEndYear).toBe(3055);
+    expect(component.stageCompletionAge).toBe(4);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3051 - End year: 3055',
+      'Age at completion: 4'
+    ]);
+    expect(fixture.nativeElement.textContent).not.toContain('Select an early childhood background');
     expect(component.subtotal).toBe(55);
     expect(changedBackground).toBe(background);
   });

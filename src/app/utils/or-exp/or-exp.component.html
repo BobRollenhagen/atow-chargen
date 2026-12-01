@@ -1,21 +1,12 @@
-<span>
-  <select title="or" #or (change)="onOrChanged($event)" [required]="true" [selectedIndex]="selectedIndex"
-    [value]="selectedValue">
-    <option hidden selected [value]="undefined" class="incomplete">
-      <!-- I have no idea whats going on here,
-      but sometimes the option that is selected is this one,
-      and not the actual selected item? -->
-      {{selectedValue ? (showLabel ? (options[selectedIndex - 1] | stat) : (options[selectedIndex - 1] | stat :
-      labelArgs )) : ' -- select an option -- '}}
-    </option>
+<span [class.river-exp-row]="showQuantity">
+  <select title="or" (change)="onOrChanged($event)" [required]="true" [value]="selectedIndex">
+    <option hidden [value]="0" class="incomplete"> -- select an option -- </option>
     @for (stat of options; track $index) {
-      <option [ngValue]="stat"
-        [value]="showLabel ? (stat | stat) : (stat | stat : labelArgs )"
-        [disabled]="disabledIndexes[options.indexOf(stat)]">
+      <option [value]="$index + 1" [disabled]="disabledIndexes[$index]">
         {{ showLabel ? (stat | stat) : (stat | stat : labelArgs ) }}
       </option>
     }
   </select>@if (showQuantity) {
-  <span> {{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP</span>
+  <span class="river-exp-value">{{ quantity > 0 ? "+" : "" }}{{ quantity }} EXP</span>
 }
 </span>

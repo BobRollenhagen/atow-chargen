@@ -29,6 +29,7 @@ import { RandomLifeEventComponent } from './chargen/stages/random-life-event/ran
 import { SetExpComponent } from './utils/set-exp/set-exp.component';
 import { VitalsComponent } from './chargen/character/vitals/vitals.component';
 import { ReqDisplayComponent } from './utils/reqs/requirement-display.component';
+import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.directive';
 
 @NgModule({
     declarations: [
@@ -57,6 +58,7 @@ import { ReqDisplayComponent } from './utils/reqs/requirement-display.component'
         SetExpComponent,
         VitalsComponent,
         ReqDisplayComponent,
+        RiverExpColumnAlignDirective,
     ],
     providers: [],
     bootstrap: [AppComponent],

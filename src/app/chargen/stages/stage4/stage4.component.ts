@@ -27,6 +27,7 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   @Input({ required: true }) endingYear!: Observable<Eternal>;
   @Input({ required: true }) archtype!: Archtype | undefined;
   @Input({ required: true }) affiliation!: AffiliationInfo;
+  @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>
   @Input() availableBackgrounds?: BackgroundInfo[];
   @Input() embedded = false;
@@ -73,6 +74,14 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   get affYear() {
     return this._affYearOverride
       ?? (this.currentStartingYear + (this.currentBackground?.Duration ?? 0)) as Eternal;
+  }
+
+  get stageEndYear(): Eternal | undefined {
+    return this.currentBackground ? this.affYear : undefined;
+  }
+
+  get stageCompletionAge(): number | undefined {
+    return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.birthYear;
   }
 
 

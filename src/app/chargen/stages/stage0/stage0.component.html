@@ -5,31 +5,42 @@
   name="toggleVisibilityStage0" 
   (click)="toggleVisibility(!visible)"/>
 }</h1>
+<!-- <section class="stage-timeline" aria-label="Stage timeline">
+  <p>Start year: {{startingYear}} - End year: {{startingYear}}</p>
+  <p>Age at completion: 0</p>
+</section> -->
 <div [hidden]="!visible">
-  <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
+  @if (!currentAffiliation) {
+    <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
+  }
 
-  <app-stage0-default-exp #default />
   <app-stage0-default-reqs
     [affiliation]="currentAffiliation"
     [affiliationExperience]="affiliationExperience" />
-
-  @if (currentAffiliation) {
-    <ul [class.incomplete]="langsel.selectedIndex === 0">
-      <li class="lang">
-        Language/<app-or-exp #langsel
-        [options]="languages"
-        [quantity]="20"
-        [showLabel]="false"/>
-        @if (isAnyLanguageSelected) {
-          <app-star-exp
-            [exp]="anyLanguageExperience"
-            [showLabel]="false"
-            [showQuantity]="false"
-            (choice)="onAnyLanguageChanged($event)"/>
-        }
+  <app-stage0-default-exp #default
+    [additionalExperience]="currentAffiliation ? languageExperienceQuantity : 0">
+    @if (currentAffiliation) {
+      <li stage0LanguageExperience class="lang" [class.incomplete]="langsel.selectedIndex === 0">
+        <div class="river-exp-row">
+          <span class="river-exp-label">Language/
+            <app-or-exp #langsel
+              [options]="languages"
+              [quantity]="languageExperienceQuantity"
+              [showLabel]="false"
+              [showQuantity]="false" />
+            @if (isAnyLanguageSelected) {
+              <app-star-exp
+                [exp]="anyLanguageExperience"
+                [showLabel]="false"
+                [showQuantity]="false"
+                (choice)="onAnyLanguageChanged($event)"/>
+            }
+          </span>
+          <span class="river-exp-value">+{{ languageExperienceQuantity }} EXP</span>
+        </div>
       </li>
-    </ul>
-  }
+    }
+  </app-stage0-default-exp>
 
   <app-newaff #aff
     [currentYear]="startingYear"/>

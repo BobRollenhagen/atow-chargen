@@ -1,9 +1,13 @@
-<ul>
+<h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
+<p>The +20 EXP language choice below is limited to languages for the selected subaffiliation.  {{ defaultExperienceCitation | citation }}</p>
+<ul class="river-exp-list" riverExpColumnAlign>
   @for (exp of defaultExperience; track exp) {
     <li>
-      {{ exp | exp }}
+      <div class="river-exp-row">
+        <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
+        <span class="river-exp-value">{{ exp | exp:'amount' }}</span>
+      </div>
     </li>
   }
+  <ng-content select="[stage0LanguageExperience]"></ng-content>
 </ul>
-
-<p>Additionally +20 XP towards the affiliations primary or secondary language.  {{ defaultExperienceCitation | citation }}</p>

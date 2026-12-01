@@ -9,13 +9,13 @@
   @if (currentAffiliation) {
     <div>
       {{ currentAffiliation.Citation| citation }}
-      <app-requirement-display [requirement]="currentAffReq" />
+      <app-requirement-display [requirement]="currentAffiliation.Prereq" />
     </div>
   }
 </form></span>
 
 <div [hidden]="!currentAffiliation">
-  <h4>Subtotal: {{affSubTotal}}</h4>
+  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{affSubTotal}}</span></h4>
   <app-exp 
     [values]="currentExperience"
     [flexible]="currentFlexibleExperience" #exp />

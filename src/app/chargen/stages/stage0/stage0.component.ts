@@ -22,6 +22,8 @@ export class Stage0Component implements AfterViewInit, OnDestroy {
   @Output() changed = new EventEmitter<never>();
   @Output() languageChanged = new EventEmitter<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>();
 
+  readonly languageExperienceQuantity = 20;
+
   @ViewChild('default') default!: DefaultExpComponent;
   @ViewChild('aff') aff!: NewaffComponent;
   @ViewChild('langsel') langsel!: OrExpComponent;

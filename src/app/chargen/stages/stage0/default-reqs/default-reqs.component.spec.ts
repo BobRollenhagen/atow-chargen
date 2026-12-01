@@ -65,7 +65,7 @@ describe('DefaultReqsComponent', () => {
   });
 
   it('renders the default reqs', () => {
-    expect(fixture.nativeElement.textContent).toContain('All of:');
+    expect(fixture.nativeElement.textContent).not.toContain('All of:');
     expect(fixture.nativeElement.textContent).toContain('Strength > 0');
   });
 });

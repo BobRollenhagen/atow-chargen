@@ -58,6 +58,26 @@ describe('OrExpComponent', () => {
     expect(changes).toEqual([{ add: [selectedExperience], remove: [] }]);
   });
 
+  it('keeps duplicate display labels distinct when selecting an option', () => {
+    component.options = [
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' },
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' }
+    ];
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+
+    expect(select.options[1].textContent).toBe(select.options[2].textContent);
+    expect(select.options[1].value).not.toBe(select.options[2].value);
+
+    select.selectedIndex = 2;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.selectedIndex).toBe(2);
+    expect(component.selectedValue).toBe(component.options[1]);
+    expect(select.selectedIndex).toBe(2);
+  });
+
   it('completes and emits a selected zero-XP phenotype', () => {
     component.options = [
       { Kind: Statistic.Trait, Trait: Trait.Phenotype, Phenotype: Phenotype.Aerospace },

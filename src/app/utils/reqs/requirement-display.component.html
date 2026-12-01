@@ -1,18 +1,22 @@
 @if (requirement) {
   @if (compact) {
     @if (isGroup) {
-      <div class="compact-group-label" [style.padding-left.rem]="depth * 0.75">{{ groupLabel }}</div>
-      @for (child of children; track $index) {
-        <app-requirement-display
-          [requirement]="child"
-          [showHeading]="false"
-          [compact]="true"
-          [depth]="depth + 1" />
-      }
+      <div class="compact-group">
+        @if (showGroupLabel) {
+          <div class="compact-group-label" [style.padding-left.rem]="depth * 0.75">{{ groupLabel }}</div>
+        }
+        @for (child of children; track $index) {
+          <app-requirement-display
+            [requirement]="child"
+            [showHeading]="false"
+            [compact]="true"
+            [depth]="depth + (showGroupLabel ? 1 : 0)" />
+        }
+      </div>
     } @else if (isStat) {
-      <div class="compact-stat" [style.padding-left.rem]="depth * 0.75">
-        <span class="compact-label">{{ requirement | requirement:'label' }}</span>
-        <span class="compact-operator">{{ requirement | requirement:'operator' }}</span>
+      <div class="compact-stat stat-row" [style.padding-left.rem]="depth * 0.75">
+        <span class="compact-label stat-label">{{ requirement | requirement:'label' }}{{ ' ' }}</span>
+        <span class="compact-operator stat-operator">{{ requirement | requirement:'operator' }}</span>
       </div>
     } @else {
       <div class="compact-leaf" [style.padding-left.rem]="depth * 0.75">{{ requirement | requirement }}</div>
@@ -22,20 +26,76 @@
       @if (showHeading) {
         <h4>Requirments</h4>
         <ul class="top-level-requirements">
-          <li>
-            <app-requirement-display [requirement]="requirement" [showHeading]="false" />
-          </li>
+          @for (topLevelRequirement of topLevelRequirements; track $index) {
+            <li>
+              <app-requirement-display [requirement]="topLevelRequirement" [showHeading]="false" />
+            </li>
+          }
         </ul>
       } @else if (isGroup) {
         <div class="requirement-group">
-          <div class="group-label">{{ groupLabel }}</div>
-          <ul>
+          @if (showGroupLabel) {
+            <div class="group-label">{{ groupLabel }}</div>
+          }
+          <ul [class.and-children]="isAndGroup">
             @for (child of children; track $index) {
               <li>
                 <app-requirement-display [requirement]="child" [showHeading]="false" />
               </li>
             }
           </ul>
+        </div>
+      } @else if (isConditional) {
+        <div class="requirement-conditional">
+          <div class="conditional-if">
+            <span class="conditional-prefix">If{{ ' ' }}</span>
+            @for (condition of conditionalIf; track $index) {
+              @if ($index > 0) {
+                <span>{{ ' and ' }}</span>
+              }
+              @if (isRequirementGroup(condition)) {
+                <span class="conditional-group-label">{{ groupLabelFor(condition) }}</span>
+                <ul class="conditional-group-list">
+                  @for (child of groupChildren(condition); track $index) {
+                    <li>
+                      @if (isRequirementGroup(child)) {
+                        <app-requirement-display [requirement]="child" [showHeading]="false" />
+                      } @else {
+                        <span>{{ child | requirement }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <span>{{ condition | requirement }}</span>
+              }
+            }
+          </div>
+          <div class="conditional-then">
+            <span class="conditional-prefix">Then{{ ' ' }}</span>
+            @for (outcome of conditionalThen; track $index) {
+              @if ($index > 0) {
+                <span>{{ ' and ' }}</span>
+              }
+              <span>{{ outcome | requirement }}</span>
+            }
+          </div>
+          @if (conditionalElse.length) {
+            <div class="conditional-else">
+              <span class="conditional-prefix">Otherwise{{ ' ' }}</span>
+              @for (outcome of conditionalElse; track $index) {
+                @if ($index > 0) {
+                  <span>{{ ' and ' }}</span>
+                }
+                <span>{{ outcome | requirement }}</span>
+              }
+            </div>
+          }
+        </div>
+      } @else if (isStat) {
+        <div class="requirement-stat stat-row">
+          <span class="requirement-label stat-label">{{ requirement | requirement:'label' }}{{ ' ' }}</span>
+          <span class="requirement-operator stat-operator">{{ requirement | requirement:'operator' }}</span>
         </div>
       } @else {
         <div>{{ requirement | requirement }}</div>

@@ -5,7 +5,7 @@
     <div class="character-summary">
       <app-vitals #vitals
         [character]="character"/>
-      <h4>Total Exp {{ TotalExp }}</h4>
+      <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
       <div class="summary-toggle experience-toggle">
         <label for="showExp">show exp?</label>
         <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp (change)="showHideItemizedExp($event)"/>
@@ -52,6 +52,7 @@
                   <app-stage3 #stageThree
                     [startingYear]="rl.year"
                     [endingYear]="vitals.startingYearChanged"
+                    [birthYear]="vitals.yearOfBirth"
                     [archtype]="vitals.currentArchtype"
                     [hidden]="!progress[2]"
                     [affiliation]="rl.aff"
@@ -63,6 +64,7 @@
                   <app-stage4 #stageFour
                     [startingYear]="rl.year"
                     [endingYear]="vitals.startingYearChanged"
+                    [birthYear]="vitals.yearOfBirth"
                     [archtype]="vitals.currentArchtype"
                     [hidden]="!progress[2]"
                     [affiliation]="rl.aff"
@@ -79,6 +81,7 @@
           [startingYear]="stageOne.affYearChanged"
           [endingYear]="vitals.startingYearChanged"
           [yearAt18]="stageOne.yearAt18"
+          [birthYear]="vitals.yearOfBirth"
           [archtype]="vitals.currentArchtype"
           [hidden]="!progress[1]"
           [affiliation]="stageOne.currentAffiliation"

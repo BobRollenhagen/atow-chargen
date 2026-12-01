@@ -110,6 +110,7 @@ describe('Stage3Component', () => {
     component.endingYear = endingYear;
     component.archtype = Archtype.Academic;
     component.affiliation = affiliation;
+    component.birthYear = 3030 as Eternal;
     component.language = language;
     fixture.detectChanges();
   });
@@ -158,9 +159,20 @@ describe('Stage3Component', () => {
   it('keeps unmet numeric prerequisites informational and reports them', () => {
     let changedEducation: EducationInfo | undefined;
     component.backgroundChanged.subscribe(value => changedEducation = value);
+    expect(fixture.nativeElement.textContent).toContain('Select an education background');
     selectBackground();
 
     expect(component.currentBackground).toBe(education);
+    expect(component.stageEndYear).toBe(3052);
+    expect(component.stageCompletionAge).toBe(22);
+    expect(Array.from(
+      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
+      (paragraph: Element) => paragraph.textContent?.trim()
+    )).toEqual([
+      'Start year: 3050 - End year: 3052',
+      'Age at completion: 22'
+    ]);
+    expect(fixture.nativeElement.textContent).not.toContain('Select an education background');
     expect(component.subtotal).toBe(55);
     expect(changedEducation).toBe(education);
     expect(component.Reqs).toEqual([education.Prereq]);

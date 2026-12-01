@@ -7,7 +7,17 @@
   white-space: normal;
 }
 
-.compact-stat {
+.requirement-group,
+.compact-group {
+  border-radius: 0.25rem;
+  transition: box-shadow 120ms ease-in-out;
+
+  &:hover {
+    box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);
+  }
+}
+
+.stat-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
@@ -15,12 +25,12 @@
   box-sizing: border-box;
 }
 
-.compact-label {
+.stat-label {
   min-width: 0;
   white-space: normal;
 }
 
-.compact-operator {
+.stat-operator {
   text-align: right;
   white-space: nowrap;
 }
@@ -42,9 +52,78 @@
     padding-left: 1.25rem;
   }
 
-  .top-level-requirements {
-    padding-left: 1.25rem;
+  ul.and-children {
+    list-style: none;
+    padding-left: 0;
   }
+
+  .requirement-group > ul {
+    column-width: 8rem;
+    column-gap: 0.5rem;
+
+    > li {
+      break-inside: avoid;
+      margin-block-end: 0.25rem;
+
+      > app-requirement-display {
+        width: fit-content;
+        max-width: 100%;
+      }
+    }
+  }
+
+  .requirement-group > ul.and-children > li {
+    margin-block-end: 0;
+  }
+
+  .requirement-group:has(> .group-label) > ul {
+    column-width: 14rem;
+    column-gap: 0.75rem;
+  }
+
+  .conditional-if,
+  .conditional-then,
+  .conditional-else {
+    display: block;
+  }
+
+  .conditional-group-label {
+    margin-left: 0.25rem;
+  }
+
+  .conditional-group-list {
+    margin-block: 0;
+    padding-left: 1.25rem;
+
+    > li {
+      break-inside: avoid;
+      margin-block-end: 0.25rem;
+    }
+  }
+
+  .top-level-requirements {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+    column-gap: 1.5rem;
+    row-gap: 0.25rem;
+    padding-left: 1.25rem;
+
+    > li:has(app-requirement-display .requirement-group) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.requirement-stat {
+  grid-template-columns: 5.25rem max-content;
+  justify-content: start;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.requirement-label {
+  overflow-wrap: anywhere;
 }
 
 .group-label {

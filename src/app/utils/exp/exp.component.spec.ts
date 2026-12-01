@@ -57,6 +57,41 @@ describe('ExpComponent', () => {
     expect(component.isStd(starChoice)).toBe(false);
   });
 
+  it('aligns standard experience labels and amounts in separate columns', () => {
+    component.values = [{
+      Kind: Statistic.Attribute,
+      Attribute: Attribute.Strength,
+      Quantity: 100
+    }];
+    fixture.detectChanges();
+
+    const row = fixture.nativeElement.querySelector('.river-exp-row');
+    expect(row.querySelector('.river-exp-label')?.textContent?.trim()).toBe('Strength');
+    expect(row.querySelector('.river-exp-value')?.textContent).toBe('+100 EXP');
+  });
+
+  it('aligns freeform and option experience entries with standard rows', () => {
+    component.values = [
+      {
+        Kind: Statistic.Skill,
+        Skill: Skill.Art,
+        Subskill: '*',
+        Quantity: 10
+      },
+      {
+        Or: [{ Kind: Statistic.Skill, Skill: Skill.Acting }],
+        Quantity: 20
+      }
+    ];
+    fixture.detectChanges();
+
+    const starRow = fixture.nativeElement.querySelector('app-star-exp.river-exp-list-entry .river-exp-row');
+    const orRow = fixture.nativeElement.querySelector('app-or-exp.river-exp-list-entry .river-exp-row');
+    expect(starRow.querySelector('.river-exp-value')?.textContent).toBe('+10 EXP');
+    expect(orRow.querySelector('select')).toBeTruthy();
+    expect(orRow.querySelector('.river-exp-value')?.textContent).toBe('+20 EXP');
+  });
+
   it('projects choice options with their count and quantity', () => {
     const languageOption = { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English' } as const;
     const orChoice: Experience = { Or: [languageOption], Quantity: 20 };

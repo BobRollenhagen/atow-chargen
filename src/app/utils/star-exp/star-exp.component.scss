@@ -1,7 +1,13 @@
 
+:host(.river-exp-list-entry) {
+    display: block;
+    width: 100%;
+}
+
 span {
     padding: 1px, 2px;
     max-height: 18px;
+
     label {
         padding-right: 0px;
         margin-right: 0px;

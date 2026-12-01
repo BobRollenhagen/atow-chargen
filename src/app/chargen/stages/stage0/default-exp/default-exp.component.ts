@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
 import { Citation, Book, Experience, EnumMap, Statistic, Skill, Attribute } from '../../../../utils/common';
 
 @Component({
@@ -9,6 +9,7 @@ import { Citation, Book, Experience, EnumMap, Statistic, Skill, Attribute } from
     standalone: false
 })
 export class DefaultExpComponent {
+  @Input() additionalExperience: number = 0;
 
 
   defaultExperienceCitation: Citation = {
@@ -19,4 +20,8 @@ export class DefaultExpComponent {
     ...EnumMap(Attribute).map(att => { return <Experience>{ Kind: Statistic.Attribute, Attribute: <Attribute>att, Quantity: 100 } }),
     { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English', Quantity: 20 },
     { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 10 }];
+
+  get subtotal(): number {
+    return this.defaultExperience.reduce((total, experience) => total + experience.Quantity, this.additionalExperience);
+  }
 }

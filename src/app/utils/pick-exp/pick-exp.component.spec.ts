@@ -131,12 +131,52 @@ describe('PickExpComponent', () => {
     expect(component.asOpts(naturalAptitude)).toHaveLength(Object.keys(Skill).filter(value => Number.isNaN(Number(value))).length);
   });
 
+  it('renders duplicate wildcard freeform picks directly as labeled text inputs', () => {
+    fixture.destroy();
+    fixture = TestBed.createComponent(PickExpComponent);
+    component = fixture.componentInstance;
+    component.count = 2;
+    component.options = [
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' },
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' }
+    ];
+    component.quantity = 10;
+    fixture.detectChanges();
+
+    const inputs = fixture.nativeElement.querySelectorAll('app-star-exp input') as NodeListOf<HTMLInputElement>;
+    expect(fixture.nativeElement.querySelector('app-or-exp')).toBeNull();
+    expect(inputs).toHaveLength(2);
+    expect(inputs[0].id).not.toBe(inputs[1].id);
+    expect(Array.from(fixture.nativeElement.querySelectorAll('app-star-exp label'), (label: Element) => label.textContent?.trim()))
+      .toEqual(['Interest/', 'Interest/']);
+    expect(Array.from(fixture.nativeElement.querySelectorAll('li'), (item: Element) => item.classList.contains('incomplete')))
+      .toEqual([true, true]);
+
+    inputs[0].value = 'Military History';
+    inputs[0].dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    inputs[1].value = 'Local Politics';
+    inputs[1].dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.isComplete).toBe(true);
+    expect(Array.from(fixture.nativeElement.querySelectorAll('li'), (item: Element) => item.classList.contains('incomplete')))
+      .toEqual([false, false]);
+    expect(component.experience).toEqual([
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Military History', Quantity: 10 },
+      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Local Politics', Quantity: 10 }
+    ]);
+  });
+
   it('shows and hides the configured quantity', () => {
     expect(fixture.nativeElement.textContent).toContain('+10 EXP');
+    const row = fixture.nativeElement.querySelector('.river-exp-row');
+    expect(row.querySelector('.river-exp-value')?.textContent?.trim()).toBe('+10 EXP');
 
     component.showQuantity = false;
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).not.toContain('+10 EXP');
+    expect(fixture.nativeElement.querySelector('.river-exp-row')).toBeNull();
   });
 });

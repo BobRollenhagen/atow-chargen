@@ -39,6 +39,14 @@ describe('SetExpComponent', () => {
     expect(component.isComplete).toBe(false);
   });
 
+  it('places the selection and allocated quantity in aligned row columns', () => {
+    const row = fixture.nativeElement.querySelector('.river-exp-row');
+
+    expect(row.querySelector('.river-exp-label app-pick-exp')).toBeTruthy();
+    expect(row.querySelector('.river-exp-value input.counter')).toBeTruthy();
+    expect(row.querySelector('.river-exp-value')?.textContent).toContain('EXP');
+  });
+
   it('keeps the total fixed while distributing an allocation recursively', () => {
     component.counter.nativeElement.valueAsNumber = 2;
     component.quantityChanged();

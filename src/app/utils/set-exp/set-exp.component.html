@@ -1,24 +1,28 @@
 <ng-template #body>
-  <div [class.incomplete]="!selfComplete">
-    <app-pick-exp #picker class="picker"
-      [count]="1"
-      [options]="options"
-      [quantity]="quantity"
-      [showQuantity]="false"
-      [enlist]="false"
-      [disabledOptionIndexes]="disabledOptionIndexes"/>
-    @if (picker.experience.length !== 0 && isSkill(picker.experience[0])) {
-      <input
-        type="text" title="spec" id="spec" name="spec" placeholder="add speciality?" class="speciality"
-        (blur)="specialityBlur($event)"
-        disabled
-        #speciality
-        />
-    }
-    <input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
-      [maxLength]="4" [valueAsNumber]="quantity" [min]="min"
-      [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"
-      (change)="quantityChanged($event)"/> EXP
+  <div class="river-exp-row" [class.incomplete]="!selfComplete">
+    <span class="river-exp-label">
+      <app-pick-exp #picker class="picker"
+        [count]="1"
+        [options]="options"
+        [quantity]="quantity"
+        [showQuantity]="false"
+        [enlist]="false"
+        [disabledOptionIndexes]="disabledOptionIndexes"/>
+      @if (picker.experience.length !== 0 && isSkill(picker.experience[0])) {
+        <input
+          type="text" title="spec" id="spec" name="spec" placeholder="add speciality?" class="speciality"
+          (blur)="specialityBlur($event)"
+          disabled
+          #speciality
+          />
+      }
+    </span>
+    <span class="river-exp-value">
+      <input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
+        [maxLength]="4" [valueAsNumber]="quantity" [min]="min"
+        [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"
+        (change)="quantityChanged($event)"/> EXP
+    </span>
   </div>
 </ng-template>
 

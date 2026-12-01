@@ -2,8 +2,14 @@
   <h1><label for="toggleVisibilityStage2">{{ childLaborSelected ? 'Stage 2 - Late Childhood: Child Labor' : 'Stage 2 - Late Childhood' }}</label>@if (hasHideButton) {
   <input type="button" title="toggleVisibilityStage2" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage2" name="toggleVisibilityStage2" (click)="toggleVisibility(!visible)"/>
 }</h1>
+<section class="stage-timeline" aria-label="Stage timeline">
+  <p>Start year: {{currentStartingYear}} - End year: {{stageEndYear ?? 'Not selected'}}</p>
+  <p>Age at completion: {{stageCompletionAge ?? 'Not selected'}}</p>
+</section>
 <div [hidden]="!visible">
-  <p>Select a late childhood background for your character.</p>
+  @if (!currentBackground && !childLaborSelected) {
+    <p>Select a late childhood background for your character.</p>
+  }
 
   @if (!childLaborSelected) {
     <div class="background-selection-row" [class.child-labor-row]="affiliation.ChildLabor">
@@ -32,6 +38,7 @@
       [archtype]="archtype"
       [affiliation]="affiliation"
       [language]="language"
+      [birthYear]="birthYear"
       [availableBackgrounds]="childLaborBackgrounds"
       [affYearOverride]="yearAt18"
       [embedded]="true">
@@ -45,7 +52,7 @@
     @if (currentBackgroundCost !== undefined) {
       <p>Module Cost: {{currentBackgroundCost}} XP</p>
     }
-    <h4>Subtotal: {{subtotal}}</h4>
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
     @if (currentBackgroundOptions.length > 0) {
@@ -61,7 +68,7 @@
       @if (currentBackgroundOption) {
         {{ currentBackgroundOption.Citation | citation }}
         <app-requirement-display [requirement]="currentBackgroundOptionReq" />
-        <h4>{{currentBackgroundOption.Name}} Subtotal: {{optionSubtotal}}</h4>
+        <h4 class="river-exp-total"><span>{{currentBackgroundOption.Name}} Subtotal: </span><span class="river-exp-value">{{optionSubtotal}}</span></h4>
         <app-exp
           [values]="fixedOptionExperience"
           (choice)="checkForComplete()"

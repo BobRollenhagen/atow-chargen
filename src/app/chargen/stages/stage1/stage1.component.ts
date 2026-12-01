@@ -50,6 +50,14 @@ export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
     return (this.currentStartingYear + (this.currentBackground?.Duration ?? 0)) as Eternal;
   }
 
+  get stageEndYear(): Eternal | undefined {
+    return this.currentBackground ? this.affYear : undefined;
+  }
+
+  get stageCompletionAge(): number | undefined {
+    return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.currentStartingYear;
+  }
+
   get yearAt18(): Eternal {
     return (this.currentStartingYear + 18) as Eternal;
   }

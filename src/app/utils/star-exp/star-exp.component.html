@@ -1,26 +1,30 @@
 @if (trigger) {
-  <span>
-    @if (showLabel) {
-      <label for="compulsion">Compulsion/</label>
-    }
-    <input id="compulsion" type="text"
-      placeholder="fill in a compulsion trigger..." (blur)="compulsionBlur($event)" #compulsionTrigger
-      [required]="true" [minLength]="1" />
+  <span [class.river-exp-row]="showQuantity">
+    <span class="river-exp-label">
+      @if (showLabel) {
+        <label [for]="compulsionInputId">Compulsion/</label>
+      }
+      <input [id]="compulsionInputId" type="text"
+        placeholder="fill in a compulsion trigger..." (blur)="compulsionBlur($event)" #compulsionTrigger
+        [required]="true" [minLength]="1" />
+    </span>
     @if (showQuantity) {
-      {{ quantity }} EXP
+      <span class="river-exp-value">{{ quantity }} EXP</span>
     }
   </span>
-  }
-  @if (skill) {
-    <span>
+}
+@if (skill) {
+  <span [class.river-exp-row]="showQuantity">
+    <span class="river-exp-label">
       @if (showLabel) {
-        <label for="skill">{{ skillName }}/</label>
+        <label [for]="skillInputId">{{ skillName }}/</label>
       }
-      <input id="skill" type="text"
+      <input [id]="skillInputId" type="text"
         placeholder="fill in a subskill..." (blur)="subskillBlur($event)" #subskill [required]="true"
         [minLength]="1" />
-      @if (showQuantity) {
-        {{ quantity }} EXP
-      }
+    </span>
+    @if (showQuantity) {
+      <span class="river-exp-value">{{ quantity }} EXP</span>
+    }
   </span>
 }

@@ -76,6 +76,11 @@
     h4 {
         margin-bottom: 0.35rem;
     }
+
+    .river-exp-total {
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+    }
 }
 
 .wrapper.itemized.experience-item {

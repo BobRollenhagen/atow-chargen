@@ -32,6 +32,7 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) endingYear!: Observable<Eternal>;
   @Input({ required: true }) archtype!: Archtype | undefined;
   @Input({ required: true }) affiliation!: AffiliationInfo;
+  @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>;
   @Input() previousEducation: EducationInfo[] = [];
 
@@ -79,6 +80,14 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
       (years, selection) => years + (this.currentBackground?.[selection.type]?.Duration ?? 0),
       0
     )) as Eternal;
+  }
+
+  get stageEndYear(): Eternal | undefined {
+    return this.currentBackground ? this.affYear : undefined;
+  }
+
+  get stageCompletionAge(): number | undefined {
+    return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.birthYear;
   }
 
   EduCitation: Citation = {

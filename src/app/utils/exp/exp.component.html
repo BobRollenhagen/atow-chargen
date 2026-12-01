@@ -1,13 +1,13 @@
-<ul>
+<ul class="river-exp-list" riverExpColumnAlign>
   @for (exp of values; track $index) {
     @if (isOr(exp); as or) {
       <li [class.incomplete]="!orChoices.isComplete">
-        <app-or-exp #orChoices [options]="or ?? []" [quantity]="exp.Quantity" />
+        <app-or-exp #orChoices class="river-exp-list-entry" [options]="or ?? []" [quantity]="exp.Quantity" />
       </li>
     }
     @if (isStar(exp)) {
       <li [class.incomplete]="!starChoices.isComplete">
-        <app-star-exp #starChoices [exp]="exp" />
+        <app-star-exp #starChoices class="river-exp-list-entry" [exp]="exp" />
       </li>
     }
     @if (isPick(exp); as pick) {
@@ -18,15 +18,18 @@
     }
     @if (isStd(exp)) {
     <li>
-      {{ exp | exp }}
+      <div class="river-exp-row">
+        <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
+        <span class="river-exp-value">{{ exp | exp:'amount' }}</span>
+      </div>
     </li>
     }
   }
 </ul>
 
 @if(includesFlexibleExperience) {
-  <ul>
-    <span><h4>Flexible Experience: {{flexible.Quantity}} total</h4></span>
+  <ul class="river-exp-list" riverExpColumnAlign>
+    <h4 class="river-exp-total"><span>Flexible Experience: </span><span class="river-exp-value">{{flexible.Quantity}} total</span></h4>
     <li>
       <app-set-exp #setFlex
         [limit]="flexible.Quantity"

@@ -73,6 +73,14 @@ export class StarExpComponent {
     return Object.values(Skill)[this.exp.Skill.valueOf()].toString().replace(/([A-Z]+)/g, ' $1').replace(/([A-Z])([A-Z])/g, '$1-$2').trim();
   }
 
+  get compulsionInputId(): string {
+    return this.assignedIndex === undefined ? 'compulsion' : `compulsion-${this.assignedIndex}`;
+  }
+
+  get skillInputId(): string {
+    return this.assignedIndex === undefined ? 'skill' : `skill-${this.assignedIndex}`;
+  }
+
   constructor(private ref: ChangeDetectorRef) {
 
   }
