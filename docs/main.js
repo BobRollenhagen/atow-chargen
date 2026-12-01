@@ -37633,6 +37633,7 @@ var Education = class {
         case EducationEvent.Modify:
           return process2({
             Name: current.Name ?? sofar.Name,
+            Category: current.Category ?? sofar.Category,
             Prereq: current.Prereq ?? sofar.Prereq,
             Cost: current.Cost ?? sofar.Cost,
             Experience: current.Experience ?? sofar.Experience,
@@ -37646,6 +37647,7 @@ var Education = class {
         case EducationEvent.FieldAdded:
           return process2({
             Name: sofar.Name,
+            Category: sofar.Category,
             Prereq: sofar.Prereq,
             Cost: sofar.Cost,
             Experience: sofar.Experience,
@@ -37657,6 +37659,7 @@ var Education = class {
         case EducationEvent.FieldRemoved:
           return process2({
             Name: sofar.Name,
+            Category: sofar.Category,
             Prereq: sofar.Prereq,
             Cost: sofar.Cost,
             Experience: sofar.Experience,
@@ -37669,6 +37672,7 @@ var Education = class {
     };
     const ret = process2({
       Name: start.Name,
+      Category: start.Category,
       Prereq: start.Prereq,
       Cost: start.Cost,
       Experience: start.Experience,
@@ -37686,6 +37690,13 @@ var EducationType;
   EducationType2[EducationType2["Advanced"] = 1] = "Advanced";
   EducationType2[EducationType2["Special"] = 2] = "Special";
 })(EducationType || (EducationType = {}));
+var EducationCategory;
+(function(EducationCategory2) {
+  EducationCategory2[EducationCategory2["Civilian"] = 0] = "Civilian";
+  EducationCategory2[EducationCategory2["IntelligencePolice"] = 1] = "IntelligencePolice";
+  EducationCategory2[EducationCategory2["Military"] = 2] = "Military";
+  EducationCategory2[EducationCategory2["Officer"] = 3] = "Officer";
+})(EducationCategory || (EducationCategory = {}));
 var EducationEvent;
 (function(EducationEvent2) {
   EducationEvent2[EducationEvent2["Allowed"] = 0] = "Allowed";
@@ -37695,7 +37706,7 @@ var EducationEvent;
   EducationEvent2[EducationEvent2["FieldRemoved"] = 4] = "FieldRemoved";
 })(EducationEvent || (EducationEvent = {}));
 
-// src/app/utils/requirements.ts
+// src/app/utils/reqs/requirements.ts
 function statRequirementKey(requirement) {
   if (!("Kind" in requirement))
     return void 0;
@@ -37747,6 +37758,55 @@ function requirementBound(requirement) {
 function sameBound(left, right) {
   return left.key === right.key && left.unit === right.unit && left.direction === right.direction && left.value === right.value && left.strict === right.strict;
 }
+function sameRequirementList(left, right) {
+  return left.length === right.length && left.every((requirement, index) => sameRequirement(requirement, right[index]));
+}
+function sameRequirement(left, right) {
+  const leftStrict = "Strict" in left ? left.Strict : void 0;
+  const rightStrict = "Strict" in right ? right.Strict : void 0;
+  if (leftStrict !== rightStrict)
+    return false;
+  if ("Not" in left)
+    return "Not" in right && sameRequirement(left.Not, right.Not);
+  if ("Not" in right)
+    return false;
+  if ("Kind" in left || "Kind" in right) {
+    const leftBound = requirementBound(left);
+    const rightBound = requirementBound(right);
+    return !!leftBound && !!rightBound && sameBound(leftBound, rightBound);
+  }
+  if ("Stage" in left)
+    return "Stage" in right && left.Stage === right.Stage && left.Name === right.Name;
+  if ("Field" in left) {
+    if (!("Field" in right))
+      return false;
+    if (typeof left.Field === "string" || typeof right.Field === "string") {
+      return left.Field === right.Field;
+    }
+    return left.Field.Level === right.Field.Level && left.Field.Count === right.Field.Count;
+  }
+  if ("IsClanner" in left)
+    return "IsClanner" in right && left.IsClanner === right.IsClanner;
+  if ("IsInner" in left)
+    return "IsInner" in right && left.IsInner === right.IsInner;
+  if ("IsPerifphery" in left)
+    return "IsPerifphery" in right && left.IsPerifphery === right.IsPerifphery;
+  if ("Affiliation" in left)
+    return "Affiliation" in right && left.Affiliation === right.Affiliation;
+  if ("Subaffiliation" in left)
+    return "Subaffiliation" in right && left.Subaffiliation === right.Subaffiliation;
+  if ("Residence" in left)
+    return "Residence" in right && left.Residence === right.Residence;
+  if ("And" in left)
+    return "And" in right && sameRequirementList(left.And, right.And);
+  if ("Or" in left) {
+    return "Or" in right && (left.Count ?? 1) === (right.Count ?? 1) && sameRequirementList(left.Or, right.Or);
+  }
+  if ("If" in left) {
+    return "If" in right && sameRequirementList(left.If, right.If) && sameRequirementList(left.Then, right.Then) && sameRequirementList(left.Else ?? [], right.Else ?? []);
+  }
+  return false;
+}
 function dominates(left, right) {
   if (left.key !== right.key || left.unit !== right.unit || left.direction !== right.direction)
     return false;
@@ -37755,17 +37815,76 @@ function dominates(left, right) {
   }
   return left.value < right.value || left.value === right.value && left.strict && !right.strict;
 }
+function flattenTopLevelAnd(requirements) {
+  return requirements.flatMap((requirement) => "And" in requirement ? flattenTopLevelAnd(requirement.And) : [requirement]);
+}
+function containsAffiliationRequirement(requirement) {
+  if ("Affiliation" in requirement || "Subaffiliation" in requirement || "Residence" in requirement)
+    return true;
+  if ("Not" in requirement)
+    return containsAffiliationRequirement(requirement.Not);
+  if ("And" in requirement)
+    return requirement.And.some(containsAffiliationRequirement);
+  if ("Or" in requirement)
+    return requirement.Or.some(containsAffiliationRequirement);
+  if ("If" in requirement) {
+    return requirement.If.some(containsAffiliationRequirement) || requirement.Then.some(containsAffiliationRequirement) || (requirement.Else?.some(containsAffiliationRequirement) ?? false);
+  }
+  return false;
+}
+function displayCategory(requirement) {
+  if ("Kind" in requirement) {
+    switch (requirement.Kind) {
+      case Statistic.Attribute:
+        return 0;
+      case Statistic.Skill:
+        return 1;
+      case Statistic.Trait:
+        return 2;
+    }
+  }
+  return containsAffiliationRequirement(requirement) ? 3 : 4;
+}
+function statSortKey(requirement) {
+  if (!("Kind" in requirement))
+    return "";
+  switch (requirement.Kind) {
+    case Statistic.Attribute:
+      return Attribute3[requirement.Attribute];
+    case Statistic.Skill:
+      return [
+        Skill[requirement.Skill],
+        "Subskill" in requirement ? requirement.Subskill instanceof RegExp ? requirement.Subskill.source : String(requirement.Subskill) : "",
+        "Speciality" in requirement ? requirement.Speciality : ""
+      ].join("/");
+    case Statistic.Trait:
+      return Trait[requirement.Trait];
+  }
+}
 function requirementsForDisplay(requirements) {
-  const bounds = requirements.map(requirementBound);
-  return requirements.filter((_, index) => !requirements.some((_2, otherIndex) => {
+  const topLevelRequirements = flattenTopLevelAnd(requirements);
+  const bounds = topLevelRequirements.map(requirementBound);
+  return topLevelRequirements.filter((_, index) => !topLevelRequirements.some((_2, otherIndex) => {
     if (index === otherIndex)
       return false;
     const current = bounds[index];
     const other = bounds[otherIndex];
-    if (!current || !other)
-      return false;
-    return dominates(other, current) || otherIndex < index && sameBound(other, current);
-  }));
+    if (current && other) {
+      return dominates(other, current) || otherIndex < index && sameBound(other, current);
+    }
+    return otherIndex < index && sameRequirement(topLevelRequirements[otherIndex], topLevelRequirements[index]);
+  })).map((requirement, index) => ({ requirement, index })).sort((left, right) => {
+    const leftCategory = displayCategory(left.requirement);
+    const rightCategory = displayCategory(right.requirement);
+    if (leftCategory !== rightCategory)
+      return leftCategory - rightCategory;
+    if (leftCategory < 3) {
+      const byName = statSortKey(left.requirement).localeCompare(statSortKey(right.requirement), void 0, { sensitivity: "base" });
+      if (byName !== 0)
+        return byName;
+    }
+    return left.index - right.index;
+  }).map(({ requirement }) => requirement);
 }
 function requiredMatches(requirement) {
   if (!("Or" in requirement)) {
@@ -37855,77 +37974,111 @@ function matchesBackgroundRequirement(requirement, selectedBackgrounds) {
   return evaluate(requirement) !== false;
 }
 
-// src/app/utils/affiliation-placeholders.ts
-function resolveStatSubskill(stat, affiliation, languageSubskill) {
-  if (!affiliation || stat.Kind !== Statistic.Skill || !("Subskill" in stat) || stat.Subskill !== "!") {
+// src/app/utils/aff-placeholder.ts
+function resolveAffStatPlaceholder(stat, affSubskill) {
+  if (stat.Kind !== Statistic.Skill)
     return stat;
-  }
-  switch (stat.Skill) {
+  const resolved = "Speciality" in stat && stat.Speciality === "!" ? __spreadProps(__spreadValues({}, stat), { Speciality: affSubskill }) : stat;
+  switch (resolved.Skill) {
+    case Skill.Language:
+    case Skill.Career:
     case Skill.Protocol:
     case Skill.Streetwise:
-      return __spreadProps(__spreadValues({}, stat), { Subskill: affiliation.Protocol.Subskill });
-    case Skill.Language:
-      return __spreadProps(__spreadValues({}, stat), {
-        Subskill: languageSubskill ?? affiliation.PrimaryLanguage.Subskill
-      });
+    case Skill.Survival:
+    case Skill.Art:
+    case Skill.Interest:
+      return resolved.Subskill === "!" ? __spreadProps(__spreadValues({}, resolved), { Subskill: affSubskill }) : resolved;
     default:
-      return stat;
+      return resolved;
   }
 }
-function resolveRequirementSubskills(requirement, affiliation, languageSubskill) {
-  if (!requirement || !affiliation)
-    return requirement;
-  if ("Kind" in requirement) {
-    return resolveStatSubskill(requirement, affiliation, languageSubskill);
-  }
-  if ("Not" in requirement) {
-    return __spreadProps(__spreadValues({}, requirement), {
-      Not: resolveRequirementSubskills(requirement.Not, affiliation, languageSubskill)
-    });
-  }
-  if ("And" in requirement) {
-    return __spreadProps(__spreadValues({}, requirement), {
-      And: requirement.And.map((child) => resolveRequirementSubskills(child, affiliation, languageSubskill))
-    });
-  }
-  if ("Or" in requirement) {
-    return __spreadProps(__spreadValues({}, requirement), {
-      Or: requirement.Or.map((child) => resolveRequirementSubskills(child, affiliation, languageSubskill))
-    });
-  }
-  return requirement;
+function resolveAffStatPlaceholders(stats, affSubskill) {
+  return stats.map((stat) => resolveAffStatPlaceholder(stat, affSubskill));
 }
-function resolveExperienceSubskills(experience, affiliation, languageSubskill) {
-  if (!affiliation)
-    return experience;
-  const resolvedIf = experience.If ? resolveRequirementSubskills(experience.If, affiliation, languageSubskill) : void 0;
-  const ifClause = resolvedIf ? { If: resolvedIf } : {};
-  if ("Kind" in experience) {
-    return __spreadValues(__spreadValues(__spreadValues({}, experience), resolveStatSubskill(experience, affiliation, languageSubskill)), ifClause);
+function resolveAffReq(req, affSubskill) {
+  if ("Not" in req) {
+    return __spreadProps(__spreadValues({}, req), {
+      Not: resolveAffReqNode(req.Not, affSubskill)
+    });
   }
+  return resolveAffReqNode(req, affSubskill);
+}
+function resolveAffReqChild(req, affSubskill) {
+  if ("Not" in req) {
+    return {
+      Not: resolveAffReqNode(req.Not, affSubskill)
+    };
+  }
+  return resolveAffReqNode(req, affSubskill);
+}
+function resolveAffReqNode(req, affSubskill) {
+  if ("And" in req) {
+    return __spreadProps(__spreadValues({}, req), {
+      And: req.And.map((child) => resolveAffReqChild(child, affSubskill))
+    });
+  }
+  if ("Or" in req) {
+    return __spreadProps(__spreadValues({}, req), {
+      Or: req.Or.map((child) => resolveAffReqChild(child, affSubskill))
+    });
+  }
+  if ("If" in req) {
+    return __spreadValues(__spreadProps(__spreadValues({}, req), {
+      If: req.If.map((child) => resolveAffReqNode(child, affSubskill)),
+      Then: req.Then.map((child) => resolveAffReqNode(child, affSubskill))
+    }), "Else" in req && req.Else ? {
+      Else: req.Else.map((child) => resolveAffReqNode(child, affSubskill))
+    } : {});
+  }
+  if ("Kind" in req) {
+    const resolvedStat = resolveAffStatPlaceholder(req, affSubskill);
+    if ("Level" in req) {
+      return __spreadProps(__spreadValues({}, resolvedStat), { Op: req.Op, Level: req.Level });
+    }
+    return __spreadProps(__spreadValues({}, resolvedStat), { Op: req.Op, Exp: req.Exp });
+  }
+  return req;
+}
+function resolveAffExperiencePlaceholder(experience, affSubskill) {
   if ("Or" in experience) {
-    return __spreadValues(__spreadProps(__spreadValues({}, experience), {
-      Or: experience.Or.map((option) => resolveStatSubskill(option, affiliation, languageSubskill))
-    }), ifClause);
+    const resolved = __spreadProps(__spreadValues({}, experience), {
+      Or: experience.Or.map((option) => resolveAffStatPlaceholder(option, affSubskill))
+    });
+    return "If" in experience && experience.If ? __spreadProps(__spreadValues({}, resolved), {
+      If: resolveAffReq(experience.If, affSubskill)
+    }) : resolved;
   }
   if ("Pick" in experience) {
-    return __spreadValues(__spreadProps(__spreadValues({}, experience), {
+    const resolved = __spreadProps(__spreadValues({}, experience), {
       Pick: __spreadProps(__spreadValues({}, experience.Pick), {
-        Options: experience.Pick.Options.map((option) => resolveStatSubskill(option, affiliation, languageSubskill))
+        Options: experience.Pick.Options.map((option) => resolveAffStatPlaceholder(option, affSubskill))
       })
-    }), ifClause);
+    });
+    return "If" in experience && experience.If ? __spreadProps(__spreadValues({}, resolved), {
+      If: resolveAffReq(experience.If, affSubskill)
+    }) : resolved;
   }
   if ("Set" in experience) {
-    return __spreadValues(__spreadProps(__spreadValues({}, experience), {
+    const resolved = __spreadProps(__spreadValues({}, experience), {
       Set: __spreadProps(__spreadValues({}, experience.Set), {
-        Options: experience.Set.Options.map((option) => resolveStatSubskill(option, affiliation, languageSubskill))
+        Options: experience.Set.Options.map((option) => resolveAffStatPlaceholder(option, affSubskill))
       })
-    }), ifClause);
+    });
+    return "If" in experience && experience.If ? __spreadProps(__spreadValues({}, resolved), {
+      If: resolveAffReq(experience.If, affSubskill)
+    }) : resolved;
   }
-  return experience;
+  const resolvedStat = resolveAffStatPlaceholder(experience, affSubskill);
+  return "If" in experience && experience.If ? __spreadProps(__spreadValues({}, resolvedStat), {
+    Quantity: experience.Quantity,
+    If: resolveAffReq(experience.If, affSubskill)
+  }) : __spreadProps(__spreadValues({}, resolvedStat), { Quantity: experience.Quantity });
 }
-function resolveExperienceListSubskills(experiences, affiliation, languageSubskill) {
-  return experiences.map((experience) => resolveExperienceSubskills(experience, affiliation, languageSubskill));
+function resolveAffExperiencePlaceholders(experiences, affSubskill) {
+  return experiences.map((experience) => resolveAffExperiencePlaceholder(experience, affSubskill));
+}
+function resolveAffReqs(reqs, affSubskill) {
+  return reqs.map((req) => resolveAffReq(req, affSubskill));
 }
 
 // src/app/education/field.ts
@@ -37992,6 +38145,16 @@ var FieldEvent;
 })(FieldEvent || (FieldEvent = {}));
 
 // src/app/education/field.service.ts
+function enumValues(values) {
+  return Object.values(values).filter((value) => typeof value === "number");
+}
+var technicianValues = enumValues(Technician);
+var tacticsValues = enumValues(Tactics);
+var trackingValues = enumValues(Tracking);
+var securitySystemValues = enumValues(SecuritySystem);
+var drivingValues = enumValues(Driving);
+var pilotingValues = enumValues(Piloting);
+var thrownWeaponsValues = enumValues(ThrownWeapons);
 var FieldService = class _FieldService {
   constructor() {
     this.Fields = [];
@@ -38099,7 +38262,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: "Engineer" },
         { Kind: Statistic.Skill, Skill: Skill.Perception },
         { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: Technician.Nuclear },
-        { Or: EnumMap(Technician).filter((sub) => sub !== Technician.Nuclear).map((sub) => {
+        { Or: technicianValues.filter((sub) => sub !== Technician.Nuclear).map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Technician,
@@ -38255,7 +38418,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: "Merchant Marine" },
         { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: "*" },
         { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: Technician.Aeronautics },
-        { Or: EnumMap(Technician).filter((sub) => sub !== Technician.Aeronautics).map((sub) => {
+        { Or: technicianValues.filter((sub) => sub !== Technician.Aeronautics).map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Technician,
@@ -38548,7 +38711,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: "*" },
         { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
         { Kind: Statistic.Skill, Skill: Skill.Strategy },
-        { Or: EnumMap(Tactics).map((sub) => {
+        { Or: tacticsValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Tactics,
@@ -38580,7 +38743,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Strategy },
         { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: "!" },
         { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: "!" },
-        { Or: EnumMap(Tracking).map((sub) => {
+        { Or: trackingValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Tracking,
@@ -38610,7 +38773,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Interrogation },
         { Kind: Statistic.Skill, Skill: Skill.Investigation },
         { Kind: Statistic.Skill, Skill: Skill.Perception },
-        { Or: EnumMap(SecuritySystem).map((sub) => {
+        { Or: securitySystemValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.SecuritySystem,
@@ -38654,7 +38817,7 @@ var FieldService = class _FieldService {
       Skills: [
         { Kind: Statistic.Skill, Skill: Skill.Acting },
         { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: "Police" },
-        { Or: EnumMap(Driving).map((sub) => {
+        { Or: drivingValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Driving,
@@ -38683,7 +38846,11 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Running },
         { Kind: Statistic.Skill, Skill: Skill.SupportWeapons },
         { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Infantry },
-        { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons },
+        { Pick: { Count: 1, Options: thrownWeaponsValues.map((subskill) => ({
+          Kind: Statistic.Skill,
+          Skill: Skill.ThrownWeapons,
+          Subskill: subskill
+        })) } },
         { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: Tracking.Urban }
       ],
       Citation: {
@@ -38739,7 +38906,7 @@ var FieldService = class _FieldService {
       ] },
       Skills: [
         { Kind: Statistic.Skill, Skill: Skill.Artillery },
-        { Or: EnumMap(Driving).map((sub) => {
+        { Or: drivingValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Driving,
@@ -38797,7 +38964,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Acrobatics, Subskill: Acrobatics.FreeFall },
         { Kind: Statistic.Skill, Skill: Skill.Demolitions },
         { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Spacecraft },
-        { Or: EnumMap(SecuritySystem).map((sub) => {
+        { Or: securitySystemValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.SecuritySystem,
@@ -38822,7 +38989,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: Piloting.Mech },
         { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
         { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Land },
-        { Or: EnumMap(Technician).filter((sub) => ![Technician.Aeronautics, Technician.Cybernetics].includes(sub)).map((sub) => {
+        { Or: technicianValues.filter((sub) => ![Technician.Aeronautics, Technician.Cybernetics].includes(sub)).map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Technician,
@@ -38844,7 +39011,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Cryptography },
         { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: "Military History" },
         { Kind: Statistic.Skill, Skill: Skill.Strategy },
-        { Or: EnumMap(Tactics).map((sub) => {
+        { Or: tacticsValues.map((sub) => {
           return {
             Kind: Statistic.Skill,
             Skill: Skill.Tactics,
@@ -38857,7 +39024,7 @@ var FieldService = class _FieldService {
         Page: 84
       }
     }), new Field(2398, {
-      Name: "Officer",
+      Name: "Officer Training",
       Prereq: { And: [
         { Or: [{ Field: "Basic Training" }, { Field: "Basic Training - Naval" }] },
         { Kind: Statistic.Trait, Trait: Trait.Rank, Op: ">=", Level: 1 }
@@ -38905,7 +39072,7 @@ var FieldService = class _FieldService {
       Skills: [
         { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Air },
         { Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill: Navigation2.Air },
-        { Or: EnumMap(Piloting).filter((sub) => [Piloting.Aircraft, Piloting.VTOL].includes(sub)).map((sub) => {
+        { Or: pilotingValues.filter((sub) => [Piloting.Aircraft, Piloting.VTOL].includes(sub)).map((sub) => {
           return { Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: sub };
         }) },
         { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
@@ -38968,12 +39135,12 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.Conventional },
         { Kind: Statistic.Skill, Skill: Skill.Disguise },
         { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: "*" },
-        { Or: EnumMap(SecuritySystem).map((sub) => {
+        { Or: securitySystemValues.map((sub) => {
           return { Kind: Statistic.Skill, Skill: Skill.SecuritySystem, Subskill: sub };
         }) },
         { Kind: Statistic.Skill, Skill: Skill.Stealth },
         { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: "*" },
-        { Or: EnumMap(Tracking).map((sub) => {
+        { Or: trackingValues.map((sub) => {
           return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub };
         }) }
       ],
@@ -38992,7 +39159,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: "Ship's Crew" },
         { Kind: Statistic.Skill, Skill: Skill.Computers },
         { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Spacecraft },
-        { Or: EnumMap(Technician).map((sub) => {
+        { Or: technicianValues.map((sub) => {
           return { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: sub };
         }) },
         { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations }
@@ -39015,7 +39182,7 @@ var FieldService = class _FieldService {
         { Kind: Statistic.Skill, Skill: Skill.SmallArms },
         { Kind: Statistic.Skill, Skill: Skill.Stealth },
         { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: "*" },
-        { Or: EnumMap(Tracking).map((sub) => {
+        { Or: trackingValues.map((sub) => {
           return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub };
         }) }
       ],
@@ -39085,6 +39252,7 @@ var EducationService = class _EducationService {
     ] } };
     this.Educations.push(new Education(2398, {
       Name: "Technical College",
+      Category: EducationCategory.Civilian,
       Cost: 600,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Quantity: 100 },
@@ -39139,6 +39307,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Trade School",
+      Category: EducationCategory.Civilian,
       Cost: 560,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Intelligence, Quantity: 50 },
@@ -39195,12 +39364,13 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "University",
+      Category: EducationCategory.Civilian,
       Cost: 710,
       Prereq: { Kind: Statistic.Attribute, Attribute: Attribute3.Intelligence, Op: ">=", Level: 4 },
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Intelligence, Quantity: 150 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Quantity: 75 },
-        { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Quantity: 75, If: uniExtraReq },
+        { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Quantity: 100, If: uniExtraReq },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Charisma, Quantity: 25 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Edge, Quantity: 25 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Edge, Quantity: -100, If: uniExtraReq },
@@ -39210,7 +39380,7 @@ var EducationService = class _EducationService {
         { Kind: Statistic.Trait, Trait: Trait.Reputation, Quantity: 75 },
         { Kind: Statistic.Trait, Trait: Trait.Reputation, Quantity: -100, If: uniExtraReq },
         { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -200 },
-        { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -200, If: uniExtraReq },
+        { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -100, If: uniExtraReq },
         { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 25 },
         { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: "*", Quantity: 20 },
         { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 25 },
@@ -39263,8 +39433,12 @@ var EducationService = class _EducationService {
       //TODO fix this
     }), new Education(2695, {
       Name: "Solaris Internship",
+      Category: EducationCategory.Civilian,
       Cost: 700,
-      Prereq: { Kind: Statistic.Trait, Trait: Trait.Connections, Op: ">=", Level: 2 },
+      Prereq: { And: [
+        { Residence: "Solaris VII" },
+        { Kind: Statistic.Trait, Trait: Trait.Connections, Op: ">=", Level: 2 }
+      ] },
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Charisma, Quantity: 150 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Edge, Quantity: 50 },
@@ -39312,6 +39486,7 @@ var EducationService = class _EducationService {
       //TODO fix this
     }), new Education(2398, {
       Name: "Police Academy",
+      Category: EducationCategory.IntelligencePolice,
       Cost: 680,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Quantity: 100 },
@@ -39352,6 +39527,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Intelligence Operative Training",
+      Category: EducationCategory.IntelligencePolice,
       Prereq: { And: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Intelligence, Op: ">=", Level: 4 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 5 },
@@ -39401,6 +39577,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Military Academy",
+      Category: EducationCategory.Military,
       Cost: 830,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Quantity: 100, If: milAcadReq },
@@ -39450,6 +39627,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Military Enlistment",
+      Category: EducationCategory.Military,
       Cost: 720,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute3.Strength, Quantity: 125 },
@@ -39497,6 +39675,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Family Training",
+      Category: EducationCategory.Military,
       Prereq: { Or: [
         { Stage: 2, Name: "Preparatory School" },
         { Stage: 2, Name: "Military School" },
@@ -39548,6 +39727,7 @@ var EducationService = class _EducationService {
       }
     }), new Education(2398, {
       Name: "Officer Candidate School",
+      Category: EducationCategory.Officer,
       Prereq: { And: [
         { Or: ["Police Academy", "Intelligence Operative Training", "Military Academy", "Military Enlistment", "Family Training"].map((edu) => {
           return { Stage: 3, Name: edu };
@@ -39578,7 +39758,7 @@ var EducationService = class _EducationService {
           })
         ] }, Quantity: 115 }
       ],
-      [EducationType.Basic]: { Duration: 0.5, Options: asOpts(["Officer Training"]) },
+      [EducationType.Basic]: { Duration: 1, Options: asOpts(["Officer Training"]) },
       Citation: {
         Book: Book.ATimeOfWar,
         Page: 73,
@@ -45070,6 +45250,8 @@ var StarExpComponent = class _StarExpComponent {
       return void 0;
     if (this.exp.Kind !== Statistic.Skill)
       return void 0;
+    if (!this.isFreeformSubskillSkill(this.exp.Skill) || !("Subskill" in this.exp))
+      return void 0;
     return __spreadValues({}, this.exp);
   }
   get quantity() {
@@ -45089,6 +45271,21 @@ var StarExpComponent = class _StarExpComponent {
     this.choice = new EventEmitter();
     this.experience = void 0;
   }
+  isFreeformSubskillSkill(skill) {
+    switch (skill) {
+      case Skill.Language:
+      case Skill.Career:
+      case Skill.Protocol:
+      case Skill.Streetwise:
+      case Skill.Survival:
+      case Skill.Art:
+      case Skill.Interest:
+      case Skill.Science:
+        return true;
+      default:
+        return false;
+    }
+  }
   compulsionBlur(e) {
     if ("Or" in this.exp || "Pick" in this.exp || "Set" in this.exp || "If" in this.exp)
       return;
@@ -45102,13 +45299,12 @@ var StarExpComponent = class _StarExpComponent {
     });
   }
   subskillBlur(e) {
-    if ("Or" in this.exp || "Pick" in this.exp || "Set" in this.exp || "If" in this.exp)
-      return;
-    if (this.exp.Kind !== Statistic.Skill)
+    const skill = this.skill;
+    if (!skill)
       return;
     this.onBlur({
       Kind: Statistic.Skill,
-      Skill: this.exp.Skill,
+      Skill: skill.Skill,
       Subskill: this.subskill.nativeElement.value.replace(/(.+)/, "Substring" in this.exp && this.exp.Substring instanceof RegExp ? this.exp.Substring.source : "$1"),
       Quantity: this.exp.Quantity
     });
@@ -47775,6 +47971,15 @@ var AffiliationsService = class _AffiliationsService {
       Cost: 150,
       PrimaryLanguage: FedSunsPrimaryLanguage,
       SecondaryLanguages: FedSunsSecondaryLanguages,
+      Prereq: {
+        If: [{ Or: [
+          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Protocol, Op: ">", Level: 0 },
+          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Strategy, Op: ">", Level: 0 }
+        ] }],
+        Then: [
+          { Kind: Statistic.Attribute, Attribute: Attribute3.Intelligence, Op: ">", Level: 4 }
+        ]
+      },
       Protocol: FedSunsProtocol,
       Experience: fedSunsAtowExperience,
       IsInner: true,
@@ -47948,7 +48153,7 @@ var AffiliationsService = class _AffiliationsService {
 })();
 
 // src/app/utils/requirement.pipe.ts
-var RequirementPipe = class _RequirementPipe {
+var ReqPipe = class _ReqPipe {
   constructor() {
     this.statPipe = new StatPipe();
   }
@@ -47976,6 +48181,12 @@ ${requirement.And.map((value) => this.indent(this.transform(value))).join("\n")}
       return `${requirementGroupLabel(requirement)}
 ${options}`;
     }
+    if ("If" in requirement) {
+      const condition = requirement.If.map((value) => this.transform(value)).join(" and ");
+      const outcome = requirement.Then.map((value) => this.transform(value)).join(" and ");
+      const alternative = requirement.Else?.map((value) => this.transform(value)).join(" and ");
+      return `If ${condition}, then ${outcome}${alternative ? `; otherwise ${alternative}` : ""}`;
+    }
     if ("Stage" in requirement)
       return `Stage ${requirement.Stage}: ${requirement.Name}`;
     if ("Field" in requirement) {
@@ -47987,6 +48198,10 @@ ${options}`;
     }
     if ("Affiliation" in requirement)
       return `Affiliation: ${requirement.Affiliation}`;
+    if ("Subaffiliation" in requirement)
+      return `Sub-affiliation: ${requirement.Subaffiliation}`;
+    if ("Residence" in requirement)
+      return `Resident of ${requirement.Residence}`;
     if ("IsClanner" in requirement) {
       return requirement.IsClanner ? "Requires a Clan affiliation" : "Requires a non-Clan affiliation";
     }
@@ -48007,16 +48222,16 @@ ${options}`;
     return value.split("\n").map((line) => `  ${line}`).join("\n");
   }
   static {
-    this.\u0275fac = function RequirementPipe_Factory(__ngFactoryType__) {
-      return new (__ngFactoryType__ || _RequirementPipe)();
+    this.\u0275fac = function ReqPipe_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _ReqPipe)();
     };
   }
   static {
-    this.\u0275pipe = /* @__PURE__ */ \u0275\u0275definePipe({ name: "requirement", type: _RequirementPipe, pure: true, standalone: false });
+    this.\u0275pipe = /* @__PURE__ */ \u0275\u0275definePipe({ name: "requirement", type: _ReqPipe, pure: true, standalone: false });
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(RequirementPipe, [{
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ReqPipe, [{
     type: Pipe,
     args: [{
       name: "requirement",
@@ -48025,23 +48240,23 @@ ${options}`;
   }], null, null);
 })();
 
-// src/app/utils/requirement-display/requirement-display.component.ts
-function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_0_For_3_Template(rf, ctx) {
+// src/app/utils/reqs/requirement-display.component.ts
+function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_For_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "app-requirement-display", 4);
   }
   if (rf & 2) {
     const child_r1 = ctx.$implicit;
     const ctx_r1 = \u0275\u0275nextContext(4);
-    \u0275\u0275property("requirement", child_r1)("affiliation", ctx_r1.affiliation)("languageSubskill", ctx_r1.languageSubskill)("showHeading", false)("compact", true)("depth", ctx_r1.depth + 1);
+    \u0275\u0275property("requirement", child_r1)("showHeading", false)("compact", true)("depth", ctx_r1.depth + 1);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 3);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(2, RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_0_For_3_Template, 1, 6, "app-requirement-display", 4, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(2, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_For_3_Template, 1, 4, "app-requirement-display", 4, \u0275\u0275repeaterTrackByIndex);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(3);
@@ -48052,7 +48267,7 @@ function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_0_T
     \u0275\u0275repeater(ctx_r1.children);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 5)(1, "span", 6);
     \u0275\u0275text(2);
@@ -48067,12 +48282,12 @@ function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_1_T
     const ctx_r1 = \u0275\u0275nextContext(3);
     \u0275\u0275styleProp("padding-left", ctx_r1.depth * 0.75, "rem");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 4, ctx_r1.displayRequirement, "label"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 4, ctx_r1.requirement, "label"));
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(6, 7, ctx_r1.displayRequirement, "operator"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(6, 7, ctx_r1.requirement, "operator"));
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 8);
     \u0275\u0275text(1);
@@ -48083,19 +48298,19 @@ function RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_2_T
     const ctx_r1 = \u0275\u0275nextContext(3);
     \u0275\u0275styleProp("padding-left", ctx_r1.depth * 0.75, "rem");
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 3, ctx_r1.displayRequirement));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 3, ctx_r1.requirement));
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_0_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template, 4, 3)(1, RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template, 7, 10, "div", 1)(2, RequirementDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template, 3, 5, "div", 2);
+    \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template, 4, 3)(1, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template, 7, 10, "div", 1)(2, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template, 3, 5, "div", 2);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275conditional(ctx_r1.isGroup ? 0 : ctx_r1.isStat ? 1 : 2);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "h4");
     \u0275\u0275text(1, "Requirments");
@@ -48107,10 +48322,10 @@ function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_1_T
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(3);
     \u0275\u0275advance(4);
-    \u0275\u0275property("requirement", ctx_r1.displayRequirement)("affiliation", ctx_r1.affiliation)("languageSubskill", ctx_r1.languageSubskill)("showHeading", false);
+    \u0275\u0275property("requirement", ctx_r1.requirement)("showHeading", false);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_5_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
     \u0275\u0275element(1, "app-requirement-display", 12);
@@ -48118,18 +48333,17 @@ function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_F
   }
   if (rf & 2) {
     const child_r3 = ctx.$implicit;
-    const ctx_r1 = \u0275\u0275nextContext(4);
     \u0275\u0275advance();
-    \u0275\u0275property("requirement", child_r3)("affiliation", ctx_r1.affiliation)("languageSubskill", ctx_r1.languageSubskill)("showHeading", false);
+    \u0275\u0275property("requirement", child_r3)("showHeading", false);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 10)(1, "div", 13);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(3, "ul");
-    \u0275\u0275repeaterCreate(4, RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_5_Template, 2, 4, "li", null, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(4, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_5_Template, 2, 2, "li", null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -48140,7 +48354,7 @@ function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_T
     \u0275\u0275repeater(ctx_r1.children);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1);
@@ -48150,13 +48364,13 @@ function RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_3_T
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(3);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, ctx_r1.displayRequirement));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, ctx_r1.requirement));
   }
 }
-function RequirementDisplayComponent_Conditional_0_Conditional_1_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "section", 9);
-    \u0275\u0275conditionalCreate(1, RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template, 5, 4)(2, RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template, 6, 1, "div", 10)(3, RequirementDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template, 3, 3, "div");
+    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template, 5, 2)(2, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template, 6, 1, "div", 10)(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template, 3, 3, "div");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -48166,87 +48380,80 @@ function RequirementDisplayComponent_Conditional_0_Conditional_1_Template(rf, ct
     \u0275\u0275conditional(ctx_r1.showHeading ? 1 : ctx_r1.isGroup ? 2 : 3);
   }
 }
-function RequirementDisplayComponent_Conditional_0_Template(rf, ctx) {
+function ReqDisplayComponent_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, RequirementDisplayComponent_Conditional_0_Conditional_0_Template, 3, 1)(1, RequirementDisplayComponent_Conditional_0_Conditional_1_Template, 4, 3, "section", 0);
+    \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Conditional_0_Template, 3, 1)(1, ReqDisplayComponent_Conditional_0_Conditional_1_Template, 4, 3, "section", 0);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275conditional(ctx_r1.compact ? 0 : 1);
   }
 }
-var RequirementDisplayComponent = class _RequirementDisplayComponent {
+var ReqDisplayComponent = class _ReqDisplayComponent {
   constructor() {
     this.showHeading = true;
     this.compact = false;
     this.depth = 0;
   }
-  get displayRequirement() {
-    return resolveRequirementSubskills(this.requirement, this.affiliation, this.languageSubskill);
-  }
   get isGroup() {
-    const requirement = this.displayRequirement;
-    return !!requirement && ("And" in requirement || "Or" in requirement || "Not" in requirement);
+    return !!this.requirement && ("And" in this.requirement || "Or" in this.requirement || "Not" in this.requirement);
   }
   get isStat() {
-    return !!this.displayRequirement && "Kind" in this.displayRequirement;
+    return !!this.requirement && "Kind" in this.requirement;
   }
   get groupLabel() {
-    if (!this.displayRequirement)
+    if (!this.requirement)
       return "";
-    return requirementGroupLabel(this.displayRequirement);
+    return requirementGroupLabel(this.requirement);
   }
   get children() {
-    const requirement = this.displayRequirement;
-    if (!requirement)
+    if (!this.requirement)
       return [];
-    if ("And" in requirement)
-      return requirement.And;
-    if ("Or" in requirement)
-      return requirement.Or;
-    if ("Not" in requirement)
-      return [requirement.Not];
+    if ("And" in this.requirement)
+      return this.requirement.And;
+    if ("Or" in this.requirement)
+      return this.requirement.Or;
+    if ("Not" in this.requirement)
+      return [this.requirement.Not];
     return [];
   }
   static {
-    this.\u0275fac = function RequirementDisplayComponent_Factory(__ngFactoryType__) {
-      return new (__ngFactoryType__ || _RequirementDisplayComponent)();
+    this.\u0275fac = function ReqDisplayComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _ReqDisplayComponent)();
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _RequirementDisplayComponent, selectors: [["app-requirement-display"]], inputs: { requirement: "requirement", affiliation: "affiliation", languageSubskill: "languageSubskill", showHeading: "showHeading", compact: "compact", depth: "depth" }, standalone: false, decls: 1, vars: 1, consts: [[1, "requirement-display", 3, "nested"], [1, "compact-stat", 3, "padding-left"], [1, "compact-leaf", 3, "padding-left"], [1, "compact-group-label"], [3, "requirement", "affiliation", "languageSubskill", "showHeading", "compact", "depth"], [1, "compact-stat"], [1, "compact-label"], [1, "compact-operator"], [1, "compact-leaf"], [1, "requirement-display"], [1, "requirement-group"], [1, "top-level-requirements"], [3, "requirement", "affiliation", "languageSubskill", "showHeading"], [1, "group-label"]], template: function RequirementDisplayComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ReqDisplayComponent, selectors: [["app-requirement-display"]], inputs: { requirement: "requirement", showHeading: "showHeading", compact: "compact", depth: "depth" }, standalone: false, decls: 1, vars: 1, consts: [[1, "requirement-display", 3, "nested"], [1, "compact-stat", 3, "padding-left"], [1, "compact-leaf", 3, "padding-left"], [1, "compact-group-label"], [3, "requirement", "showHeading", "compact", "depth"], [1, "compact-stat"], [1, "compact-label"], [1, "compact-operator"], [1, "compact-leaf"], [1, "requirement-display"], [1, "requirement-group"], [1, "top-level-requirements"], [3, "requirement", "showHeading"], [1, "group-label"]], template: function ReqDisplayComponent_Template(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275conditionalCreate(0, RequirementDisplayComponent_Conditional_0_Template, 2, 1);
+        \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Template, 2, 1);
       }
       if (rf & 2) {
-        \u0275\u0275conditional(ctx.displayRequirement ? 0 : -1);
+        \u0275\u0275conditional(ctx.requirement ? 0 : -1);
       }
-    }, dependencies: [_RequirementDisplayComponent, RequirementPipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n}\n.compact-group-label[_ngcontent-%COMP%], \n.compact-leaf[_ngcontent-%COMP%] {\n  white-space: normal;\n}\n.compact-stat[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.compact-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  white-space: normal;\n}\n.compact-operator[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display[_ngcontent-%COMP%] {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin: 0 0 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%] {\n  padding-left: 1.25rem;\n}\n.group-label[_ngcontent-%COMP%] {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [_ReqDisplayComponent, ReqPipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n}\n.compact-group-label[_ngcontent-%COMP%], \n.compact-leaf[_ngcontent-%COMP%] {\n  white-space: normal;\n}\n.compact-stat[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.compact-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  white-space: normal;\n}\n.compact-operator[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display[_ngcontent-%COMP%] {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin: 0 0 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%] {\n  padding-left: 1.25rem;\n}\n.group-label[_ngcontent-%COMP%] {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(RequirementDisplayComponent, [{
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ReqDisplayComponent, [{
     type: Component,
-    args: [{ selector: "app-requirement-display", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `@if (displayRequirement) {\r
+    args: [{ selector: "app-requirement-display", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `@if (requirement) {\r
   @if (compact) {\r
     @if (isGroup) {\r
       <div class="compact-group-label" [style.padding-left.rem]="depth * 0.75">{{ groupLabel }}</div>\r
       @for (child of children; track $index) {\r
         <app-requirement-display\r
           [requirement]="child"\r
-          [affiliation]="affiliation"\r
-          [languageSubskill]="languageSubskill"\r
           [showHeading]="false"\r
           [compact]="true"\r
           [depth]="depth + 1" />\r
       }\r
     } @else if (isStat) {\r
       <div class="compact-stat" [style.padding-left.rem]="depth * 0.75">\r
-        <span class="compact-label">{{ displayRequirement | requirement:'label' }}</span>\r
-        <span class="compact-operator">{{ displayRequirement | requirement:'operator' }}</span>\r
+        <span class="compact-label">{{ requirement | requirement:'label' }}</span>\r
+        <span class="compact-operator">{{ requirement | requirement:'operator' }}</span>\r
       </div>\r
     } @else {\r
-      <div class="compact-leaf" [style.padding-left.rem]="depth * 0.75">{{ displayRequirement | requirement }}</div>\r
+      <div class="compact-leaf" [style.padding-left.rem]="depth * 0.75">{{ requirement | requirement }}</div>\r
     }\r
   } @else {\r
     <section class="requirement-display" [class.nested]="!showHeading">\r
@@ -48254,7 +48461,7 @@ var RequirementDisplayComponent = class _RequirementDisplayComponent {
         <h4>Requirments</h4>\r
         <ul class="top-level-requirements">\r
           <li>\r
-            <app-requirement-display [requirement]="displayRequirement" [affiliation]="affiliation" [languageSubskill]="languageSubskill" [showHeading]="false" />\r
+            <app-requirement-display [requirement]="requirement" [showHeading]="false" />\r
           </li>\r
         </ul>\r
       } @else if (isGroup) {\r
@@ -48263,27 +48470,19 @@ var RequirementDisplayComponent = class _RequirementDisplayComponent {
           <ul>\r
             @for (child of children; track $index) {\r
               <li>\r
-                <app-requirement-display\r
-                  [requirement]="child"\r
-                  [affiliation]="affiliation"\r
-                  [languageSubskill]="languageSubskill"\r
-                  [showHeading]="false" />\r
+                <app-requirement-display [requirement]="child" [showHeading]="false" />\r
               </li>\r
             }\r
           </ul>\r
         </div>\r
       } @else {\r
-        <div>{{ displayRequirement | requirement }}</div>\r
+        <div>{{ requirement | requirement }}</div>\r
       }\r
     </section>\r
   }\r
 }\r
-`, styles: ["/* src/app/utils/requirement-display/requirement-display.component.scss */\n:host {\n  display: block;\n}\n.compact-group-label,\n.compact-leaf {\n  white-space: normal;\n}\n.compact-stat {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.compact-label {\n  min-width: 0;\n  white-space: normal;\n}\n.compact-operator {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested {\n  margin: 0;\n}\n.requirement-display h4 {\n  margin: 0 0 0.25rem;\n}\n.requirement-display ul {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display .top-level-requirements {\n  padding-left: 1.25rem;\n}\n.group-label {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */\n"] }]
+`, styles: ["/* src/app/utils/reqs/requirement-display.component.scss */\n:host {\n  display: block;\n}\n.compact-group-label,\n.compact-leaf {\n  white-space: normal;\n}\n.compact-stat {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.compact-label {\n  min-width: 0;\n  white-space: normal;\n}\n.compact-operator {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested {\n  margin: 0;\n}\n.requirement-display h4 {\n  margin: 0 0 0.25rem;\n}\n.requirement-display ul {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display .top-level-requirements {\n  padding-left: 1.25rem;\n}\n.group-label {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */\n"] }]
   }], null, { requirement: [{
-    type: Input
-  }], affiliation: [{
-    type: Input
-  }], languageSubskill: [{
     type: Input
   }], showHeading: [{
     type: Input
@@ -48294,7 +48493,7 @@ var RequirementDisplayComponent = class _RequirementDisplayComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(RequirementDisplayComponent, { className: "RequirementDisplayComponent", filePath: "app/utils/requirement-display/requirement-display.component.ts", lineNumber: 14 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ReqDisplayComponent, { className: "ReqDisplayComponent", filePath: "app/utils/reqs/requirement-display.component.ts", lineNumber: 12 });
 })();
 
 // src/app/utils/citation.pipe.ts
@@ -48354,9 +48553,9 @@ function AffComponent_Conditional_11_Template(rf, ctx) {
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 4, ctx_r2.currentAffiliation.Citation), " ");
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 2, ctx_r2.currentAffiliation.Citation), " ");
     \u0275\u0275advance(2);
-    \u0275\u0275property("requirement", ctx_r2.currentAffiliation.Prereq)("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.languageSubskill);
+    \u0275\u0275property("requirement", ctx_r2.currentAffReq);
   }
 }
 var AffComponent = class _AffComponent {
@@ -48365,28 +48564,31 @@ var AffComponent = class _AffComponent {
       ...this.exp.experience
     ];
   }
-  get requirments() {
+  get reqs() {
+    const affiliation = this.currentAffiliation;
+    return affiliation?.Prereq ? resolveAffReqs([affiliation.Prereq], affiliation.Protocol.Subskill) : [];
+  }
+  get currentAffReq() {
     const requirement = this.currentAffiliation?.Prereq;
-    if (!requirement || !this.currentAffiliation)
-      return [];
-    return [resolveRequirementSubskills(requirement, this.currentAffiliation, this.languageSubskill)];
+    return requirement && this.currentAffiliation ? resolveAffReq(requirement, this.currentAffiliation.Protocol.Subskill) : void 0;
+  }
+  get currentExperience() {
+    const affiliation = this.currentAffiliation;
+    return affiliation ? resolveAffExperiencePlaceholders(affiliation.Experience, affiliation.Protocol.Subskill) : [];
+  }
+  get currentFlexibleExperience() {
+    const affiliation = this.currentAffiliation;
+    const flexible = affiliation?.FlexibleExperience ?? { Quantity: 0, Options: [] };
+    return affiliation ? {
+      Quantity: flexible.Quantity,
+      Options: resolveAffStatPlaceholders(flexible.Options, affiliation.Protocol.Subskill)
+    } : flexible;
   }
   get isComplete() {
     return this.currentAffiliationIndex !== void 0 && this.exp.isComplete;
   }
   get currentAffiliation() {
     return this.currentAffiliationIndex !== void 0 ? this.affiliations[this.currentAffiliationIndex] : void 0;
-  }
-  get resolvedExperience() {
-    return resolveExperienceListSubskills(this.currentAffiliation?.Experience ?? [], this.currentAffiliation, this.languageSubskill);
-  }
-  get resolvedFlexibleExperience() {
-    const flexible = this.currentAffiliation?.FlexibleExperience;
-    if (!flexible || !this.currentAffiliation)
-      return { Quantity: 0, Options: [] };
-    return __spreadProps(__spreadValues({}, flexible), {
-      Options: flexible.Options.map((option) => resolveStatSubskill(option, this.currentAffiliation, this.languageSubskill))
-    });
   }
   get subaffiliations() {
     return this.currentAffiliation ? this.currentAffiliation.Subaffiliations : [];
@@ -48433,7 +48635,7 @@ var AffComponent = class _AffComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.exp = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.affSel = _t.first);
       }
-    }, inputs: { affiliations: "affiliations", languageSubskill: "languageSubskill" }, outputs: { affiliationChanged: "affiliationChanged", choice: "choice" }, standalone: false, decls: 17, vars: 9, consts: [["affSel", ""], ["exp", ""], ["for", "aff"], ["name", "affiliations", "id", "aff", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "hidden"], [3, "values", "flexible"], [3, "requirement", "affiliation", "languageSubskill"]], template: function AffComponent_Template(rf, ctx) {
+    }, inputs: { affiliations: "affiliations" }, outputs: { affiliationChanged: "affiliationChanged", choice: "choice" }, standalone: false, decls: 17, vars: 9, consts: [["affSel", ""], ["exp", ""], ["for", "aff"], ["name", "affiliations", "id", "aff", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "hidden"], [3, "values", "flexible"], [3, "requirement"]], template: function AffComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "span")(1, "form")(2, "label", 2)(3, "h3");
@@ -48454,7 +48656,7 @@ var AffComponent = class _AffComponent {
         \u0275\u0275elementEnd();
         \u0275\u0275repeaterCreate(9, AffComponent_For_10_Template, 2, 2, "option", 5, \u0275\u0275repeaterTrackByIndex);
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(11, AffComponent_Conditional_11_Template, 4, 6, "div");
+        \u0275\u0275conditionalCreate(11, AffComponent_Conditional_11_Template, 4, 4, "div");
         \u0275\u0275elementEnd()();
         \u0275\u0275elementStart(12, "div", 6)(13, "h4");
         \u0275\u0275text(14);
@@ -48479,20 +48681,18 @@ var AffComponent = class _AffComponent {
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1("Subtotal: ", ctx.affSubTotal);
         \u0275\u0275advance();
-        \u0275\u0275property("values", ctx.resolvedExperience)("flexible", ctx.resolvedFlexibleExperience);
+        \u0275\u0275property("values", ctx.currentExperience)("flexible", ctx.currentFlexibleExperience);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, RequirementDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AffComponent, [{
     type: Component,
-    args: [{ selector: "app-stage0-aff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<span [class.incomplete]="affSel.selectedIndex === 0"><form>\n  <label for="aff"><h3>Affiliation</h3></label>\n  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged($event)" #affSel>\n    <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n    @for (aff of affiliations; track $index) {\n      <option class="opt" [ngValue]="affiliations.indexOf(aff)">{{ aff.Name }}</option>\n    }\n  </select>\n  @if (currentAffiliation) {\n    <div>\n      {{ currentAffiliation.Citation| citation }}\n      <app-requirement-display [requirement]="currentAffiliation.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="languageSubskill" />\n    </div>\n  }\n</form></span>\n\n<div [hidden]="!currentAffiliation">\n  <h4>Subtotal: {{affSubTotal}}</h4>\n  <app-exp \n    [values]="resolvedExperience"\n    [flexible]="resolvedFlexibleExperience" #exp />\n</div>' }]
+    args: [{ selector: "app-stage0-aff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<span [class.incomplete]="affSel.selectedIndex === 0"><form>\n  <label for="aff"><h3>Affiliation</h3></label>\n  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged($event)" #affSel>\n    <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n    @for (aff of affiliations; track $index) {\n      <option class="opt" [ngValue]="affiliations.indexOf(aff)">{{ aff.Name }}</option>\n    }\n  </select>\n  @if (currentAffiliation) {\n    <div>\n      {{ currentAffiliation.Citation| citation }}\n      <app-requirement-display [requirement]="currentAffReq" />\n    </div>\n  }\n</form></span>\n\n<div [hidden]="!currentAffiliation">\n  <h4>Subtotal: {{affSubTotal}}</h4>\n  <app-exp \n    [values]="currentExperience"\n    [flexible]="currentFlexibleExperience" #exp />\n</div>' }]
   }], () => [{ type: ChangeDetectorRef }], { affiliations: [{
     type: Input,
     args: [{ required: true }]
-  }], languageSubskill: [{
-    type: Input
   }], affiliationChanged: [{
     type: Output
   }], choice: [{
@@ -48506,7 +48706,7 @@ var AffComponent = class _AffComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AffComponent, { className: "AffComponent", filePath: "app/chargen/stages/newaff/aff/aff.component.ts", lineNumber: 15 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AffComponent, { className: "AffComponent", filePath: "app/chargen/stages/newaff/aff/aff.component.ts", lineNumber: 20 });
 })();
 
 // src/app/chargen/stages/newaff/subaff/subaff.component.ts
@@ -48536,20 +48736,25 @@ function SubaffComponent_Conditional_11_Template(rf, ctx) {
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 4, ctx_r2.currentSubaffiliation.Citation), " ");
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 2, ctx_r2.currentSubaffiliation.Citation), " ");
     \u0275\u0275advance(2);
-    \u0275\u0275property("requirement", ctx_r2.currentSubaffiliation.Prereq)("affiliation", ctx_r2.affiliation)("languageSubskill", ctx_r2.languageSubskill);
+    \u0275\u0275property("requirement", ctx_r2.currentSubaffReq);
   }
 }
 var SubaffComponent = class _SubaffComponent {
   get experience() {
     return this.exp ? this.exp.experience : [];
   }
-  get requirments() {
+  get reqs() {
     const requirement = this.currentSubaffiliation?.Prereq;
-    if (!requirement)
-      return [];
-    return [resolveRequirementSubskills(requirement, this.affiliation, this.languageSubskill)];
+    return requirement ? resolveAffReqs([requirement], this.affSubskill) : [];
+  }
+  get currentSubaffReq() {
+    const requirement = this.currentSubaffiliation?.Prereq;
+    return requirement ? resolveAffReq(requirement, this.affSubskill) : void 0;
+  }
+  get currentExperience() {
+    return resolveAffExperiencePlaceholders(this.currentSubaffiliation?.Experience ?? [], this.affSubskill);
   }
   get isComplete() {
     if ((this.subaffiliations?.length ?? 0) === 0)
@@ -48560,9 +48765,6 @@ var SubaffComponent = class _SubaffComponent {
   }
   get currentSubaffiliation() {
     return this.currentSubaffiliationIndex !== void 0 ? this.subaffiliations[this.currentSubaffiliationIndex] : void 0;
-  }
-  get resolvedExperience() {
-    return resolveExperienceListSubskills(this.currentSubaffiliation?.Experience ?? [], this.affiliation, this.languageSubskill);
   }
   get subaffSubTotal() {
     return this.currentSubaffiliation ? this.currentSubaffiliation.Experience.reduce((a, b) => a + b.Quantity, 0) : 0;
@@ -48605,7 +48807,7 @@ var SubaffComponent = class _SubaffComponent {
         let _t;
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.exp = _t.first);
       }
-    }, inputs: { subaffiliations: "subaffiliations", affiliation: "affiliation", languageSubskill: "languageSubskill" }, outputs: { subaffiliationChanged: "subaffiliationChanged", choice: "choice" }, standalone: false, decls: 17, vars: 9, consts: [["exp", ""], [3, "hidden"], ["for", "subaff"], ["name", "subaffiliations", "id", "subaff", "required", "", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "values"], [3, "requirement", "affiliation", "languageSubskill"]], template: function SubaffComponent_Template(rf, ctx) {
+    }, inputs: { subaffiliations: "subaffiliations", affSubskill: "affSubskill" }, outputs: { subaffiliationChanged: "subaffiliationChanged", choice: "choice" }, standalone: false, decls: 17, vars: 9, consts: [["exp", ""], [3, "hidden"], ["for", "subaff"], ["name", "subaffiliations", "id", "subaff", "required", "", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "values"], [3, "requirement"]], template: function SubaffComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "div", 1)(1, "span")(2, "form")(3, "label", 2)(4, "h3");
@@ -48626,7 +48828,7 @@ var SubaffComponent = class _SubaffComponent {
         \u0275\u0275elementEnd();
         \u0275\u0275repeaterCreate(9, SubaffComponent_For_10_Template, 2, 2, "option", 5, \u0275\u0275repeaterTrackByIndex);
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(11, SubaffComponent_Conditional_11_Template, 4, 6, "div");
+        \u0275\u0275conditionalCreate(11, SubaffComponent_Conditional_11_Template, 4, 4, "div");
         \u0275\u0275elementEnd()();
         \u0275\u0275elementStart(12, "div", 1)(13, "h4");
         \u0275\u0275text(14);
@@ -48652,22 +48854,21 @@ var SubaffComponent = class _SubaffComponent {
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1("Subtotal: ", ctx.subaffSubTotal);
         \u0275\u0275advance();
-        \u0275\u0275property("values", ctx.resolvedExperience);
+        \u0275\u0275property("values", ctx.currentExperience);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, RequiredValidator, NgModel, NgForm, ExpComponent, RequirementDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, RequiredValidator, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SubaffComponent, [{
     type: Component,
-    args: [{ selector: "app-stage0-subaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<div [hidden]="subaffiliations.length === 0">\n  <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>\n    <label for="subaff"><h3>Subaffiliation</h3></label>\n    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged($event)" required>\n      <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n      @for (subaff of subaffiliations; track $index) {\n        <option class="opt" [ngValue]="subaffiliations.indexOf(subaff)">{{ subaff.Name }}</option>\n      }\n    </select>\n    @if (currentSubaffiliation) {\n      <div>\n        {{ currentSubaffiliation.Citation| citation }}\n        <app-requirement-display [requirement]="currentSubaffiliation.Prereq" [affiliation]="affiliation" [languageSubskill]="languageSubskill" />\n      </div>\n    }\n  </form></span>\n\n  <div [hidden]="!currentSubaffiliation">\n    <h4>Subtotal: {{subaffSubTotal}}</h4>\n    <app-exp [values]="resolvedExperience" #exp/>\n  </div>\n</div>' }]
+    args: [{ selector: "app-stage0-subaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<div [hidden]="subaffiliations.length === 0">\n  <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>\n    <label for="subaff"><h3>Subaffiliation</h3></label>\n    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged($event)" required>\n      <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n      @for (subaff of subaffiliations; track $index) {\n        <option class="opt" [ngValue]="subaffiliations.indexOf(subaff)">{{ subaff.Name }}</option>\n      }\n    </select>\n    @if (currentSubaffiliation) {\n      <div>\n        {{ currentSubaffiliation.Citation| citation }}\n        <app-requirement-display [requirement]="currentSubaffReq" />\n      </div>\n    }\n  </form></span>\n\n  <div [hidden]="!currentSubaffiliation">\n    <h4>Subtotal: {{subaffSubTotal}}</h4>\n    <app-exp [values]="currentExperience" #exp/>\n  </div>\n</div>' }]
   }], () => [{ type: ChangeDetectorRef }], { subaffiliations: [{
     type: Input,
     args: [{ required: true }]
-  }], affiliation: [{
-    type: Input
-  }], languageSubskill: [{
-    type: Input
+  }], affSubskill: [{
+    type: Input,
+    args: [{ required: true }]
   }], subaffiliationChanged: [{
     type: Output
   }], choice: [{
@@ -48678,7 +48879,7 @@ var SubaffComponent = class _SubaffComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SubaffComponent, { className: "SubaffComponent", filePath: "app/chargen/stages/newaff/subaff/subaff.component.ts", lineNumber: 15 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SubaffComponent, { className: "SubaffComponent", filePath: "app/chargen/stages/newaff/subaff/subaff.component.ts", lineNumber: 19 });
 })();
 
 // src/app/chargen/stages/newaff/newaff.component.ts
@@ -48687,7 +48888,7 @@ var _c14 = ["subaff"];
 var _c22 = () => [];
 var NewaffComponent = class _NewaffComponent {
   get currentAffiliation() {
-    const affiliation = this.aff?.currentAffiliation;
+    const affiliation = this.aff.currentAffiliation;
     if (!affiliation)
       return void 0;
     const isClanner = affiliation.IsClanner === true || this.subaff?.currentSubaffiliation?.IsClanner === true;
@@ -48701,8 +48902,8 @@ var NewaffComponent = class _NewaffComponent {
   get experience() {
     return [...this.aff.experience, ...this.subaff.experience];
   }
-  get requirments() {
-    return [...this.aff.requirments, ...this.subaff.requirments];
+  get reqs() {
+    return [...this.aff.reqs, ...this.subaff.reqs];
   }
   get affiliations() {
     const gottenAffs = this.affliliationService.At(this.currentYear);
@@ -48759,7 +48960,7 @@ var NewaffComponent = class _NewaffComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.aff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.subaff = _t.first);
       }
-    }, inputs: { excludedAffiliations: "excludedAffiliations", currentYear: "currentYear", languageSubskill: "languageSubskill" }, outputs: { complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged" }, standalone: false, decls: 5, vars: 6, consts: [["aff", ""], ["subaff", ""], [3, "affiliations", "languageSubskill"], [3, "subaffiliations", "affiliation", "languageSubskill"]], template: function NewaffComponent_Template(rf, ctx) {
+    }, inputs: { excludedAffiliations: "excludedAffiliations", currentYear: "currentYear" }, outputs: { complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged" }, standalone: false, decls: 5, vars: 4, consts: [["aff", ""], ["subaff", ""], [3, "affiliations"], [3, "subaffiliations", "affSubskill"]], template: function NewaffComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div");
         \u0275\u0275element(1, "app-stage0-aff", 2, 0)(3, "app-stage0-subaff", 3, 1);
@@ -48768,9 +48969,9 @@ var NewaffComponent = class _NewaffComponent {
       if (rf & 2) {
         const aff_r1 = \u0275\u0275reference(2);
         \u0275\u0275advance();
-        \u0275\u0275property("affiliations", ctx.affiliations)("languageSubskill", ctx.languageSubskill);
+        \u0275\u0275property("affiliations", ctx.affiliations);
         \u0275\u0275advance(2);
-        \u0275\u0275property("subaffiliations", aff_r1.currentAffiliation?.Subaffiliations ?? \u0275\u0275pureFunction0(5, _c22))("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.languageSubskill);
+        \u0275\u0275property("subaffiliations", aff_r1.currentAffiliation?.Subaffiliations ?? \u0275\u0275pureFunction0(3, _c22))("affSubskill", aff_r1.currentAffiliation?.Protocol?.Subskill ?? "");
       }
     }, dependencies: [AffComponent, SubaffComponent], encapsulation: 2, changeDetection: 1 });
   }
@@ -48778,14 +48979,19 @@ var NewaffComponent = class _NewaffComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(NewaffComponent, [{
     type: Component,
-    args: [{ selector: "app-newaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<div>\r\n    <app-stage0-aff #aff \r\n        [affiliations]="affiliations"\r\n        [languageSubskill]="languageSubskill"/>\r\n    \r\n    <app-stage0-subaff #subaff \r\n        [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"\r\n        [affiliation]="currentAffiliation"\r\n        [languageSubskill]="languageSubskill"/>\r\n</div>' }]
+    args: [{ selector: "app-newaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `<div>\r
+    <app-stage0-aff #aff \r
+        [affiliations]="affiliations"/>\r
+    \r
+    <app-stage0-subaff #subaff \r
+        [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"\r
+        [affSubskill]="aff.currentAffiliation?.Protocol?.Subskill ?? ''"/>\r
+</div>` }]
   }], () => [{ type: AffiliationsService }, { type: ChangeDetectorRef }], { excludedAffiliations: [{
     type: Input
   }], currentYear: [{
     type: Input,
     args: [{ required: true }]
-  }], languageSubskill: [{
-    type: Input
   }], complete: [{
     type: Output
   }], changed: [{
@@ -49211,721 +49417,284 @@ var RandomLifeEventComponent = class _RandomLifeEventComponent {
 
 // src/app/chargen/stages/stage3/stage3.component.ts
 var _c09 = ["exp"];
-var _c15 = ["firstFieldExp"];
-var _c23 = ["secondFieldExp"];
-var _c32 = ["lastFieldExp"];
-var _c4 = ["basic"];
-var _c5 = ["nextEdu"];
-var _c6 = ["lastEdu"];
-var _c7 = ["changeAff"];
-var _c8 = ["newaff"];
-var _c9 = ["rle"];
-var _c10 = (a0, a1) => [a0, a1];
-var _c11 = (a0) => [a0];
+var _c15 = ["newaff"];
+var _c23 = ["rle"];
+var _c32 = ["fieldExp"];
 var _forTrack0 = ($index, $item) => $item.Name;
 function Stage3Component_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    const _r2 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "input", 23);
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "input", 12);
     \u0275\u0275listener("click", function Stage3Component_Conditional_3_Template_input_click_0_listener() {
-      \u0275\u0275restoreView(_r2);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.toggleVisibility(!ctx_r2.visible));
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.toggleVisibility(!ctx_r1.visible));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("value", ctx_r2.isComplete ? "hide" : "show");
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("value", ctx_r1.isComplete ? "hide" : "show");
   }
 }
 function Stage3Component_For_16_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 19);
+    \u0275\u0275elementStart(0, "option", 11);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const bkg_r4 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngValue", ctx_r2.backgrounds.indexOf(bkg_r4))("disabled", ctx_r2.currentStartingYear + bkg_r4[ctx_r2.Basic].Duration > ctx_r2.currentEndingYear);
+    const background_r3 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("ngValue", background_r3)("disabled", ctx_r1.currentStartingYear + (background_r3[ctx_r1.Basic]?.Duration ?? 0) > ctx_r1.currentEndingYear);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1("", bkg_r4.Name, " ");
+    \u0275\u0275textInterpolate1(" ", background_r3.Name, " ");
   }
 }
-function Stage3Component_Conditional_28_For_10_Template(rf, ctx) {
+function Stage3Component_Conditional_17_For_12_For_9_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
+    \u0275\u0275elementStart(0, "option", 18);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const edu_r6 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Basic].indexOf(edu_r6));
+    const field_r7 = ctx.$implicit;
+    const selection_r6 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("ngValue", field_r7)("disabled", ctx_r1.fieldAlreadySelected(field_r7, selection_r6));
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(edu_r6.Name);
+    \u0275\u0275textInterpolate1(" ", field_r7.Name, " ");
   }
 }
-function Stage3Component_Conditional_28_For_37_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 19);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const next_r7 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("ngValue", ctx_r2.eduLvl(next_r7))("disabled", ctx_r2.currentStartingYear + ctx_r2.currentBackground[ctx_r2.Basic].Duration + ctx_r2.currentBackground[next_r7].Duration > ctx_r2.currentEndingYear);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", ctx_r2.eduLvl(next_r7));
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_For_6_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const edu_r10 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Basic].indexOf(edu_r10));
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate(edu_r10.Name);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_Conditional_14_For_15_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 19);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const next_r12 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(4);
-    \u0275\u0275property("ngValue", ctx_r2.eduLvl(next_r12))("disabled", ctx_r2.currentStartingYear + ctx_r2.currentBackground[ctx_r2.Basic].Duration + ctx_r2.currentBackground[next_r12].Duration > ctx_r2.currentEndingYear);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", ctx_r2.eduLvl(next_r12));
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_For_6_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const edu_r15 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Advanced].indexOf(edu_r15));
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1("", edu_r15.Name, " ");
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r13 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "select", 31, 8);
-    \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_Template_select_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r13);
-      const ctx_r2 = \u0275\u0275nextContext(4);
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.Special], $event) || (ctx_r2.educationIndex[ctx_r2.Special] = $event);
-      return \u0275\u0275resetView($event);
-    });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_Template_select_change_1_listener($event) {
-      \u0275\u0275restoreView(_r13);
-      \u0275\u0275nextContext();
-      const lastEdu_r14 = \u0275\u0275reference(11);
-      const ctx_r2 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, lastEdu_r14.value, ctx_r2.Special));
-    });
-    \u0275\u0275elementStart(3, "option", 18);
-    \u0275\u0275text(4, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(5, Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_For_6_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "p");
-    \u0275\u0275text(8);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(9, "app-requirement-display", 20);
-    \u0275\u0275elementStart(10, "h4");
-    \u0275\u0275text(11);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(12, "app-exp", 21, 9);
-  }
-  if (rf & 2) {
-    const last1_r16 = \u0275\u0275reference(2);
-    const ctx_r2 = \u0275\u0275nextContext(4);
-    \u0275\u0275classProp("incomplete", last1_r16.selectedIndex === 0);
-    \u0275\u0275advance();
-    \u0275\u0275property("name", ctx_r2.eduLvl(ctx_r2.Advanced) + "-3");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.Special]);
-    \u0275\u0275control();
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.EducationFields[ctx_r2.Advanced]);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Advanced]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Advanced]?.Duration > 1 ? "s" : "", " to complete.");
-    \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Advanced, ctx_r2.Special))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedSpecExperience.length * 30);
-    \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedSpecExperience);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r11 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "p");
-    \u0275\u0275text(1, "The the last field must be ");
-    \u0275\u0275elementStart(2, "b");
-    \u0275\u0275text(3);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(4, "wbr");
-    \u0275\u0275text(5, ", or you can finish by selecting ");
-    \u0275\u0275elementStart(6, "b");
-    \u0275\u0275text(7, "Complete");
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(8, ". ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(9, "span")(10, "select", 30, 7);
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_40_Conditional_14_Template_select_change_10_listener() {
-      \u0275\u0275restoreView(_r11);
-      const ctx_r2 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r2.update(ctx_r2.Special));
-    });
-    \u0275\u0275elementStart(12, "option", 18);
-    \u0275\u0275text(13, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(14, Stage3Component_Conditional_28_Conditional_40_Conditional_14_For_15_Template, 2, 3, "option", 19, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementStart(16, "option", 28);
-    \u0275\u0275text(17, "Complete");
-    \u0275\u0275elementEnd()()();
-    \u0275\u0275conditionalCreate(18, Stage3Component_Conditional_28_Conditional_40_Conditional_14_Conditional_18_Template, 14, 12);
-  }
-  if (rf & 2) {
-    const lastEdu_r14 = \u0275\u0275reference(11);
-    const ctx_r2 = \u0275\u0275nextContext(3);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Advanced));
-    \u0275\u0275advance(6);
-    \u0275\u0275classProp("incomplete", lastEdu_r14.selectedIndex === 0);
-    \u0275\u0275advance(3);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(\u0275\u0275pureFunction1(6, _c11, ctx_r2.Advanced));
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", "Complete");
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(lastEdu_r14.value === ctx_r2.eduLvl(ctx_r2.Advanced) ? 18 : -1);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_40_Template(rf, ctx) {
+function Stage3Component_Conditional_17_For_12_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
     const _r8 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "select", 29, 5);
-    \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Conditional_40_Template_select_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r8);
-      const ctx_r2 = \u0275\u0275nextContext(2);
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.Advanced], $event) || (ctx_r2.educationIndex[ctx_r2.Advanced] = $event);
-      return \u0275\u0275resetView($event);
-    });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_40_Template_select_change_1_listener($event) {
-      \u0275\u0275restoreView(_r8);
-      \u0275\u0275nextContext();
-      const nextEdu_r9 = \u0275\u0275reference(33);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, nextEdu_r9.value, ctx_r2.Advanced));
-    });
-    \u0275\u0275elementStart(3, "option", 18);
-    \u0275\u0275text(4, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(5, Stage3Component_Conditional_28_Conditional_40_For_6_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "p");
-    \u0275\u0275text(8);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(9, "app-requirement-display", 20);
-    \u0275\u0275elementStart(10, "h4");
-    \u0275\u0275text(11);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(12, "app-exp", 21, 6);
-    \u0275\u0275conditionalCreate(14, Stage3Component_Conditional_28_Conditional_40_Conditional_14_Template, 19, 8);
-  }
-  if (rf & 2) {
-    const adv1_r17 = \u0275\u0275reference(2);
-    const secondFieldExp_r18 = \u0275\u0275reference(13);
-    const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275classProp("incomplete", adv1_r17.selectedIndex === 0);
-    \u0275\u0275advance();
-    \u0275\u0275property("name", ctx_r2.eduLvl(ctx_r2.Basic) + "-2");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.Advanced]);
-    \u0275\u0275control();
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.excludeEduOpt(ctx_r2.EducationFields[ctx_r2.Basic], ctx_r2.EducationFields[ctx_r2.Basic][ctx_r2.educationIndex[ctx_r2.Basic]]));
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration > 1 ? "s" : "", " to complete.");
-    \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Basic, ctx_r2.Advanced))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedAdvExperience.length * 30);
-    \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedAdvExperience);
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(secondFieldExp_r18.isComplete && adv1_r17.selectedIndex !== 0 ? 14 : -1);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_For_6_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const edu_r20 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(4);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Advanced].indexOf(edu_r20));
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate(edu_r20.Name);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_0_Template(rf, ctx) {
-  if (rf & 1) {
     \u0275\u0275elementStart(0, "p");
-    \u0275\u0275text(1, "The last field can be either ");
-    \u0275\u0275elementStart(2, "b");
-    \u0275\u0275text(3);
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(4, " or ");
-    \u0275\u0275elementStart(5, "b");
-    \u0275\u0275text(6);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(7, "wbr");
-    \u0275\u0275text(8, ", or you can finish by selecting ");
-    \u0275\u0275elementStart(9, "b");
-    \u0275\u0275text(10, "Complete");
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(11, ". ");
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Basic));
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Special));
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_1_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "p");
-    \u0275\u0275text(1, "The the last field must be ");
-    \u0275\u0275elementStart(2, "b");
-    \u0275\u0275text(3);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(4, "wbr");
-    \u0275\u0275text(5, ", or you can finish by selecting ");
-    \u0275\u0275elementStart(6, "b");
-    \u0275\u0275text(7, "Complete");
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(8, ". ");
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Basic));
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_For_7_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 19);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const next_r22 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275property("ngValue", ctx_r2.eduLvl(next_r22))("disabled", ctx_r2.currentStartingYear + ctx_r2.currentBackground[ctx_r2.Basic].Duration + ctx_r2.currentBackground[next_r22].Duration > ctx_r2.currentEndingYear);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", ctx_r2.eduLvl(next_r22));
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_For_6_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
-    \u0275\u0275text(1);
+    \u0275\u0275element(2, "app-requirement-display", 13);
+    \u0275\u0275elementStart(3, "h4");
+    \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const edu_r25 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(6);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Basic].indexOf(edu_r25));
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1("", edu_r25.Name, " ");
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r23 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "select", 34, 8);
-    \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_Template_select_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r23);
-      const ctx_r2 = \u0275\u0275nextContext(5);
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)], $event) || (ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)] = $event);
-      return \u0275\u0275resetView($event);
+    \u0275\u0275elementStart(5, "app-exp", 14, 1);
+    \u0275\u0275listener("choice", function Stage3Component_Conditional_17_For_12_Conditional_10_Template_app_exp_choice_5_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    })("completed", function Stage3Component_Conditional_17_For_12_Conditional_10_Template_app_exp_completed_5_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
     });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_Template_select_change_1_listener($event) {
-      \u0275\u0275restoreView(_r23);
-      \u0275\u0275nextContext();
-      const lastEdu_r24 = \u0275\u0275reference(3);
-      const ctx_r2 = \u0275\u0275nextContext(4);
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, lastEdu_r24.value, ctx_r2.Special));
-    });
-    \u0275\u0275elementStart(3, "option", 18);
-    \u0275\u0275text(4, " -- select an option -- ");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(5, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_For_6_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "p");
-    \u0275\u0275text(8);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(9, "app-requirement-display", 20);
-    \u0275\u0275elementStart(10, "h4");
-    \u0275\u0275text(11);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(12, "app-exp", 21, 9);
   }
   if (rf & 2) {
-    const last1_r26 = \u0275\u0275reference(2);
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275classProp("incomplete", last1_r26.selectedIndex === 0);
+    const selection_r6 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275advance();
-    \u0275\u0275property("name", ctx_r2.eduLvl(ctx_r2.Basic) + "-3");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)]);
-    \u0275\u0275control();
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.excludeEduOpt(ctx_r2.EducationFields[ctx_r2.Basic], ctx_r2.EducationFields[ctx_r2.Basic][ctx_r2.educationIndex[ctx_r2.Basic]]));
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration > 1 ? "s" : "", " to complete.");
+    \u0275\u0275textInterpolate2("This will take ", ctx_r1.fieldDuration(selection_r6.type), " year", ctx_r1.fieldDuration(selection_r6.type) === 1 ? "" : "s", " to complete.");
     \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Basic, ctx_r2.Special))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
+    \u0275\u0275property("requirement", ctx_r1.selectedFieldReq(selection_r6));
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedSpecExperience.length * 30);
+    \u0275\u0275textInterpolate1("Field XP: ", ctx_r1.fieldSubtotal(selection_r6));
     \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedSpecExperience);
+    \u0275\u0275property("values", ctx_r1.fieldExperience(selection_r6));
   }
 }
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_For_6_Template(rf, ctx) {
+function Stage3Component_Conditional_17_For_12_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 26);
-    \u0275\u0275text(1);
+    const _r9 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 20);
+    \u0275\u0275listener("click", function Stage3Component_Conditional_17_For_12_Conditional_11_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r9);
+      const selection_r6 = \u0275\u0275nextContext().$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.removeField(selection_r6));
+    });
+    \u0275\u0275text(1, "Remove Field");
     \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const edu_r28 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext(6);
-    \u0275\u0275property("ngValue", ctx_r2.EducationFields[ctx_r2.Special].indexOf(edu_r28));
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1("", edu_r28.Name, " ");
   }
 }
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r27 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "select", 35, 8);
-    \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_Template_select_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r27);
-      const ctx_r2 = \u0275\u0275nextContext(5);
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)], $event) || (ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)] = $event);
-      return \u0275\u0275resetView($event);
-    });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_Template_select_change_1_listener($event) {
-      \u0275\u0275restoreView(_r27);
-      \u0275\u0275nextContext();
-      const lastEdu_r24 = \u0275\u0275reference(3);
-      const ctx_r2 = \u0275\u0275nextContext(4);
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, lastEdu_r24.value, ctx_r2.Special));
-    });
-    \u0275\u0275elementStart(3, "option", 18);
-    \u0275\u0275text(4, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(5, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_For_6_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "p");
-    \u0275\u0275text(8);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(9, "app-requirement-display", 20);
-    \u0275\u0275elementStart(10, "h4");
-    \u0275\u0275text(11);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(12, "app-exp", 21, 9);
-  }
-  if (rf & 2) {
-    const last1_r29 = \u0275\u0275reference(2);
-    const ctx_r2 = \u0275\u0275nextContext(5);
-    \u0275\u0275classProp("incomplete", last1_r29.selectedIndex === 0);
-    \u0275\u0275advance();
-    \u0275\u0275property("name", ctx_r2.eduLvl(ctx_r2.Special) + "-3");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Special)]);
-    \u0275\u0275control();
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.EducationFields[ctx_r2.Special]);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Special]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Special]?.Duration > 1 ? "s" : "", " to complete.");
-    \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Special, ctx_r2.Special))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedSpecExperience.length * 30);
-    \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedSpecExperience);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r21 = \u0275\u0275getCurrentView();
-    \u0275\u0275conditionalCreate(0, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_0_Template, 12, 2, "p")(1, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_1_Template, 9, 1, "p");
-    \u0275\u0275elementStart(2, "select", 33, 7);
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Template_select_change_2_listener() {
-      \u0275\u0275restoreView(_r21);
-      const ctx_r2 = \u0275\u0275nextContext(4);
-      return \u0275\u0275resetView(ctx_r2.update(ctx_r2.Special));
-    });
-    \u0275\u0275elementStart(4, "option", 18);
-    \u0275\u0275text(5, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(6, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_For_7_Template, 2, 3, "option", 19, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementStart(8, "option", 28);
-    \u0275\u0275text(9, "Complete");
-    \u0275\u0275elementEnd()();
-    \u0275\u0275conditionalCreate(10, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_10_Template, 14, 12);
-    \u0275\u0275conditionalCreate(11, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Conditional_11_Template, 14, 12);
-  }
-  if (rf & 2) {
-    const lastEdu_r24 = \u0275\u0275reference(3);
-    const ctx_r2 = \u0275\u0275nextContext(4);
-    \u0275\u0275conditional(ctx_r2.currentBackground[ctx_r2.Special] ? 0 : 1);
-    \u0275\u0275advance(4);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.currentBackground[ctx_r2.Special] ? \u0275\u0275pureFunction2(5, _c10, ctx_r2.Basic, ctx_r2.Special) : \u0275\u0275pureFunction1(8, _c11, ctx_r2.Basic));
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", "Complete");
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(lastEdu_r24.value === ctx_r2.eduLvl(ctx_r2.Basic) ? 10 : -1);
-    \u0275\u0275advance();
-    \u0275\u0275conditional(lastEdu_r24.value === ctx_r2.eduLvl(ctx_r2.Special) ? 11 : -1);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r19 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "select", 32, 10);
-    \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Template_select_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r19);
-      const ctx_r2 = \u0275\u0275nextContext(3);
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Advanced)], $event) || (ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Advanced)] = $event);
-      return \u0275\u0275resetView($event);
-    });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Conditional_41_Conditional_0_Template_select_change_1_listener($event) {
-      \u0275\u0275restoreView(_r19);
-      \u0275\u0275nextContext(2);
-      const nextEdu_r9 = \u0275\u0275reference(33);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, nextEdu_r9.value, ctx_r2.Advanced));
-    });
-    \u0275\u0275elementStart(3, "option", 18);
-    \u0275\u0275text(4, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(5, Stage3Component_Conditional_28_Conditional_41_Conditional_0_For_6_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "p");
-    \u0275\u0275text(8);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(9, "app-requirement-display", 20);
-    \u0275\u0275elementStart(10, "h4");
-    \u0275\u0275text(11);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(12, "app-exp", 21, 6);
-    \u0275\u0275conditionalCreate(14, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Conditional_14_Template, 12, 10);
-  }
-  if (rf & 2) {
-    const adv2_r30 = \u0275\u0275reference(2);
-    const secondFieldExp_r31 = \u0275\u0275reference(13);
-    const ctx_r2 = \u0275\u0275nextContext(3);
-    \u0275\u0275classProp("incomplete", adv2_r30.selectedIndex === 0);
-    \u0275\u0275advance();
-    \u0275\u0275property("name", ctx_r2.eduLvl(ctx_r2.Advanced) + "-2");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.asEduLvl(ctx_r2.Advanced)]);
-    \u0275\u0275control();
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.EducationFields[ctx_r2.Advanced]);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Advanced]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Advanced]?.Duration > 1 ? "s" : "", " to complete.");
-    \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Advanced, ctx_r2.Advanced))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedAdvExperience.length * 30);
-    \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedAdvExperience);
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(secondFieldExp_r31.isComplete && adv2_r30.selectedIndex !== 0 ? 14 : -1);
-  }
-}
-function Stage3Component_Conditional_28_Conditional_41_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, Stage3Component_Conditional_28_Conditional_41_Conditional_0_Template, 15, 13);
-  }
-  if (rf & 2) {
-    \u0275\u0275nextContext();
-    const nextEdu_r9 = \u0275\u0275reference(33);
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275conditional(nextEdu_r9.value === ctx_r2.eduLvl(ctx_r2.Advanced) ? 0 : -1);
-  }
-}
-function Stage3Component_Conditional_28_Template(rf, ctx) {
+function Stage3Component_Conditional_17_For_12_Template(rf, ctx) {
   if (rf & 1) {
     const _r5 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div")(1, "div")(2, "label", 24)(3, "h3");
+    \u0275\u0275elementStart(0, "section")(1, "div")(2, "label", 15)(3, "h3");
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(5, "select", 25, 2);
+    \u0275\u0275elementStart(5, "select", 16);
     \u0275\u0275controlCreate();
-    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_28_Template_select_ngModelChange_5_listener($event) {
-      \u0275\u0275restoreView(_r5);
-      const ctx_r2 = \u0275\u0275nextContext();
-      \u0275\u0275twoWayBindingSet(ctx_r2.educationIndex[ctx_r2.Basic], $event) || (ctx_r2.educationIndex[ctx_r2.Basic] = $event);
+    \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Conditional_17_For_12_Template_select_ngModelChange_5_listener($event) {
+      const selection_r6 = \u0275\u0275restoreView(_r5).$implicit;
+      \u0275\u0275twoWayBindingSet(selection_r6.field, $event) || (selection_r6.field = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Template_select_change_5_listener($event) {
+    \u0275\u0275listener("ngModelChange", function Stage3Component_Conditional_17_For_12_Template_select_ngModelChange_5_listener() {
       \u0275\u0275restoreView(_r5);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.EduChanged($event, ctx_r2.eduLvl(ctx_r2.Basic), ctx_r2.Basic));
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.fieldSelectionChanged());
     });
-    \u0275\u0275elementStart(7, "option", 18);
-    \u0275\u0275text(8, " -- select an option -- ");
+    \u0275\u0275elementStart(6, "option", 17);
+    \u0275\u0275text(7, " -- select an option -- ");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(9, Stage3Component_Conditional_28_For_10_Template, 2, 2, "option", 26, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275repeaterCreate(8, Stage3Component_Conditional_17_For_12_For_9_Template, 2, 3, "option", 18, _forTrack0);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(11, "p");
-    \u0275\u0275text(12);
+    \u0275\u0275conditionalCreate(10, Stage3Component_Conditional_17_For_12_Conditional_10_Template, 7, 5);
+    \u0275\u0275conditionalCreate(11, Stage3Component_Conditional_17_For_12_Conditional_11_Template, 2, 0, "button", 19);
     \u0275\u0275elementEnd();
-    \u0275\u0275element(13, "app-requirement-display", 20);
-    \u0275\u0275elementStart(14, "h4");
-    \u0275\u0275text(15);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(16, "app-exp", 21, 3);
-    \u0275\u0275elementStart(18, "div", 15)(19, "p");
-    \u0275\u0275text(20, "The next field can be either ");
-    \u0275\u0275elementStart(21, "b");
-    \u0275\u0275text(22);
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(23, " or ");
-    \u0275\u0275elementStart(24, "b");
-    \u0275\u0275text(25);
-    \u0275\u0275elementEnd();
-    \u0275\u0275element(26, "wbr");
-    \u0275\u0275text(27, ", or you can finish by selecting ");
-    \u0275\u0275elementStart(28, "b");
-    \u0275\u0275text(29, "Complete");
-    \u0275\u0275elementEnd();
-    \u0275\u0275text(30, ". ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(31, "span")(32, "select", 27, 4);
-    \u0275\u0275listener("change", function Stage3Component_Conditional_28_Template_select_change_32_listener() {
-      \u0275\u0275restoreView(_r5);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.update(ctx_r2.Advanced));
-    });
-    \u0275\u0275elementStart(34, "option", 18);
-    \u0275\u0275text(35, " -- select an option -- ");
-    \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(36, Stage3Component_Conditional_28_For_37_Template, 2, 3, "option", 19, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementStart(38, "option", 28);
-    \u0275\u0275text(39, "Complete");
-    \u0275\u0275elementEnd()()();
-    \u0275\u0275conditionalCreate(40, Stage3Component_Conditional_28_Conditional_40_Template, 15, 13)(41, Stage3Component_Conditional_28_Conditional_41_Template, 1, 1);
-    \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const basic_r32 = \u0275\u0275reference(6);
-    const firstFieldExp_r33 = \u0275\u0275reference(17);
-    const nextEdu_r9 = \u0275\u0275reference(33);
-    const ctx_r2 = \u0275\u0275nextContext();
+    const selection_r6 = ctx.$implicit;
+    const $index_r10 = ctx.$index;
+    const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275advance();
-    \u0275\u0275classProp("incomplete", basic_r32.selectedIndex === 0);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Basic));
+    \u0275\u0275classProp("incomplete", selection_r6.field === void 0);
     \u0275\u0275advance();
-    \u0275\u0275property("title", ctx_r2.eduLvl(ctx_r2.Basic) + "-1")("name", ctx_r2.eduLvl(ctx_r2.Basic) + "-1");
-    \u0275\u0275twoWayProperty("ngModel", ctx_r2.educationIndex[ctx_r2.Basic]);
+    \u0275\u0275property("for", "field-" + $index_r10);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate2("", ctx_r1.eduLvl(selection_r6.type), " Field ", $index_r10 + 1);
+    \u0275\u0275advance();
+    \u0275\u0275property("title", ctx_r1.eduLvl(selection_r6.type) + " Field " + ($index_r10 + 1))("name", "field-" + $index_r10)("id", "field-" + $index_r10);
+    \u0275\u0275twoWayProperty("ngModel", selection_r6.field);
     \u0275\u0275control();
-    \u0275\u0275advance(2);
+    \u0275\u0275advance();
     \u0275\u0275property("ngValue", void 0);
     \u0275\u0275advance(2);
-    \u0275\u0275repeater(ctx_r2.EducationFields[ctx_r2.Basic]);
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("This will take ", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration, " year", ctx_r2.currentBackground[ctx_r2.Basic]?.Duration > 1 ? "s" : "", " to complete.");
+    \u0275\u0275repeater(ctx_r1.EducationFields[selection_r6.type]);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(selection_r6.field ? 10 : -1);
     \u0275\u0275advance();
-    \u0275\u0275property("requirement", ctx_r2.selectedFieldRequirement(ctx_r2.Basic, ctx_r2.Basic))("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r2.fixedBasicExperience.length * 30);
-    \u0275\u0275advance();
-    \u0275\u0275property("values", ctx_r2.fixedBasicExperience);
-    \u0275\u0275advance(2);
-    \u0275\u0275property("hidden", !firstFieldExp_r33.isComplete || ctx_r2.educationIndex[ctx_r2.Basic] === void 0);
-    \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Basic));
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(ctx_r2.eduLvl(ctx_r2.Advanced));
-    \u0275\u0275advance(6);
-    \u0275\u0275classProp("incomplete", nextEdu_r9.selectedIndex === 0);
-    \u0275\u0275advance(3);
-    \u0275\u0275property("ngValue", void 0);
-    \u0275\u0275advance(2);
-    \u0275\u0275repeater(\u0275\u0275pureFunction2(22, _c10, ctx_r2.Basic, ctx_r2.Advanced));
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngValue", "Complete");
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(nextEdu_r9.value === ctx_r2.eduLvl(ctx_r2.Basic) ? 40 : 41);
+    \u0275\u0275conditional($index_r10 > 0 ? 11 : -1);
   }
 }
-function Stage3Component_Conditional_32_Conditional_10_Template(rf, ctx) {
+function Stage3Component_Conditional_17_Conditional_13_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-newaff", 38, 12);
+    const _r11 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 20);
+    \u0275\u0275listener("click", function Stage3Component_Conditional_17_Conditional_13_Conditional_2_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r11);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.addField(ctx_r1.Advanced));
+    });
+    \u0275\u0275text(1, "Add Advanced Field");
+    \u0275\u0275elementEnd();
+  }
+}
+function Stage3Component_Conditional_17_Conditional_13_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r12 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 20);
+    \u0275\u0275listener("click", function Stage3Component_Conditional_17_Conditional_13_Conditional_3_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r12);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.addField(ctx_r1.Special));
+    });
+    \u0275\u0275text(1, "Add Special Field");
+    \u0275\u0275elementEnd();
+  }
+}
+function Stage3Component_Conditional_17_Conditional_13_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p");
+    \u0275\u0275text(1, "You may add up to three Fields from this school.");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(2, Stage3Component_Conditional_17_Conditional_13_Conditional_2_Template, 2, 0, "button", 19);
+    \u0275\u0275conditionalCreate(3, Stage3Component_Conditional_17_Conditional_13_Conditional_3_Template, 2, 0, "button", 19);
   }
   if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("excludedAffiliations", ctx_r2.exAff)("currentYear", ctx_r2.affYear)("languageSubskill", ctx_r2.currentLanguageSubskill);
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r1.canAddField(ctx_r1.Advanced) ? 2 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r1.canAddField(ctx_r1.Special) ? 3 : -1);
   }
 }
-function Stage3Component_Conditional_32_Template(rf, ctx) {
+function Stage3Component_Conditional_17_Template(rf, ctx) {
   if (rf & 1) {
-    const _r34 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "h3")(1, "label", 36);
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div");
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "citation");
+    \u0275\u0275element(3, "app-requirement-display", 13);
+    \u0275\u0275elementStart(4, "h4");
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "app-exp", 14, 0);
+    \u0275\u0275listener("choice", function Stage3Component_Conditional_17_Template_app_exp_choice_6_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    })("completed", function Stage3Component_Conditional_17_Template_app_exp_completed_6_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "p");
+    \u0275\u0275text(9);
+    \u0275\u0275pipe(10, "citation");
+    \u0275\u0275elementEnd();
+    \u0275\u0275repeaterCreate(11, Stage3Component_Conditional_17_For_12_Template, 12, 12, "section", null, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275conditionalCreate(13, Stage3Component_Conditional_17_Conditional_13_Template, 4, 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 6, ctx_r1.currentBackground.Citation), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("requirement", ctx_r1.currentBackgroundReq);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("Subtotal: ", ctx_r1.subtotal);
+    \u0275\u0275advance();
+    \u0275\u0275property("values", ctx_r1.fixedBackgroundExperience);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("Choose one Basic Field, then optionally add Advanced Fields and a Special Field. A school may provide up to three Fields. For rules ", \u0275\u0275pipeBind1(10, 8, ctx_r1.EduCitation));
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx_r1.fieldSelections);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r1.selectedFieldsComplete && ctx_r1.fieldSelections.length < 3 ? 13 : -1);
+  }
+}
+function Stage3Component_Conditional_18_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r13 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div")(1, "app-random-life-event", 21, 2);
+    \u0275\u0275listener("changed", function Stage3Component_Conditional_18_Template_app_random_life_event_changed_1_listener() {
+      \u0275\u0275restoreView(_r13);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    })("complete", function Stage3Component_Conditional_18_Template_app_random_life_event_complete_1_listener() {
+      \u0275\u0275restoreView(_r13);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    });
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275property("stage", 3);
+  }
+}
+function Stage3Component_Conditional_19_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "app-newaff", 24, 4);
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("excludedAffiliations", ctx_r1.exAff)("currentYear", ctx_r1.affYear);
+  }
+}
+function Stage3Component_Conditional_19_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r14 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "h3")(1, "label", 22);
     \u0275\u0275text(2, "Change affiliation?");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "input", 37, 11);
-    \u0275\u0275listener("change", function Stage3Component_Conditional_32_Template_input_change_3_listener($event) {
-      \u0275\u0275restoreView(_r34);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.changeAffChanged($event));
+    \u0275\u0275elementStart(3, "input", 23, 3);
+    \u0275\u0275listener("change", function Stage3Component_Conditional_19_Template_input_change_3_listener($event) {
+      \u0275\u0275restoreView(_r14);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.changeAffChanged($event));
     });
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(5, "p");
@@ -49934,42 +49703,42 @@ function Stage3Component_Conditional_32_Template(rf, ctx) {
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "citation");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(10, Stage3Component_Conditional_32_Conditional_10_Template, 2, 3, "app-newaff", 38);
+    \u0275\u0275conditionalCreate(10, Stage3Component_Conditional_19_Conditional_10_Template, 2, 2, "app-newaff", 24);
   }
   if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext();
+    const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275advance(3);
-    \u0275\u0275property("value", ctx_r2.changeAffState);
+    \u0275\u0275property("checked", ctx_r1.changeAffState === "on");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1("This decision is optional. Characters affiliation change will happen at ", ctx_r2.affYear, " if elected to do so.");
+    \u0275\u0275textInterpolate1("This decision is optional. Characters affiliation change will happen at ", ctx_r1.affYear, " if elected to do so.");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" For affiliation change rules ", \u0275\u0275pipeBind1(9, 4, ctx_r2.affChangeCitation), "\n");
+    \u0275\u0275textInterpolate1(" For affiliation change rules ", \u0275\u0275pipeBind1(9, 4, ctx_r1.affChangeCitation), " ");
     \u0275\u0275advance(2);
-    \u0275\u0275conditional(ctx_r2.changeAffState === "on" ? 10 : -1);
+    \u0275\u0275conditional(ctx_r1.changeAffState === "on" ? 10 : -1);
   }
 }
 var Stage3Component = class _Stage3Component {
   get EducationFields() {
-    const isClanner = this.affiliation.IsClanner === true;
+    const isClanner = this.currentAffiliation.IsClanner === true;
     return {
-      [EducationType.Basic]: (this.currentBackground?.[EducationType.Basic]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner)),
-      [EducationType.Advanced]: (this.currentBackground?.[EducationType.Advanced]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner)),
-      [EducationType.Special]: (this.currentBackground?.[EducationType.Special]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner))
+      [EducationType.Basic]: (this.currentBackground?.[EducationType.Basic]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
+      [EducationType.Advanced]: (this.currentBackground?.[EducationType.Advanced]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
+      [EducationType.Special]: (this.currentBackground?.[EducationType.Special]?.Options ?? []).filter((field) => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner))
     };
   }
-  selectedFieldRequirement(type, slot) {
-    const index = this.educationIndex[slot];
-    return index === void 0 ? void 0 : this.EducationFields[type][index]?.Prereq;
+  selectedFieldReq(selection) {
+    const requirement = this.selectedField(selection)?.Prereq;
+    return requirement ? resolveAffReq(requirement, this.currentAffiliation.Protocol.Subskill) : void 0;
   }
   get affYear() {
-    return [
-      EducationType.Basic,
-      ...this.nextEdu ? [EducationType[this.nextEdu.nativeElement.value]] : [],
-      ...this.lastEdu ? [EducationType[this.lastEdu.nativeElement.value]] : []
-    ].reduce((sofar, current) => sofar + (this.currentBackground?.[current]?.Duration ?? 0), this.currentStartingYear);
+    return this.currentStartingYear + this.fieldSelections.reduce((years, selection) => years + (this.currentBackground?.[selection.type]?.Duration ?? 0), 0);
+  }
+  get selectedFieldsComplete() {
+    const fieldExperiences = this.fieldExps?.toArray() ?? [];
+    return this.fieldSelections.length > 0 && this.fieldSelections[0].type === EducationType.Basic && this.fieldSelections.every((selection) => selection.field !== void 0 && this.EducationFields[selection.type].includes(selection.field)) && fieldExperiences.length === this.fieldSelections.length && fieldExperiences.every((experience) => experience.isComplete);
   }
   get isComplete() {
-    const check = this.exp?.isComplete && this.rle?.isComplete && this.firstFieldExp?.isComplete && (this.nextEdu?.nativeElement.value !== "Complete" ? this.secondFieldExp.isComplete : true);
+    const check = !!(this.exp?.isComplete && this.rle?.isComplete && this.selectedFieldsComplete);
     if (this.changeAffState === "off")
       return check;
     return (this.newaff?.isComplete ?? false) && check;
@@ -49978,80 +49747,55 @@ var Stage3Component = class _Stage3Component {
     return this.affiliation ? [this.affiliation] : [];
   }
   get experience() {
-    return [...this.exp.experience, ...this.firstFieldExp?.experience ?? [], ...this.secondFieldExp?.experience ?? [], ...this.rle.experience];
-  }
-  get Requirments() {
     return [
-      ...this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : [],
-      ...EnumMap(EducationType).filter((edu) => this.educationIndex[edu] !== void 0).map((edu) => {
-        return { index: this.educationIndex[edu], edu };
-      }).map((value) => this.EducationFields[value.edu][value.index]?.Prereq).filter((req) => !!req),
-      ...this.changeAffState === "on" ? this.newaff?.requirments ?? [] : []
-    ].map((requirement) => resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill));
+      ...this.exp?.experience ?? [],
+      ...this.fieldExps?.toArray().flatMap((fieldExp) => fieldExp.experience) ?? [],
+      ...this.rle?.experience ?? []
+    ];
   }
-  get currentBackground() {
-    return this.currentBackgroundIndex !== void 0 ? this.backgrounds[this.currentBackgroundIndex] : void 0;
+  get Reqs() {
+    return resolveAffReqs([
+      ...this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : [],
+      ...this.fieldSelections.flatMap((selection) => {
+        const requirement = this.selectedField(selection)?.Prereq;
+        return requirement ? [requirement] : [];
+      }),
+      ...this.changeAffState === "on" ? this.newaff?.reqs ?? [] : []
+    ], this.currentAffiliation.Protocol.Subskill);
+  }
+  get currentBackgroundReq() {
+    return this.currentBackground?.Prereq ? resolveAffReq(this.currentBackground.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
   }
   get currentAffiliation() {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
-  FixExp(exp) {
-    return resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill);
-  }
   set fixedBackgroundExperience(values) {
     this.ref.markForCheck();
-    this._fixedBkgExp = values.map((exp) => this.FixExp(exp));
+    this._fixedBackgroundExperience = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedBackgroundExperience() {
-    return this._fixedBkgExp;
-  }
-  set fixedBasicExperience(values) {
-    this.ref.markForCheck();
-    this._fixedBasicExp = values.map((exp) => this.FixExp(exp));
-    this.ref.detectChanges();
-  }
-  get fixedBasicExperience() {
-    return this._fixedBasicExp;
-  }
-  set fixedAdvExperience(values) {
-    this.ref.markForCheck();
-    this._fixedAdvExp = values.map((exp) => this.FixExp(exp));
-    this.ref.detectChanges();
-  }
-  get fixedAdvExperience() {
-    return this._fixedAdvExp;
-  }
-  set fixedSpecExperience(values) {
-    this.ref.markForCheck();
-    this._fixedSpecExp = values.map((exp) => this.FixExp(exp));
-    this.ref.detectChanges();
-  }
-  get fixedSpecExperience() {
-    return this._fixedSpecExp;
+    return this._fixedBackgroundExperience;
   }
   get backgrounds() {
-    if (isNaN(this.currentStartingYear))
+    if (!Number.isFinite(this.currentStartingYear))
       return [];
-    if (this.currentStartingYear === void 0)
-      return [];
-    const backgrounds = this.currentStartingYear in this._cache ? this._cache[this.currentStartingYear] : this._cache[this.currentStartingYear] = this.educationService.At(this.currentStartingYear);
-    return backgrounds.filter((background) => matchesAffiliationRequirement(background.Prereq, this.affiliation.Name, this.affiliation.IsClanner === true));
-  }
-  get currentLanguageSubskill() {
-    return this.currentLanguage?.Subskill;
+    const year = this.currentStartingYear;
+    const available = year in this._cache ? this._cache[year] : this._cache[year] = this.educationService.At(year);
+    return available.filter((background) => matchesAffiliationRequirement(background.Prereq, this.affiliation.Name, this.affiliation.IsClanner === true)).filter((background) => !this.previousEducation.some((previous) => previous.Name === background.Name || background.Category !== EducationCategory.Officer && previous.Category === background.Category));
   }
   get subtotal() {
-    return this.currentBackground ? this.currentBackground.Experience.reduce((a, b) => a + ("Pick" in b ? b.Pick.Count : 1) * b.Quantity, 0) : 0;
+    return this.currentBackground ? this.currentBackground.Experience.reduce((total, experience) => total + ("Pick" in experience ? experience.Pick.Count : 1) * experience.Quantity, 0) : 0;
   }
   get EducationLevels() {
     if (!this.currentBackground)
       return [];
-    return EnumMap(EducationType).filter((edu) => edu in this.currentBackground);
+    return EnumMap(EducationType).filter((level) => this.currentBackground?.[level] !== void 0);
   }
   constructor(educationService, ref) {
     this.educationService = educationService;
     this.ref = ref;
+    this.previousEducation = [];
     this.backgroundChanged = new EventEmitter();
     this.complete = new EventEmitter();
     this.changed = new EventEmitter();
@@ -50060,6 +49804,7 @@ var Stage3Component = class _Stage3Component {
     this.Basic = EducationType.Basic;
     this.Advanced = EducationType.Advanced;
     this.Special = EducationType.Special;
+    this.fieldSelections = [];
     this.EduCitation = {
       Book: Book.ATimeOfWar,
       Page: 70
@@ -50069,21 +49814,16 @@ var Stage3Component = class _Stage3Component {
       Page: 53
     };
     this.Stage = 3;
-    this._fixedBkgExp = [];
-    this._fixedBasicExp = [];
-    this._fixedAdvExp = [];
-    this._fixedSpecExp = [];
+    this._fixedBackgroundExperience = [];
     this._cache = {};
     this.subscriptions = [];
     this.newaffSubs = [];
-    this.educationIndex = {};
     this.changeAffState = "off";
     this.hasHideButton = false;
     this.visible = true;
   }
   ngOnInit() {
-    this.subscriptions.push(this.language.subscribe((lang) => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.checkForComplete();
     }));
@@ -50100,22 +49840,13 @@ var Stage3Component = class _Stage3Component {
       this.ref.markForCheck();
     }));
   }
-  ngAfterViewInit() {
-    this.subscriptions.push(this.exp.choice.subscribe((_) => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.exp.completed.subscribe(() => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.rle.changed.subscribe(() => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.rle.complete.subscribe((_) => {
-      this.checkForComplete();
-    }));
+  ngOnChanges(changes) {
+    if (changes["previousEducation"] && this.currentBackground && !this.backgrounds.some((background) => background.Name === this.currentBackground?.Name)) {
+      this.currentBackgroundChanged(void 0);
+    }
   }
   ngOnDestroy() {
-    [...this.subscriptions, ...this.newaffSubs].forEach((sub) => sub.unsubscribe());
+    [...this.subscriptions, ...this.newaffSubs].forEach((subscription) => subscription.unsubscribe());
   }
   toggleVisibility(newState) {
     this.visible = newState;
@@ -50132,99 +49863,87 @@ var Stage3Component = class _Stage3Component {
     }
     this.ref.markForCheck();
   }
-  currentBackgroundChanged(_) {
-    this.backgroundChanged.emit(this.currentBackground);
-    this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-    [this.lastEdu, this.nextEdu, this.basic].filter((edu) => edu).forEach((edu) => edu.nativeElement.selectedIndex === 0);
-    this.update(EducationType.Basic);
-  }
-  EduChanged(_, selected, level) {
-    const eduType = EducationType[selected];
-    this.backgroundChanged.emit(this.currentBackground);
-    const newexp = this.EducationFields[eduType][this.educationIndex[level]].Skills.map((skill) => {
-      return __spreadProps(__spreadValues({}, skill), { Quantity: 30 });
-    });
-    switch (level) {
-      case EducationType.Basic:
-        this.fixedBasicExperience = newexp;
-        break;
-      case EducationType.Advanced:
-        this.fixedAdvExperience = newexp;
-        break;
-      case EducationType.Special:
-        this.fixedSpecExperience = newexp;
-        break;
-    }
+  currentBackgroundChanged(background) {
+    this.currentBackground = background;
+    this.fieldSelections = background ? [{ type: EducationType.Basic }] : [];
+    this.backgroundChanged.emit(background);
+    this.fixedBackgroundExperience = background?.Experience ?? [];
+    this.affYearChanged.next(this.affYear);
     this.checkForComplete();
   }
+  selectedField(selection) {
+    return selection.field;
+  }
+  fieldExperience(selection) {
+    return this.selectedField(selection)?.Skills.map((skill) => {
+      if ("Or" in skill)
+        return { Or: skill.Or, Quantity: 30 };
+      if ("Pick" in skill)
+        return { Pick: skill.Pick, Quantity: 30 };
+      return __spreadProps(__spreadValues({}, skill), { Quantity: 30 });
+    }) ?? [];
+  }
+  fieldAlreadySelected(field, selection) {
+    return this.fieldSelections.some((other) => other !== selection && this.selectedField(other)?.Name === field.Name);
+  }
+  fieldSelectionChanged() {
+    this.affYearChanged.next(this.affYear);
+    this.checkForComplete();
+  }
+  canAddField(type) {
+    if (!this.currentBackground || this.fieldSelections.length >= 3 || type === EducationType.Basic || this.currentBackground[type] === void 0)
+      return false;
+    if (type === EducationType.Special && !this.fieldSelections.some((selection) => selection.type === EducationType.Advanced))
+      return false;
+    const hasUnusedField = this.EducationFields[type].some((field) => !this.fieldSelections.some((selection) => this.selectedField(selection)?.Name === field.Name));
+    return hasUnusedField && this.affYear + (this.currentBackground[type]?.Duration ?? 0) <= this.currentEndingYear;
+  }
+  addField(type) {
+    if (!this.canAddField(type) || !this.selectedFieldsComplete)
+      return;
+    this.fieldSelections = [...this.fieldSelections, { type }];
+    this.affYearChanged.next(this.affYear);
+    this.ref.detectChanges();
+    this.checkForComplete();
+  }
+  removeField(selection) {
+    if (this.fieldSelections[0] === selection)
+      return;
+    this.fieldSelections = this.fieldSelections.filter((field) => field !== selection);
+    if (!this.fieldSelections.some((field) => field.type === EducationType.Advanced)) {
+      this.fieldSelections = this.fieldSelections.filter((field) => field.type !== EducationType.Special);
+    }
+    this.affYearChanged.next(this.affYear);
+    this.ref.detectChanges();
+    this.checkForComplete();
+  }
+  fieldDuration(type) {
+    return this.currentBackground?.[type]?.Duration ?? 0;
+  }
+  fieldSubtotal(selection) {
+    return this.fieldExperience(selection).reduce((total, experience) => total + experience.Quantity, 0);
+  }
   changeAffChanged(_) {
-    switch (this.changeAffState) {
-      case "off":
-        this.changeAffState = "on";
-        break;
-      case "on":
-      default:
-        this.changeAffState = "off";
-        break;
-    }
+    this.changeAffState = this.changeAffState === "off" ? "on" : "off";
     this.ref.detectChanges();
-    switch (this.changeAffState) {
-      case "on":
-        this.newaffSubs.push(this.newaff.changed.subscribe((_2) => {
-          this.checkForComplete();
-        }));
-        this.newaffSubs.push(this.newaff.complete.subscribe(() => {
-          this.affiliationChanged.emit(this.newaff.currentAffiliation);
-          this.checkForComplete();
-        }));
-        this.newaffSubs.push(this.newaff.affiliationChanged.subscribe((_2) => {
-          this.checkForComplete();
-        }));
-        break;
-      case "off":
-      default:
-        this.newaffSubs.forEach((sub) => sub.unsubscribe());
-        break;
+    if (this.changeAffState === "on") {
+      this.newaffSubs.push(this.newaff.changed.subscribe(() => {
+        this.checkForComplete();
+      }));
+      this.newaffSubs.push(this.newaff.complete.subscribe(() => {
+        this.affiliationChanged.emit(this.newaff.currentAffiliation);
+        this.checkForComplete();
+      }));
+      this.newaffSubs.push(this.newaff.affiliationChanged.subscribe(() => {
+        this.checkForComplete();
+      }));
+    } else {
+      this.newaffSubs.forEach((subscription) => subscription.unsubscribe());
     }
     this.ref.markForCheck();
   }
-  eduLvl(lvl) {
-    return EducationType[lvl].toString();
-  }
-  asEduLvl(lvl) {
-    return lvl;
-  }
-  excludeEduOpt(fields, toExclude) {
-    return fields.filter((field) => field.Name !== (toExclude?.Name ?? ""));
-  }
-  update(host) {
-    const spec = () => {
-      this.educationIndex[EducationType.Special] = void 0;
-      this.fixedSpecExperience = [];
-    };
-    const adv = () => {
-      this.educationIndex[EducationType.Advanced] = void 0;
-      this.fixedAdvExperience = [];
-      spec();
-    };
-    const basic = () => {
-      this.educationIndex[EducationType.Basic] = void 0;
-      this.fixedBasicExperience = [];
-      adv();
-    };
-    this.ref.markForCheck();
-    switch (host) {
-      case EducationType.Special:
-        spec();
-        break;
-      case EducationType.Advanced:
-        adv();
-        break;
-      case EducationType.Basic:
-        basic();
-        break;
-    }
-    this.ref.detectChanges();
+  eduLvl(level) {
+    return EducationType[level].toString();
   }
   static {
     this.\u0275fac = function Stage3Component_Factory(__ngFactoryType__) {
@@ -50234,67 +49953,45 @@ var Stage3Component = class _Stage3Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage3Component, selectors: [["app-stage3"]], viewQuery: function Stage3Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c09, 5)(_c15, 5)(_c23, 5)(_c32, 5)(_c4, 5)(_c5, 5)(_c6, 5)(_c7, 5)(_c8, 5)(_c9, 5);
+        \u0275\u0275viewQuery(_c09, 5)(_c15, 5)(_c23, 5)(_c32, 5);
       }
       if (rf & 2) {
         let _t;
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.exp = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.firstFieldExp = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.secondFieldExp = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.lastFieldExp = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.basic = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.nextEdu = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.lastEdu = _t.first);
-        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.changeAff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.newaff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.rle = _t.first);
+        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.fieldExps = _t);
       }
-    }, inputs: { startingYear: "startingYear", endingYear: "endingYear", archtype: "archtype", affiliation: "affiliation", language: "language" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, decls: 33, vars: 22, consts: [["exp", ""], ["rle", ""], ["basic", ""], ["firstFieldExp", ""], ["nextEdu", ""], ["adv1", ""], ["secondFieldExp", ""], ["lastEdu", ""], ["last1", ""], ["lastFieldExp", ""], ["adv2", ""], ["changeAff", ""], ["newaff", ""], ["for", "toggleVisibilityStage3"], ["type", "button", "title", "toggleVisibilityStage3", "id", "toggleVisibilityStage3", "name", "toggleVisibilityStage3", 3, "value"], [3, "hidden"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue", "disabled"], [3, "requirement", "affiliation", "languageSubskill"], [3, "values"], [3, "stage"], ["type", "button", "title", "toggleVisibilityStage3", "id", "toggleVisibilityStage3", "name", "toggleVisibilityStage3", 3, "click", "value"], ["for", "lvl-1"], ["id", "lvl-1", 3, "ngModelChange", "change", "title", "name", "ngModel"], [1, "opt", 3, "ngValue"], ["title", "nextEdu", "name", "nextEdu", "id", "nextEdu", 3, "change"], [3, "ngValue"], ["title", "Basic-2", "id", "lvl-basic-2", 3, "ngModelChange", "change", "name", "ngModel"], ["title", "lastEdu-1", "name", "lastEdu-1", "id", "lastEdu-1", 3, "change"], ["title", "Last-Adv-3", "id", "Last-lvl-3", 3, "ngModelChange", "change", "name", "ngModel"], ["title", "Advanced-2", "id", "lvl-adv-2", 3, "ngModelChange", "change", "name", "ngModel"], ["title", "lastEdu-2", "name", "lastEdu-2", "id", "lastEdu-2", 3, "change"], ["title", "basic-3", "id", "lvl-3-basic", 3, "ngModelChange", "change", "name", "ngModel"], ["title", "spec-3", "id", "lvl-3", 3, "ngModelChange", "change", "name", "ngModel"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear", "languageSubskill"]], template: function Stage3Component_Template(rf, ctx) {
+    }, inputs: { startingYear: "startingYear", endingYear: "endingYear", archtype: "archtype", affiliation: "affiliation", language: "language", previousEducation: "previousEducation" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, features: [\u0275\u0275NgOnChangesFeature], decls: 20, vars: 9, consts: [["exp", ""], ["fieldExp", ""], ["rle", ""], ["changeAff", ""], ["newaff", ""], ["for", "toggleVisibilityStage3"], ["type", "button", "title", "toggleVisibilityStage3", "id", "toggleVisibilityStage3", "name", "toggleVisibilityStage3", 3, "value"], [3, "hidden"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "ngModel"], ["hidden", "", "selected", "", 3, "ngValue"], [1, "opt", 3, "ngValue", "disabled"], ["type", "button", "title", "toggleVisibilityStage3", "id", "toggleVisibilityStage3", "name", "toggleVisibilityStage3", 3, "click", "value"], [3, "requirement"], [3, "choice", "completed", "values"], [3, "for"], [3, "ngModelChange", "title", "name", "id", "ngModel"], ["hidden", "", 3, "ngValue"], [3, "ngValue", "disabled"], ["type", "button"], ["type", "button", 3, "click"], [3, "changed", "complete", "stage"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", 3, "change", "checked"], [3, "excludedAffiliations", "currentYear"]], template: function Stage3Component_Template(rf, ctx) {
       if (rf & 1) {
-        const _r1 = \u0275\u0275getCurrentView();
-        \u0275\u0275elementStart(0, "h1")(1, "label", 13);
+        \u0275\u0275elementStart(0, "h1")(1, "label", 5);
         \u0275\u0275text(2, "Stage 3 - Higher Education");
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(3, Stage3Component_Conditional_3_Template, 1, 1, "input", 14);
+        \u0275\u0275conditionalCreate(3, Stage3Component_Conditional_3_Template, 1, 1, "input", 6);
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(4, "div", 15)(5, "p");
+        \u0275\u0275elementStart(4, "div", 7)(5, "p");
         \u0275\u0275text(6, "Select an education background for your character.");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(7, "span")(8, "form")(9, "label", 16)(10, "h3");
+        \u0275\u0275elementStart(7, "span")(8, "form")(9, "label", 8)(10, "h3");
         \u0275\u0275text(11, "Background");
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(12, "select", 17);
+        \u0275\u0275elementStart(12, "select", 9);
         \u0275\u0275controlCreate();
         \u0275\u0275twoWayListener("ngModelChange", function Stage3Component_Template_select_ngModelChange_12_listener($event) {
-          \u0275\u0275restoreView(_r1);
-          \u0275\u0275twoWayBindingSet(ctx.currentBackgroundIndex, $event) || (ctx.currentBackgroundIndex = $event);
-          return \u0275\u0275resetView($event);
+          \u0275\u0275twoWayBindingSet(ctx.currentBackground, $event) || (ctx.currentBackground = $event);
+          return $event;
         });
-        \u0275\u0275listener("change", function Stage3Component_Template_select_change_12_listener($event) {
+        \u0275\u0275listener("ngModelChange", function Stage3Component_Template_select_ngModelChange_12_listener($event) {
           return ctx.currentBackgroundChanged($event);
         });
-        \u0275\u0275elementStart(13, "option", 18);
+        \u0275\u0275elementStart(13, "option", 10);
         \u0275\u0275text(14, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(15, Stage3Component_For_16_Template, 2, 3, "option", 19, _forTrack0);
+        \u0275\u0275repeaterCreate(15, Stage3Component_For_16_Template, 2, 3, "option", 11, _forTrack0);
         \u0275\u0275elementEnd()()();
-        \u0275\u0275elementStart(17, "div", 15);
-        \u0275\u0275text(18);
-        \u0275\u0275pipe(19, "citation");
-        \u0275\u0275element(20, "app-requirement-display", 20);
-        \u0275\u0275elementStart(21, "h4");
-        \u0275\u0275text(22);
-        \u0275\u0275elementEnd();
-        \u0275\u0275element(23, "app-exp", 21, 0);
-        \u0275\u0275elementStart(25, "p");
-        \u0275\u0275text(26);
-        \u0275\u0275pipe(27, "citation");
-        \u0275\u0275elementEnd()();
-        \u0275\u0275conditionalCreate(28, Stage3Component_Conditional_28_Template, 42, 25, "div");
-        \u0275\u0275elementStart(29, "div", 15);
-        \u0275\u0275element(30, "app-random-life-event", 22, 1);
-        \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(32, Stage3Component_Conditional_32_Template, 11, 6);
+        \u0275\u0275conditionalCreate(17, Stage3Component_Conditional_17_Template, 14, 10, "div");
+        \u0275\u0275conditionalCreate(18, Stage3Component_Conditional_18_Template, 3, 1, "div");
+        \u0275\u0275conditionalCreate(19, Stage3Component_Conditional_19_Template, 11, 6);
         \u0275\u0275elementEnd();
       }
       if (rf & 2) {
@@ -50303,269 +50000,127 @@ var Stage3Component = class _Stage3Component {
         \u0275\u0275advance();
         \u0275\u0275property("hidden", !ctx.visible);
         \u0275\u0275advance(3);
-        \u0275\u0275classProp("incomplete", ctx.currentBackgroundIndex === void 0);
+        \u0275\u0275classProp("incomplete", ctx.currentBackground === void 0);
         \u0275\u0275advance(5);
-        \u0275\u0275twoWayProperty("ngModel", ctx.currentBackgroundIndex);
+        \u0275\u0275twoWayProperty("ngModel", ctx.currentBackground);
         \u0275\u0275control();
         \u0275\u0275advance();
         \u0275\u0275property("ngValue", void 0);
         \u0275\u0275advance(2);
         \u0275\u0275repeater(ctx.backgrounds);
         \u0275\u0275advance(2);
-        \u0275\u0275property("hidden", !ctx.currentBackground);
+        \u0275\u0275conditional(ctx.currentBackground ? 17 : -1);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", ctx.currentBackground ? \u0275\u0275pipeBind1(19, 18, ctx.currentBackground.Citation) : "", " ");
-        \u0275\u0275advance(2);
-        \u0275\u0275property("requirement", ctx.currentBackground?.Prereq)("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.currentLanguageSubskill);
-        \u0275\u0275advance(2);
-        \u0275\u0275textInterpolate1("Subtotal: ", ctx.subtotal);
+        \u0275\u0275conditional(ctx.currentBackground ? 18 : -1);
         \u0275\u0275advance();
-        \u0275\u0275property("values", ctx.fixedBackgroundExperience);
-        \u0275\u0275advance(3);
-        \u0275\u0275textInterpolate1("Now select the fields for each level of education. For rules ", \u0275\u0275pipeBind1(27, 20, ctx.EduCitation));
-        \u0275\u0275advance(2);
-        \u0275\u0275conditional(ctx.currentBackground ? 28 : -1);
-        \u0275\u0275advance();
-        \u0275\u0275property("hidden", !ctx.currentBackground);
-        \u0275\u0275advance();
-        \u0275\u0275property("stage", 3);
-        \u0275\u0275advance(2);
-        \u0275\u0275conditional(ctx.currentBackground ? 32 : -1);
+        \u0275\u0275conditional(ctx.currentBackground ? 19 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, RequirementDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(Stage3Component, [{
     type: Component,
-    args: [{ selector: "app-stage3", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `<h1><label for="toggleVisibilityStage3">Stage 3 - Higher Education</label>@if (hasHideButton) {
-<input type="button"
-  title="toggleVisibilityStage3" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage3"
-  name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />
-}</h1>
-<div [hidden]="!visible">
-  <p>Select an education background for your character.</p>
-
-  <span [class.incomplete]="currentBackgroundIndex === undefined">
-    <form>
-      <label for="bkg">
-        <h3>Background</h3>
-      </label>
-      <select title="background" name="background" id="bkg" [(ngModel)]="currentBackgroundIndex"
-        (change)="currentBackgroundChanged($event)">
-        <option hidden selected value [ngValue]="undefined"> -- select an option -- </option>
-        @for (bkg of backgrounds; track bkg.Name) {
-          <option class="opt" [ngValue]="backgrounds.indexOf(bkg)"
-            [disabled]="(currentStartingYear + bkg[Basic]!.Duration) > currentEndingYear">{{ bkg.Name }}
-          </option>
-        }
-      </select>
-    </form>
-  </span>
-
-  <div [hidden]="!currentBackground">
-    {{ currentBackground ? (currentBackground.Citation | citation) : '' }}
-
-    <app-requirement-display [requirement]="currentBackground?.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-    <h4>Subtotal: {{subtotal}}</h4>
-    <app-exp [values]="fixedBackgroundExperience" #exp />
-    <p>Now select the fields for each level of education. For rules {{ EduCitation | citation }}</p>
-  </div>
-  @if (currentBackground) {
-    <div>
-      <div [class.incomplete]="basic.selectedIndex === 0">
-        <label for="lvl-1">
-          <h3>{{eduLvl(Basic)}}</h3>
-        </label>
-        <select #basic [title]="eduLvl(Basic)+'-1'" [name]="eduLvl(Basic)+'-1'" id="lvl-1"
-          [(ngModel)]="educationIndex[Basic]" (change)="EduChanged($event, eduLvl(Basic), Basic)">
-          <option hidden selected value [ngValue]="undefined"> -- select an option -- </option>
-          @for (edu of EducationFields[Basic]; track edu) {
-            <option class="opt"
-            [ngValue]="EducationFields[Basic].indexOf(edu)">{{ edu.Name }}</option>
-          }
-        </select>
-      </div>
-      <p>This will take {{currentBackground[Basic]?.Duration}} year{{currentBackground[Basic]?.Duration! > 1 ? 's' :
-      ''}} to complete.</p>
-      <app-requirement-display [requirement]="selectedFieldRequirement(Basic, Basic)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-      <h4>Subtotal: {{fixedBasicExperience.length * 30}}</h4>
-      <app-exp [values]="fixedBasicExperience" #firstFieldExp />
-      <div [hidden]="!firstFieldExp.isComplete || educationIndex[Basic] === undefined">
-        <p>The next field can be either <b>{{eduLvl(Basic)}}</b> or <b>{{eduLvl(Advanced)}}</b><wbr />, or you can finish by selecting
-        <b>Complete</b>.
-      </p>
-      <span [class.incomplete]="nextEdu.selectedIndex === 0">
-        <select title="nextEdu" name="nextEdu" id="nextEdu" #nextEdu (change)="update(Advanced)">
-          <option hidden selected value [ngValue]="undefined"> -- select an option -- </option>
-          @for (next of [Basic, Advanced]; track next) {
-            <option class="opt" [ngValue]="eduLvl(next)"
-              [disabled]="(currentStartingYear + currentBackground[Basic]!.Duration + currentBackground[next]!.Duration) > currentEndingYear">
-            {{eduLvl(next)}}</option>
-          }
-          <option [ngValue]="'Complete'">Complete</option>
-        </select>
-      </span>
-      <!-- Here is where a user can select a second field -->
-      @if (nextEdu.value === eduLvl(Basic)) {
-        <div [class.incomplete]="adv1.selectedIndex === 0">
-          <select #adv1 title="Basic-2" [name]="eduLvl(Basic)+'-2'" id="lvl-basic-2"
-            [(ngModel)]="educationIndex[Advanced]"
-            (change)="EduChanged($event, nextEdu.value, Advanced)">
-            <option hidden selected value [ngValue]="undefined"> -- select an option -- </option>
-            @for (edu of excludeEduOpt(EducationFields[Basic], EducationFields[Basic][educationIndex[Basic]!]); track edu) {
-              <option
-              class="opt" [ngValue]="EducationFields[Basic].indexOf(edu)">{{ edu.Name }}</option>
-            }
-          </select>
-        </div>
-        <p>This will take {{currentBackground[Basic]?.Duration}} year{{currentBackground[Basic]?.Duration! > 1 ?
-        's' : ''}} to complete.</p>
-        <app-requirement-display [requirement]="selectedFieldRequirement(Basic, Advanced)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-        <h4>Subtotal: {{fixedAdvExperience.length * 30}}</h4>
-        <app-exp [values]="fixedAdvExperience" #secondFieldExp />
-        <!-- Here is where a user can select their final advanced field -->
-        @if (secondFieldExp.isComplete && adv1.selectedIndex !== 0) {
-          <p>The the last field must be <b>{{eduLvl(Advanced)}}</b><wbr />, or you can finish by selecting
-          <b>Complete</b>.
-        </p>
-        <span [class.incomplete]="lastEdu.selectedIndex === 0">
-          <select title="lastEdu-1" name="lastEdu-1" id="lastEdu-1" #lastEdu (change)="update(Special)">
-            <option hidden selected value [ngValue]="undefined"> -- select an option --
-            </option>
-            @for (next of [Advanced]; track next) {
-              <option class="opt" [ngValue]="eduLvl(next)"
-                [disabled]="(currentStartingYear + currentBackground[Basic]!.Duration + currentBackground[next]!.Duration) > currentEndingYear">
-              {{eduLvl(next)}}</option>
-            }
-            <option [ngValue]="'Complete'">Complete</option>
-          </select>
-        </span>
-        @if (lastEdu.value === eduLvl(Advanced)) {
-          <div [class.incomplete]="last1.selectedIndex === 0">
-            <select #last1 title="Last-Adv-3" [name]="eduLvl(Advanced)+'-3'" id="Last-lvl-3"
-              [(ngModel)]="educationIndex[Special]"
-              (change)="EduChanged($event, lastEdu.value, Special)">
-              <option hidden selected value [ngValue]="undefined"> -- select an option --
-              </option>
-              @for (edu of EducationFields[Advanced]; track edu) {
-                <option class="opt"
-                  [ngValue]="EducationFields[Advanced].indexOf(edu)">{{ edu.Name }}
-                </option>
-              }
-            </select>
-          </div>
-          <p>This will take {{currentBackground[Advanced]?.Duration}}
-          year{{currentBackground[Advanced]?.Duration! > 1 ? 's' : ''}} to complete.</p>
-          <app-requirement-display [requirement]="selectedFieldRequirement(Advanced, Special)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-          <h4>Subtotal: {{fixedSpecExperience.length * 30}}</h4>
-          <app-exp [values]="fixedSpecExperience" #lastFieldExp />
-        }
-      }
-    } @else {
-      @if (nextEdu.value === eduLvl(Advanced)) {
-        <div [class.incomplete]="adv2.selectedIndex === 0">
-          <select #adv2 title="Advanced-2" [name]="eduLvl(Advanced)+'-2'" id="lvl-adv-2"
-            [(ngModel)]="educationIndex[asEduLvl(Advanced)]"
-            (change)="EduChanged($event, nextEdu.value, Advanced)">
-            <option hidden selected value [ngValue]="undefined"> -- select an option --
-            </option>
-            @for (edu of EducationFields[Advanced]; track edu) {
-              <option class="opt"
-              [ngValue]="EducationFields[Advanced].indexOf(edu)">{{ edu.Name }}</option>
-            }
-          </select>
-        </div>
-        <p>This will take {{currentBackground[Advanced]?.Duration}}
-        year{{currentBackground[Advanced]?.Duration! > 1 ? 's' : ''}} to complete.</p>
-        <app-requirement-display [requirement]="selectedFieldRequirement(Advanced, Advanced)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-        <h4>Subtotal: {{fixedAdvExperience.length * 30}}</h4>
-        <app-exp [values]="fixedAdvExperience" #secondFieldExp />
-        <!-- Here is where a user can select their final advanced field -->
-        @if (secondFieldExp.isComplete  && adv2.selectedIndex !== 0) {
-          @if (currentBackground[Special]) {
-            <p>The last field can be either <b>{{eduLvl(Basic)}}</b> or <b>{{eduLvl(Special)}}</b><wbr />, or you can finish by selecting
-            <b>Complete</b>.
-          </p>
-        } @else {
-          <p>The the last field must be <b>{{eduLvl(Basic)}}</b><wbr />, or you can finish by selecting
-          <b>Complete</b>.
-        </p>
-      }
-      <select title="lastEdu-2" name="lastEdu-2" id="lastEdu-2" #lastEdu (change)="update(Special)">
-        <option hidden selected value [ngValue]="undefined"> -- select an option --
-        </option>
-        @for (next of (currentBackground[Special] ? [Basic, Special] : [Basic]); track next) {
-          <option
-            class="opt" [ngValue]="eduLvl(next)"
-            [disabled]="(currentStartingYear + currentBackground[Basic]!.Duration + currentBackground[next]!.Duration) > currentEndingYear">
-          {{eduLvl(next)}}</option>
-        }
-        <option [ngValue]="'Complete'">Complete</option>
-      </select>
-      @if (lastEdu.value === eduLvl(Basic)) {
-        <div [class.incomplete]="last1.selectedIndex === 0">
-          <select #last1 title="basic-3" [name]="eduLvl(Basic)+'-3'" id="lvl-3-basic"
-            [(ngModel)]="educationIndex[asEduLvl(Special)]"
-            (change)="EduChanged($event, lastEdu.value, Special)">
-            <option hidden selected value [ngValue]="undefined"> -- select an option --
-            </option>
-            @for (edu of excludeEduOpt(EducationFields[Basic], EducationFields[Basic][educationIndex[Basic]!]); track edu) {
-              <option
-                class="opt" [ngValue]="EducationFields[Basic].indexOf(edu)">{{ edu.Name }}
-              </option>
-            }
-          </select>
-        </div>
-        <p>This will take {{currentBackground[Basic]?.Duration}}
-        year{{currentBackground[Basic]?.Duration! > 1 ? 's' : ''}} to complete.</p>
-        <app-requirement-display [requirement]="selectedFieldRequirement(Basic, Special)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-        <h4>Subtotal: {{fixedSpecExperience.length * 30}}</h4>
-        <app-exp [values]="fixedSpecExperience" #lastFieldExp />
-      }
-      @if (lastEdu.value === eduLvl(Special)) {
-        <div [class.incomplete]="last1.selectedIndex === 0">
-          <select #last1 title="spec-3" [name]="eduLvl(Special)+'-3'" id="lvl-3"
-            [(ngModel)]="educationIndex[asEduLvl(Special)]"
-            (change)="EduChanged($event, lastEdu.value, Special)">
-            <option hidden selected value [ngValue]="undefined"> -- select an option --
-            </option>
-            @for (edu of EducationFields[Special]; track edu) {
-              <option class="opt"
-                [ngValue]="EducationFields[Special].indexOf(edu)">{{ edu.Name }}
-              </option>
-            }
-          </select>
-        </div>
-        <p>This will take {{currentBackground[Special]?.Duration}}
-        year{{currentBackground[Special]?.Duration! > 1 ? 's' : ''}} to complete.</p>
-        <app-requirement-display [requirement]="selectedFieldRequirement(Special, Special)" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
-        <h4>Subtotal: {{fixedSpecExperience.length * 30}}</h4>
-        <app-exp [values]="fixedSpecExperience" #lastFieldExp />
-      }
-    }
-  }
-}
-<!-- Here is where a user can select a second field -->
-</div>
-</div>
-}
-
-<div [hidden]="!currentBackground">
-  <app-random-life-event #rle [stage]="3" />
-</div>
-
-@if (currentBackground) {
-  <h3><label for="changeAff">Change affiliation?</label><input type="checkbox" id="changeAff" name="changeAff"
-[value]="changeAffState" unchecked #changeAff (change)="changeAffChanged($event)" /></h3>
-<p>This decision is optional. Characters affiliation change will happen at {{affYear}} if elected to do so.<wbr />  For affiliation change rules {{affChangeCitation|citation}}
-</p>
-@if (changeAffState === 'on') {
-  <app-newaff #newaff [excludedAffiliations]="exAff"   [currentYear]="affYear"
-  [languageSubskill]="currentLanguageSubskill" />
-}
-}
-</div>` }]
+    args: [{ selector: "app-stage3", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `<h1><label for="toggleVisibilityStage3">Stage 3 - Higher Education</label>@if (hasHideButton) {\r
+  <input type="button"\r
+    title="toggleVisibilityStage3" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage3"\r
+    name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />\r
+}</h1>\r
+<div [hidden]="!visible">\r
+  <p>Select an education background for your character.</p>\r
+\r
+  <span [class.incomplete]="currentBackground === undefined">\r
+    <form>\r
+      <label for="bkg">\r
+        <h3>Background</h3>\r
+      </label>\r
+      <select title="background" name="background" id="bkg" [(ngModel)]="currentBackground"\r
+        (ngModelChange)="currentBackgroundChanged($event)">\r
+        <option hidden selected [ngValue]="undefined"> -- select an option -- </option>\r
+        @for (background of backgrounds; track background.Name) {\r
+          <option class="opt" [ngValue]="background"\r
+            [disabled]="(currentStartingYear + (background[Basic]?.Duration ?? 0)) > currentEndingYear">\r
+            {{ background.Name }}\r
+          </option>\r
+        }\r
+      </select>\r
+    </form>\r
+  </span>\r
+\r
+  @if (currentBackground) {\r
+    <div>\r
+      {{ currentBackground.Citation | citation }}\r
+\r
+      <app-requirement-display [requirement]="currentBackgroundReq" />\r
+      <h4>Subtotal: {{ subtotal }}</h4>\r
+      <app-exp [values]="fixedBackgroundExperience" #exp\r
+        (choice)="checkForComplete()" (completed)="checkForComplete()" />\r
+      <p>Choose one Basic Field, then optionally add Advanced Fields and a Special Field. A school may provide up to three Fields. For rules {{ EduCitation | citation }}</p>\r
+\r
+      @for (selection of fieldSelections; track $index) {\r
+        <section>\r
+          <div [class.incomplete]="selection.field === undefined">\r
+            <label [for]="'field-' + $index">\r
+              <h3>{{ eduLvl(selection.type) }} Field {{ $index + 1 }}</h3>\r
+            </label>\r
+            <select [title]="eduLvl(selection.type) + ' Field ' + ($index + 1)"\r
+              [name]="'field-' + $index" [id]="'field-' + $index"\r
+              [(ngModel)]="selection.field" (ngModelChange)="fieldSelectionChanged()">\r
+              <option hidden [ngValue]="undefined"> -- select an option -- </option>\r
+              @for (field of EducationFields[selection.type]; track field.Name) {\r
+                <option [ngValue]="field" [disabled]="fieldAlreadySelected(field, selection)">\r
+                  {{ field.Name }}\r
+                </option>\r
+              }\r
+            </select>\r
+          </div>\r
+          @if (selection.field) {\r
+            <p>This will take {{ fieldDuration(selection.type) }} year{{ fieldDuration(selection.type) === 1 ? '' : 's' }} to complete.</p>\r
+            <app-requirement-display [requirement]="selectedFieldReq(selection)" />\r
+            <h4>Field XP: {{ fieldSubtotal(selection) }}</h4>\r
+            <app-exp [values]="fieldExperience(selection)" #fieldExp\r
+              (choice)="checkForComplete()" (completed)="checkForComplete()" />\r
+          }\r
+          @if ($index > 0) {\r
+            <button type="button" (click)="removeField(selection)">Remove Field</button>\r
+          }\r
+        </section>\r
+      }\r
+\r
+      @if (selectedFieldsComplete && fieldSelections.length < 3) {\r
+        <p>You may add up to three Fields from this school.</p>\r
+        @if (canAddField(Advanced)) {\r
+          <button type="button" (click)="addField(Advanced)">Add Advanced Field</button>\r
+        }\r
+        @if (canAddField(Special)) {\r
+          <button type="button" (click)="addField(Special)">Add Special Field</button>\r
+        }\r
+      }\r
+    </div>\r
+  }\r
+\r
+  @if (currentBackground) {\r
+    <div>\r
+      <app-random-life-event #rle [stage]="3"\r
+        (changed)="checkForComplete()" (complete)="checkForComplete()" />\r
+    </div>\r
+  }\r
+\r
+  @if (currentBackground) {\r
+    <h3>\r
+      <label for="changeAff">Change affiliation?</label>\r
+      <input type="checkbox" id="changeAff" name="changeAff" [checked]="changeAffState === 'on'"\r
+        #changeAff (change)="changeAffChanged($event)" />\r
+    </h3>\r
+    <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />\r
+      For affiliation change rules {{ affChangeCitation | citation }}\r
+    </p>\r
+    @if (changeAffState === 'on') {\r
+      <app-newaff #newaff [excludedAffiliations]="exAff" [currentYear]="affYear" />\r
+    }\r
+  }\r
+</div>\r
+` }]
   }], () => [{ type: EducationService }, { type: ChangeDetectorRef }], { startingYear: [{
     type: Input,
     args: [{ required: true }]
@@ -50581,6 +50136,8 @@ var Stage3Component = class _Stage3Component {
   }], language: [{
     type: Input,
     args: [{ required: true }]
+  }], previousEducation: [{
+    type: Input
   }], backgroundChanged: [{
     type: Output
   }], complete: [{
@@ -50594,27 +50151,9 @@ var Stage3Component = class _Stage3Component {
   }], exp: [{
     type: ViewChild,
     args: ["exp"]
-  }], firstFieldExp: [{
-    type: ViewChild,
-    args: ["firstFieldExp"]
-  }], secondFieldExp: [{
-    type: ViewChild,
-    args: ["secondFieldExp"]
-  }], lastFieldExp: [{
-    type: ViewChild,
-    args: ["lastFieldExp"]
-  }], basic: [{
-    type: ViewChild,
-    args: ["basic"]
-  }], nextEdu: [{
-    type: ViewChild,
-    args: ["nextEdu"]
-  }], lastEdu: [{
-    type: ViewChild,
-    args: ["lastEdu"]
-  }], changeAff: [{
-    type: ViewChild,
-    args: ["changeAff"]
+  }], fieldExps: [{
+    type: ViewChildren,
+    args: ["fieldExp"]
   }], newaff: [{
     type: ViewChild,
     args: ["newaff"]
@@ -50624,7 +50163,7 @@ var Stage3Component = class _Stage3Component {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage3Component, { className: "Stage3Component", filePath: "app/chargen/stages/stage3/stage3.component.ts", lineNumber: 21 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage3Component, { className: "Stage3Component", filePath: "app/chargen/stages/stage3/stage3.component.ts", lineNumber: 30 });
 })();
 
 // src/app/background/background.ts
@@ -50754,22 +50293,22 @@ var BackgroundsService = class _BackgroundsService {
         })
       ] }, Quantity: quantity };
     };
-    const bornMercenaryBratBaseRequirements = [
+    const bornMercenaryBratBaseReqs = [
       { Affiliation: "Independent/Mercenary" },
       { Kind: Statistic.Attribute, Attribute: Attribute3.Strength, Op: ">=", Level: 4 },
       { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 4 },
       { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 4 }
     ];
-    const bornMercenaryBratEdgeRequirement = {
+    const bornMercenaryBratEdgeReq = {
       Kind: Statistic.Attribute,
       Attribute: Attribute3.Edge,
       Op: ">=",
       Level: 4
     };
-    const bornMercenaryBratPrerequisites = (requiresEdge) => ({
+    const bornMercenaryBratPrereqs = (requiresEdge) => ({
       And: [
-        ...bornMercenaryBratBaseRequirements,
-        ...requiresEdge ? [bornMercenaryBratEdgeRequirement] : []
+        ...bornMercenaryBratBaseReqs,
+        ...requiresEdge ? [bornMercenaryBratEdgeReq] : []
       ]
     });
     const bornMercenaryBratExperience = (reputation) => [
@@ -50793,23 +50332,23 @@ var BackgroundsService = class _BackgroundsService {
     ];
     const bornMercenaryBrat = new Background(2398, {
       Name: "Born Mercenary Brat",
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 245,
       Experience: bornMercenaryBratExperience(-75),
       Duration: 10,
       Citation: { Book: Book.EraReport3145, Page: 192 }
     }).update(2700, {
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 220,
       Experience: bornMercenaryBratExperience(-100),
       Citation: { Book: Book.EraReport2750, Page: 158 }
     }).update(2771, {
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 245,
       Experience: bornMercenaryBratExperience(-75),
       Citation: { Book: Book.EraReport3145, Page: 192 }
     }).update(3132, {
-      Prereq: bornMercenaryBratPrerequisites(false),
+      Prereq: bornMercenaryBratPrereqs(false),
       Cost: 270,
       Experience: bornMercenaryBratExperience(-50),
       Citation: { Book: Book.ATimeOfWar, Page: 65 }
@@ -51589,7 +51128,7 @@ var BackgroundsService = class _BackgroundsService {
       Page: page,
       Notes: ["Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."]
     });
-    const phenotypeRequirement = (phenotype) => ({
+    const phenotypeReq = (phenotype) => ({
       Kind: Statistic.Trait,
       Trait: Trait.Phenotype,
       Phenotype: phenotype,
@@ -51608,7 +51147,7 @@ var BackgroundsService = class _BackgroundsService {
     const truebornAerospaceOption = {
       Name: "Aerospace",
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Aerospace),
+        phenotypeReq(Phenotype.Aerospace),
         { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 4 }
@@ -51627,7 +51166,7 @@ var BackgroundsService = class _BackgroundsService {
     const truebornElementalOption = {
       Name: "Elemental",
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Elemental),
+        phenotypeReq(Phenotype.Elemental),
         { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 3 },
@@ -51643,7 +51182,7 @@ var BackgroundsService = class _BackgroundsService {
     const truebornAdvancedElementalOption = {
       Name: "Elemental (Advanced)",
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Elemental),
+        phenotypeReq(Phenotype.Elemental),
         { Or: [{ Affiliation: "Clan Ghost Bear" }, { Affiliation: "Clan Hell's Horses" }] },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 6 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 4 },
@@ -51667,7 +51206,7 @@ var BackgroundsService = class _BackgroundsService {
     const truebornMechWarriorOption = {
       Name: "MechWarrior",
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.MechWarrior),
+        phenotypeReq(Phenotype.MechWarrior),
         { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 4 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
         { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 4 },
@@ -51855,9 +51394,9 @@ var BackgroundsService = class _BackgroundsService {
         Prereq: { And: [
           { IsClanner: true },
           { Or: [
-            phenotypeRequirement(Phenotype.Aerospace),
-            phenotypeRequirement(Phenotype.Elemental),
-            phenotypeRequirement(Phenotype.MechWarrior)
+            phenotypeReq(Phenotype.Aerospace),
+            phenotypeReq(Phenotype.Elemental),
+            phenotypeReq(Phenotype.MechWarrior)
           ] },
           { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 3 },
           { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 4 },
@@ -51888,7 +51427,7 @@ var BackgroundsService = class _BackgroundsService {
           {
             Name: "Aerospace",
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 4 }
@@ -51907,7 +51446,7 @@ var BackgroundsService = class _BackgroundsService {
           {
             Name: "Elemental",
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Elemental),
+              phenotypeReq(Phenotype.Elemental),
               { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 3 },
@@ -51923,7 +51462,7 @@ var BackgroundsService = class _BackgroundsService {
           {
             Name: "Elemental (Advanced)",
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Elemental),
+              phenotypeReq(Phenotype.Elemental),
               { Or: [{ Affiliation: "Clan Ghost Bear" }, { Affiliation: "Clan Hell's Horses" }] },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 6 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 4 },
@@ -51947,7 +51486,7 @@ var BackgroundsService = class _BackgroundsService {
           {
             Name: "MechWarrior",
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.MechWarrior),
+              phenotypeReq(Phenotype.MechWarrior),
               { Kind: Statistic.Attribute, Attribute: Attribute3.Body, Op: ">=", Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 4 },
@@ -51967,7 +51506,7 @@ var BackgroundsService = class _BackgroundsService {
             Name: "ProtoMech",
             Cost: 1500,
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 4 },
@@ -51992,7 +51531,7 @@ var BackgroundsService = class _BackgroundsService {
             Cost: 1500,
             Prereq: { And: [
               { Affiliation: "Clan Blood Spirit" },
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute3.Dexterity, Op: ">=", Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Reflexes, Op: ">=", Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute3.Willpower, Op: ">=", Level: 4 },
@@ -52591,9 +52130,9 @@ var _c010 = ["exp"];
 var _c16 = ["optionalexp"];
 var _c24 = ["changeAff"];
 var _c33 = ["newaff"];
-var _c42 = ["rle"];
-var _c52 = [[["", 8, "stage4-background-action"]]];
-var _c62 = [".stage4-background-action"];
+var _c4 = ["rle"];
+var _c5 = [[["", 8, "stage4-background-action"]]];
+var _c6 = [".stage4-background-action"];
 var _forTrack02 = ($index, $item) => $item.Name;
 function Stage4Component_Conditional_0_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -52674,9 +52213,9 @@ function Stage4Component_Conditional_23_Conditional_11_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275textInterpolate1(" ", ctx_r2.currengBackgroundOption ? \u0275\u0275pipeBind1(1, 7, ctx_r2.currengBackgroundOption.Citation) : "", " ");
+    \u0275\u0275textInterpolate1(" ", ctx_r2.currengBackgroundOption ? \u0275\u0275pipeBind1(1, 5, ctx_r2.currengBackgroundOption.Citation) : "", " ");
     \u0275\u0275advance(3);
-    \u0275\u0275property("requirement", ctx_r2.currengBackgroundOption.Prereq)("affiliation", ctx_r2.currentAffiliation)("languageSubskill", ctx_r2.currentLanguageSubskill);
+    \u0275\u0275property("requirement", ctx_r2.currentBackgroundOptionReq);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate2("", ctx_r2.currengBackgroundOption.Name, " Subtotal: ", ctx_r2.optionSubtotal);
     \u0275\u0275advance();
@@ -52707,7 +52246,7 @@ function Stage4Component_Conditional_23_Template(rf, ctx) {
     \u0275\u0275elementEnd();
     \u0275\u0275repeaterCreate(9, Stage4Component_Conditional_23_For_10_Template, 2, 2, "option", 20, \u0275\u0275repeaterTrackByIdentity);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275conditionalCreate(11, Stage4Component_Conditional_23_Conditional_11_Template, 8, 9);
+    \u0275\u0275conditionalCreate(11, Stage4Component_Conditional_23_Conditional_11_Template, 8, 7);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -52729,7 +52268,7 @@ function Stage4Component_Conditional_27_Conditional_10_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("excludedAffiliations", ctx_r2.exAff)("currentYear", ctx_r2.affYear)("languageSubskill", ctx_r2.currentLanguageSubskill);
+    \u0275\u0275property("excludedAffiliations", ctx_r2.exAff)("currentYear", ctx_r2.affYear);
   }
 }
 function Stage4Component_Conditional_27_Template(rf, ctx) {
@@ -52751,7 +52290,7 @@ function Stage4Component_Conditional_27_Template(rf, ctx) {
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "citation");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(10, Stage4Component_Conditional_27_Conditional_10_Template, 2, 3, "app-newaff", 23);
+    \u0275\u0275conditionalCreate(10, Stage4Component_Conditional_27_Conditional_10_Template, 2, 2, "app-newaff", 23);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -52791,14 +52330,20 @@ var Stage4Component = class _Stage4Component {
     return [...this.exp.experience, ...this.rle.experience, ...this.currentBackgroundOptionIndex !== void 0 ? this.optionalexp.experience : []];
   }
   get affiliationExperience() {
-    return this.changeAffState === "off" ? resolveExperienceListSubskills(this.affiliation.Experience, this.currentAffiliation, this.currentLanguageSubskill) : this.newaff?.experience ?? [];
+    return this.changeAffState === "off" ? this.affiliation.Experience : this.newaff?.experience ?? [];
   }
-  get Requirments() {
-    return [
+  get Reqs() {
+    return resolveAffReqs([
       ...this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : [],
       ...this.currengBackgroundOption?.Prereq ? [this.currengBackgroundOption.Prereq] : [],
-      ...this.changeAffState === "on" ? this.newaff?.requirments ?? [] : []
-    ].map((requirement) => resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill));
+      ...this.changeAffState === "on" ? this.newaff?.reqs ?? [] : []
+    ], this.currentAffiliation.Protocol.Subskill);
+  }
+  get currentBackgroundReq() {
+    return this.currentBackground?.Prereq ? resolveAffReq(this.currentBackground.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
+  }
+  get currentBackgroundOptionReq() {
+    return this.currengBackgroundOption?.Prereq ? resolveAffReq(this.currengBackgroundOption.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
   }
   get currentBackground() {
     return this.currentBackgroundIndex !== void 0 ? this.backgrounds[this.currentBackgroundIndex] : void 0;
@@ -52822,12 +52367,6 @@ var Stage4Component = class _Stage4Component {
   get currentAffiliation() {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
-  get currentLanguageSubskill() {
-    return this.currentLanguage?.Subskill;
-  }
-  FixExp(exp) {
-    return resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill);
-  }
   get subtotal() {
     return this.currentBackground ? this.currentBackground.Experience.reduce((a, b) => a + ("Pick" in b ? b.Pick.Count : 1) * b.Quantity, 0) : 0;
   }
@@ -52836,7 +52375,7 @@ var Stage4Component = class _Stage4Component {
   }
   set fixedOptionExperience(values) {
     this.ref.markForCheck();
-    this._fixedOptExp = values.map((exp) => this.FixExp(exp));
+    this._fixedOptExp = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedOptionExperience() {
@@ -52844,7 +52383,7 @@ var Stage4Component = class _Stage4Component {
   }
   set fixedBackgroundExperience(values) {
     this.ref.markForCheck();
-    this._fixedBkgExp = values.map((exp) => this.FixExp(exp));
+    this._fixedBkgExp = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedBackgroundExperience() {
@@ -52904,8 +52443,7 @@ var Stage4Component = class _Stage4Component {
     this.ref.markForCheck();
   }
   ngOnInit() {
-    this.subscriptions.push(this.language.subscribe((lang) => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
       this.checkForComplete();
@@ -52979,7 +52517,7 @@ var Stage4Component = class _Stage4Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage4Component, selectors: [["app-stage4"]], viewQuery: function Stage4Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c010, 5)(_c16, 5)(_c24, 5)(_c33, 5)(_c42, 5);
+        \u0275\u0275viewQuery(_c010, 5)(_c16, 5)(_c24, 5)(_c33, 5)(_c4, 5);
       }
       if (rf & 2) {
         let _t;
@@ -52989,10 +52527,10 @@ var Stage4Component = class _Stage4Component {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.newaff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.rle = _t.first);
       }
-    }, inputs: { startingYear: "startingYear", endingYear: "endingYear", archtype: "archtype", affiliation: "affiliation", language: "language", availableBackgrounds: "availableBackgrounds", embedded: "embedded", affYearOverride: "affYearOverride" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, ngContentSelectors: _c62, decls: 28, vars: 22, consts: [["exp", ""], ["rle", ""], ["opt", ""], ["optionalexp", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], [1, "background-selection-row"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue", "disabled"], [3, "requirement", "affiliation", "languageSubskill"], [3, "values"], [3, "stage"], ["for", "toggleVisibilityStage4"], ["type", "button", "title", "toggleVisibilityStage4", "id", "toggleVisibilityStage4", "name", "toggleVisibilityStage4", 3, "value"], ["type", "button", "title", "toggleVisibilityStage4", "id", "toggleVisibilityStage4", "name", "toggleVisibilityStage4", 3, "click", "value"], ["for", "bkgopt"], ["title", "background Option", "name", "background option", "id", "bkgopt", 3, "ngModelChange", "change", "ngModel"], [1, "opt", 3, "ngValue"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear", "languageSubskill"]], template: function Stage4Component_Template(rf, ctx) {
+    }, inputs: { startingYear: "startingYear", endingYear: "endingYear", archtype: "archtype", affiliation: "affiliation", language: "language", availableBackgrounds: "availableBackgrounds", embedded: "embedded", affYearOverride: "affYearOverride" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, ngContentSelectors: _c6, decls: 28, vars: 20, consts: [["exp", ""], ["rle", ""], ["opt", ""], ["optionalexp", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], [1, "background-selection-row"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue", "disabled"], [3, "requirement"], [3, "values"], [3, "stage"], ["for", "toggleVisibilityStage4"], ["type", "button", "title", "toggleVisibilityStage4", "id", "toggleVisibilityStage4", "name", "toggleVisibilityStage4", 3, "value"], ["type", "button", "title", "toggleVisibilityStage4", "id", "toggleVisibilityStage4", "name", "toggleVisibilityStage4", 3, "click", "value"], ["for", "bkgopt"], ["title", "background Option", "name", "background option", "id", "bkgopt", 3, "ngModelChange", "change", "ngModel"], [1, "opt", 3, "ngValue"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear"]], template: function Stage4Component_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
-        \u0275\u0275projectionDef(_c52);
+        \u0275\u0275projectionDef(_c5);
         \u0275\u0275conditionalCreate(0, Stage4Component_Conditional_0_Template, 4, 1, "h1");
         \u0275\u0275elementStart(1, "div", 6);
         \u0275\u0275conditionalCreate(2, Stage4Component_Conditional_2_Template, 2, 0, "p");
@@ -53052,9 +52590,9 @@ var Stage4Component = class _Stage4Component {
         \u0275\u0275advance(3);
         \u0275\u0275property("hidden", !ctx.currentBackground);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", ctx.currentBackground ? \u0275\u0275pipeBind1(17, 20, ctx.currentBackground.Citation) : "", " ");
+        \u0275\u0275textInterpolate1(" ", ctx.currentBackground ? \u0275\u0275pipeBind1(17, 18, ctx.currentBackground.Citation) : "", " ");
         \u0275\u0275advance(2);
-        \u0275\u0275property("requirement", ctx.currentBackground?.Prereq)("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.currentLanguageSubskill);
+        \u0275\u0275property("requirement", ctx.currentBackgroundReq);
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1("Subtotal: ", ctx.subtotal);
         \u0275\u0275advance();
@@ -53068,7 +52606,7 @@ var Stage4Component = class _Stage4Component {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentBackground ? 27 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, RequirementDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row.child-labor-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n/*# sourceMappingURL=stage4.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row.child-labor-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n/*# sourceMappingURL=stage4.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -53102,7 +52640,7 @@ var Stage4Component = class _Stage4Component {
   <div [hidden]="!currentBackground">
     {{ currentBackground ? (currentBackground.Citation | citation) : '' }}
 
-    <app-requirement-display [requirement]="currentBackground?.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+    <app-requirement-display [requirement]="currentBackgroundReq" />
     <h4>Subtotal: {{subtotal}}</h4>
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
@@ -53119,7 +52657,7 @@ var Stage4Component = class _Stage4Component {
       @if (currengBackgroundOption) {
         {{ currengBackgroundOption ? (currengBackgroundOption.Citation | citation) : '' }}
         <div>
-          <app-requirement-display [requirement]="currengBackgroundOption.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+          <app-requirement-display [requirement]="currentBackgroundOptionReq" />
           <h4>{{currengBackgroundOption.Name}} Subtotal: {{optionSubtotal}}</h4>
           <app-exp [values]="fixedOptionExperience" #optionalexp />
         </div>
@@ -53138,8 +52676,7 @@ var Stage4Component = class _Stage4Component {
     @if (changeAffState === 'on') {
       <app-newaff #newaff
         [excludedAffiliations]="exAff"
-        [currentYear]="affYear"
-        [languageSubskill]="currentLanguageSubskill" />
+        [currentYear]="affYear" />
     }
   }
 </div>
@@ -53193,7 +52730,7 @@ var Stage4Component = class _Stage4Component {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage4Component, { className: "Stage4Component", filePath: "app/chargen/stages/stage4/stage4.component.ts", lineNumber: 21 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage4Component, { className: "Stage4Component", filePath: "app/chargen/stages/stage4/stage4.component.ts", lineNumber: 25 });
 })();
 
 // src/app/chargen/stages/stage0/default-exp/default-exp.component.ts
@@ -53222,11 +52759,6 @@ var DefaultExpComponent = class _DefaultExpComponent {
       }),
       { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: "English", Quantity: 20 },
       { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 10 }
-    ];
-    this.defaultRequirment = [
-      ...EnumMap(Attribute3).map((att) => {
-        return { Kind: Statistic.Attribute, Attribute: att, Op: ">", Level: 0 };
-      })
     ];
   }
   static {
@@ -53264,6 +52796,65 @@ var DefaultExpComponent = class _DefaultExpComponent {
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DefaultExpComponent, { className: "DefaultExpComponent", filePath: "app/chargen/stages/stage0/default-exp/default-exp.component.ts", lineNumber: 11 });
 })();
 
+// src/app/chargen/stages/stage0/default-reqs/default-reqs.component.ts
+var DefaultReqsComponent = class _DefaultReqsComponent {
+  constructor() {
+    this.affiliationExperience = [];
+    this.defaultReqs = EnumMap(Attribute3).map((attribute) => ({
+      Kind: Statistic.Attribute,
+      Attribute: attribute,
+      Op: ">",
+      Level: 0
+    }));
+  }
+  get reqs() {
+    const reqs = [...this.defaultReqs];
+    if (this.requiresIntelligenceForNaturalAptitude) {
+      reqs.push({
+        Kind: Statistic.Attribute,
+        Attribute: Attribute3.Intelligence,
+        Op: ">=",
+        Level: 4
+      });
+    }
+    return { And: reqs };
+  }
+  get requiresIntelligenceForNaturalAptitude() {
+    const affiliation = this.affiliation;
+    if (affiliation?.Name !== "Federated Suns" || ![Book.ATimeOfWar, Book.FieldManual3085].includes(affiliation.Citation.Book))
+      return false;
+    return this.affiliationExperience.some((experience) => "Kind" in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.NaturalAptitude && "Skill" in experience && (experience.Skill === Skill.Protocol || experience.Skill === Skill.Strategy));
+  }
+  static {
+    this.\u0275fac = function DefaultReqsComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _DefaultReqsComponent)();
+    };
+  }
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DefaultReqsComponent, selectors: [["app-stage0-default-reqs"]], inputs: { affiliation: "affiliation", affiliationExperience: "affiliationExperience" }, standalone: false, decls: 1, vars: 1, consts: [[3, "requirement"]], template: function DefaultReqsComponent_Template(rf, ctx) {
+      if (rf & 1) {
+        \u0275\u0275element(0, "app-requirement-display", 0);
+      }
+      if (rf & 2) {
+        \u0275\u0275property("requirement", ctx.reqs);
+      }
+    }, dependencies: [ReqDisplayComponent], encapsulation: 2, changeDetection: 1 });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DefaultReqsComponent, [{
+    type: Component,
+    args: [{ selector: "app-stage0-default-reqs", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<app-requirement-display [requirement]="reqs" />\r\n' }]
+  }], null, { affiliation: [{
+    type: Input
+  }], affiliationExperience: [{
+    type: Input
+  }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DefaultReqsComponent, { className: "DefaultReqsComponent", filePath: "app/chargen/stages/stage0/default-reqs/default-reqs.component.ts", lineNumber: 11 });
+})();
+
 // src/app/chargen/stages/stage0/stage0.component.ts
 var _c011 = ["default"];
 var _c17 = ["aff"];
@@ -53284,11 +52875,11 @@ function Stage0Component_Conditional_3_Template(rf, ctx) {
     \u0275\u0275property("value", ctx_r1.visible ? "hide" : "show");
   }
 }
-function Stage0Component_Conditional_9_Conditional_5_Template(rf, ctx) {
+function Stage0Component_Conditional_10_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     const _r3 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "app-star-exp", 13);
-    \u0275\u0275listener("choice", function Stage0Component_Conditional_9_Conditional_5_Template_app_star_exp_choice_0_listener($event) {
+    \u0275\u0275listener("choice", function Stage0Component_Conditional_10_Conditional_5_Template_app_star_exp_choice_0_listener($event) {
       \u0275\u0275restoreView(_r3);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.onAnyLanguageChanged($event));
@@ -53300,12 +52891,12 @@ function Stage0Component_Conditional_9_Conditional_5_Template(rf, ctx) {
     \u0275\u0275property("exp", ctx_r1.anyLanguageExperience)("showLabel", false)("showQuantity", false);
   }
 }
-function Stage0Component_Conditional_9_Template(rf, ctx) {
+function Stage0Component_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "ul")(1, "li", 10);
     \u0275\u0275text(2, " Language/");
     \u0275\u0275element(3, "app-or-exp", 11, 2);
-    \u0275\u0275conditionalCreate(5, Stage0Component_Conditional_9_Conditional_5_Template, 1, 3, "app-star-exp", 12);
+    \u0275\u0275conditionalCreate(5, Stage0Component_Conditional_10_Conditional_5_Template, 1, 3, "app-star-exp", 12);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -53328,9 +52919,6 @@ var Stage0Component = class _Stage0Component {
   get language() {
     return this._language;
   }
-  get currentLanguageSubskill() {
-    return this.language?.Subskill;
-  }
   set language(value) {
     this.ref.markForCheck();
     this._language = value;
@@ -53350,26 +52938,13 @@ var Stage0Component = class _Stage0Component {
     ];
   }
   get affiliationExperience() {
-    return this.aff.experience;
+    return this.aff?.experience ?? [];
   }
-  get requirments() {
+  get reqs() {
     return [];
   }
-  get affiliationRequirments() {
-    return this.aff.requirments;
-  }
-  get naturalAptitudeRequirement() {
-    const affiliation = this.currentAffiliation;
-    const hasNaturalAptitudeRequirement = this.aff?.experience.some((experience) => "Kind" in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.NaturalAptitude && "Skill" in experience && (experience.Skill === Skill.Protocol || experience.Skill === Skill.Strategy)) ?? false;
-    if (affiliation?.Name === "Federated Suns" && (affiliation.Citation.Book === Book.ATimeOfWar || affiliation.Citation.Book === Book.FieldManual3085) && hasNaturalAptitudeRequirement) {
-      return {
-        Kind: Statistic.Attribute,
-        Attribute: Attribute3.Intelligence,
-        Op: ">=",
-        Level: 4
-      };
-    }
-    return void 0;
+  get affReqs() {
+    return this.aff.reqs;
   }
   constructor(affliliationService, ref) {
     this.affliliationService = affliliationService;
@@ -53460,7 +53035,7 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.aff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.langsel = _t.first);
       }
-    }, inputs: { startingYear: "startingYear", archtype: "archtype" }, outputs: { complete: "complete", changed: "changed", languageChanged: "languageChanged" }, standalone: false, decls: 13, vars: 9, consts: [["default", ""], ["aff", ""], ["langsel", ""], ["for", "toggleVisibilityStage0"], ["type", "button", "title", "toggleVisibilityStage0", "id", "toggleVisibilityStage0", "name", "toggleVisibilityStage0", 3, "value"], [3, "hidden"], [3, "incomplete"], [3, "requirement", "affiliation", "languageSubskill"], [3, "currentYear", "languageSubskill"], ["type", "button", "title", "toggleVisibilityStage0", "id", "toggleVisibilityStage0", "name", "toggleVisibilityStage0", 3, "click", "value"], [1, "lang"], [3, "options", "quantity", "showLabel"], [3, "exp", "showLabel", "showQuantity"], [3, "choice", "exp", "showLabel", "showQuantity"]], template: function Stage0Component_Template(rf, ctx) {
+    }, inputs: { startingYear: "startingYear", archtype: "archtype" }, outputs: { complete: "complete", changed: "changed", languageChanged: "languageChanged" }, standalone: false, decls: 13, vars: 7, consts: [["default", ""], ["aff", ""], ["langsel", ""], ["for", "toggleVisibilityStage0"], ["type", "button", "title", "toggleVisibilityStage0", "id", "toggleVisibilityStage0", "name", "toggleVisibilityStage0", 3, "value"], [3, "hidden"], [3, "affiliation", "affiliationExperience"], [3, "incomplete"], [3, "currentYear"], ["type", "button", "title", "toggleVisibilityStage0", "id", "toggleVisibilityStage0", "name", "toggleVisibilityStage0", 3, "click", "value"], [1, "lang"], [3, "options", "quantity", "showLabel"], [3, "exp", "showLabel", "showQuantity"], [3, "choice", "exp", "showLabel", "showQuantity"]], template: function Stage0Component_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "h1")(1, "label", 3);
         \u0275\u0275text(2, "Stage 0 - Introduction");
@@ -53470,9 +53045,9 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275elementStart(4, "div", 5)(5, "p");
         \u0275\u0275text(6);
         \u0275\u0275elementEnd();
-        \u0275\u0275element(7, "app-stage0-default-exp", null, 0);
-        \u0275\u0275conditionalCreate(9, Stage0Component_Conditional_9_Template, 6, 6, "ul", 6);
-        \u0275\u0275element(10, "app-requirement-display", 7)(11, "app-newaff", 8, 1);
+        \u0275\u0275element(7, "app-stage0-default-exp", null, 0)(9, "app-stage0-default-reqs", 6);
+        \u0275\u0275conditionalCreate(10, Stage0Component_Conditional_10_Template, 6, 6, "ul", 7);
+        \u0275\u0275element(11, "app-newaff", 8, 1);
         \u0275\u0275elementEnd();
       }
       if (rf & 2) {
@@ -53483,13 +53058,13 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1("We only want to show options for what affiliations a player can selected based on what they could have been born into in the year ", ctx.startingYear);
         \u0275\u0275advance(3);
-        \u0275\u0275conditional(ctx.currentAffiliation ? 9 : -1);
+        \u0275\u0275property("affiliation", ctx.currentAffiliation)("affiliationExperience", ctx.affiliationExperience);
         \u0275\u0275advance();
-        \u0275\u0275property("requirement", ctx.naturalAptitudeRequirement)("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.currentLanguageSubskill);
+        \u0275\u0275conditional(ctx.currentAffiliation ? 10 : -1);
         \u0275\u0275advance();
-        \u0275\u0275property("currentYear", ctx.startingYear)("languageSubskill", ctx.currentLanguageSubskill);
+        \u0275\u0275property("currentYear", ctx.startingYear);
       }
-    }, dependencies: [OrExpComponent, DefaultExpComponent, StarExpComponent, NewaffComponent, RequirementDisplayComponent], styles: ["\nli[_ngcontent-%COMP%] {\n  padding: 1px, 2px;\n  min-height: 21px;\n}\nli[_ngcontent-%COMP%]   select[_ngcontent-%COMP%] {\n  padding-left: 0px;\n}\nli[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  padding-right: 0px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [OrExpComponent, DefaultExpComponent, DefaultReqsComponent, StarExpComponent, NewaffComponent], styles: ["\nli[_ngcontent-%COMP%] {\n  padding: 1px, 2px;\n  min-height: 21px;\n}\nli[_ngcontent-%COMP%]   select[_ngcontent-%COMP%] {\n  padding-left: 0px;\n}\nli[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  padding-right: 0px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -53506,6 +53081,9 @@ var Stage0Component = class _Stage0Component {
   <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>\r
 \r
   <app-stage0-default-exp #default />\r
+  <app-stage0-default-reqs\r
+    [affiliation]="currentAffiliation"\r
+    [affiliationExperience]="affiliationExperience" />\r
 \r
   @if (currentAffiliation) {\r
     <ul [class.incomplete]="langsel.selectedIndex === 0">\r
@@ -53525,10 +53103,8 @@ var Stage0Component = class _Stage0Component {
     </ul>\r
   }\r
 \r
-  <app-requirement-display [requirement]="naturalAptitudeRequirement" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />\r
   <app-newaff #aff\r
-    [currentYear]="startingYear"\r
-    [languageSubskill]="currentLanguageSubskill"/>\r
+    [currentYear]="startingYear"/>\r
 </div>`, styles: ["/* src/app/chargen/stages/stage0/stage0.component.scss */\nli {\n  padding: 1px, 2px;\n  min-height: 21px;\n}\nli select {\n  padding-left: 0px;\n}\nli input {\n  padding-left: 0px;\n  padding-right: 0px;\n}\n/*# sourceMappingURL=stage0.component.css.map */\n"] }]
   }], () => [{ type: AffiliationsService }, { type: ChangeDetectorRef }], { startingYear: [{
     type: Input,
@@ -53599,7 +53175,7 @@ function Stage1Component_Conditional_28_Conditional_10_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("excludedAffiliations", ctx_r2.exAff)("currentYear", ctx_r2.affYear)("languageSubskill", ctx_r2.currentLanguageSubskill);
+    \u0275\u0275property("excludedAffiliations", ctx_r2.exAff)("currentYear", ctx_r2.affYear);
   }
 }
 function Stage1Component_Conditional_28_Template(rf, ctx) {
@@ -53621,7 +53197,7 @@ function Stage1Component_Conditional_28_Template(rf, ctx) {
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "citation");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(10, Stage1Component_Conditional_28_Conditional_10_Template, 2, 3, "app-newaff", 17);
+    \u0275\u0275conditionalCreate(10, Stage1Component_Conditional_28_Conditional_10_Template, 2, 2, "app-newaff", 17);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -53657,16 +53233,19 @@ var Stage1Component = class _Stage1Component {
     return [...this.exp.experience, ...this.rle.experience];
   }
   get affiliationExperience() {
-    return this.changeAffState === "off" ? resolveExperienceListSubskills(this.startingAffiliation.Experience, this.currentAffiliation, this.currentLanguageSubskill) : this.newaff.experience;
+    return this.changeAffState === "off" ? this.startingAffiliation.Experience : this.newaff.experience;
   }
-  get requirments() {
-    return [
+  get reqs() {
+    return resolveAffReqs([
       ...this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : [],
-      ...this.affiliationRequirments
-    ].map((requirement) => resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill));
+      ...this.affReqs
+    ], this.currentAffiliation.Protocol.Subskill);
   }
-  get affiliationRequirments() {
-    return this.changeAffState === "off" ? [] : this.newaff.requirments;
+  get currentBackgroundReq() {
+    return this.currentBackground?.Prereq ? resolveAffReq(this.currentBackground.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
+  }
+  get affReqs() {
+    return this.changeAffState === "off" ? [] : this.newaff.reqs;
   }
   get exAff() {
     return this.startingAffiliation ? [this.startingAffiliation] : [];
@@ -53681,7 +53260,7 @@ var Stage1Component = class _Stage1Component {
   }
   set fixedBackgroundExperience(values) {
     this.ref.markForCheck();
-    this._fixedBkgExp = values.map((exp) => resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill));
+    this._fixedBkgExp = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedBackgroundExperience() {
@@ -53730,9 +53309,6 @@ var Stage1Component = class _Stage1Component {
       this.ref.markForCheck();
     }));
   }
-  get currentLanguageSubskill() {
-    return this.currentLanguage?.Subskill;
-  }
   ngAfterViewInit() {
     this.subscriptions.push(this.exp.choice.subscribe((_) => {
       this.checkForComplete();
@@ -53746,8 +53322,7 @@ var Stage1Component = class _Stage1Component {
     this.subscriptions.push(this.rle.complete.subscribe((_) => {
       this.checkForComplete();
     }));
-    this.subscriptions.push(this.language.subscribe((lang) => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.checkForComplete();
     }));
@@ -53824,7 +53399,7 @@ var Stage1Component = class _Stage1Component {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.newaff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.rle = _t.first);
       }
-    }, inputs: { hidden: "hidden", startingYear: "startingYear", archtype: "archtype", startingAffiliation: "startingAffiliation", language: "language" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, decls: 29, vars: 18, consts: [["exp", ""], ["rle", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], ["for", "toggleVisibilityStage1"], ["type", "button", "title", "toggleVisibilityStage1", "id", "toggleVisibilityStage1", "name", "toggleVisibilityStage1", 3, "value", "hidden"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "requirement", "affiliation", "languageSubskill"], [3, "values"], [3, "stage"], ["type", "button", "title", "toggleVisibilityStage1", "id", "toggleVisibilityStage1", "name", "toggleVisibilityStage1", 3, "click", "value", "hidden"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear", "languageSubskill"]], template: function Stage1Component_Template(rf, ctx) {
+    }, inputs: { hidden: "hidden", startingYear: "startingYear", archtype: "archtype", startingAffiliation: "startingAffiliation", language: "language" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", affYearChanged: "affYearChanged" }, standalone: false, decls: 29, vars: 16, consts: [["exp", ""], ["rle", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], ["for", "toggleVisibilityStage1"], ["type", "button", "title", "toggleVisibilityStage1", "id", "toggleVisibilityStage1", "name", "toggleVisibilityStage1", 3, "value", "hidden"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], [3, "requirement"], [3, "values"], [3, "stage"], ["type", "button", "title", "toggleVisibilityStage1", "id", "toggleVisibilityStage1", "name", "toggleVisibilityStage1", 3, "click", "value", "hidden"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear"]], template: function Stage1Component_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "div", 4)(1, "h1")(2, "label", 5);
@@ -53883,9 +53458,9 @@ var Stage1Component = class _Stage1Component {
         \u0275\u0275advance(2);
         \u0275\u0275property("hidden", !ctx.currentBackground);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(20, 16, ctx.currentBackground == null ? null : ctx.currentBackground.Citation), " ");
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(20, 14, ctx.currentBackground == null ? null : ctx.currentBackground.Citation), " ");
         \u0275\u0275advance(2);
-        \u0275\u0275property("requirement", ctx.currentBackground?.Prereq)("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.currentLanguageSubskill);
+        \u0275\u0275property("requirement", ctx.currentBackgroundReq);
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1("Subtotal: ", ctx.subtotal);
         \u0275\u0275advance();
@@ -53895,7 +53470,7 @@ var Stage1Component = class _Stage1Component {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentBackground ? 28 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, RequirementDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
   }
 };
 (() => {
@@ -53920,7 +53495,7 @@ var Stage1Component = class _Stage1Component {
 
   <div [hidden]="!currentBackground">
     {{ $safeNavigationMigration(currentBackground?.Citation) | citation }}
-    <app-requirement-display [requirement]="currentBackground?.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+    <app-requirement-display [requirement]="currentBackgroundReq" />
     <h4>Subtotal: {{subtotal}}</h4>
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
@@ -53934,8 +53509,7 @@ var Stage1Component = class _Stage1Component {
       @if (changeAffState === 'on') {
         <app-newaff #newaff
           [excludedAffiliations]="exAff"
-          [currentYear]="affYear"
-          [languageSubskill]="currentLanguageSubskill" />
+          [currentYear]="affYear" />
       }
     }
   </div>
@@ -53979,7 +53553,7 @@ var Stage1Component = class _Stage1Component {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage1Component, { className: "Stage1Component", filePath: "app/chargen/stages/stage1/stage1.component.ts", lineNumber: 20 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage1Component, { className: "Stage1Component", filePath: "app/chargen/stages/stage1/stage1.component.ts", lineNumber: 24 });
 })();
 
 // src/app/chargen/stages/stage2/stage2.component.ts
@@ -53987,8 +53561,8 @@ var _c013 = ["exp"];
 var _c19 = ["optionalexp"];
 var _c27 = ["changeAff"];
 var _c35 = ["newaff"];
-var _c43 = ["rle"];
-var _c53 = ["childLaborStage"];
+var _c42 = ["rle"];
+var _c52 = ["childLaborStage"];
 var _forTrack04 = ($index, $item) => $item.Name;
 function Stage2Component_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -54151,9 +53725,9 @@ function Stage2Component_Conditional_19_Conditional_10_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 7, ctx_r1.currentBackgroundOption.Citation), " ");
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 5, ctx_r1.currentBackgroundOption.Citation), " ");
     \u0275\u0275advance(2);
-    \u0275\u0275property("requirement", ctx_r1.currentBackgroundOption.Prereq)("affiliation", ctx_r1.currentAffiliation)("languageSubskill", ctx_r1.currentLanguageSubskill);
+    \u0275\u0275property("requirement", ctx_r1.currentBackgroundOptionReq);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate2("", ctx_r1.currentBackgroundOption.Name, " Subtotal: ", ctx_r1.optionSubtotal);
     \u0275\u0275advance();
@@ -54184,7 +53758,7 @@ function Stage2Component_Conditional_19_Template(rf, ctx) {
     \u0275\u0275elementEnd();
     \u0275\u0275repeaterCreate(8, Stage2Component_Conditional_19_For_9_Template, 2, 2, "option", 19, _forTrack04);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275conditionalCreate(10, Stage2Component_Conditional_19_Conditional_10_Template, 7, 9);
+    \u0275\u0275conditionalCreate(10, Stage2Component_Conditional_19_Conditional_10_Template, 7, 7);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
@@ -54206,7 +53780,7 @@ function Stage2Component_Conditional_22_Conditional_10_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("excludedAffiliations", ctx_r1.exAff)("currentYear", ctx_r1.affYear)("languageSubskill", ctx_r1.currentLanguageSubskill);
+    \u0275\u0275property("excludedAffiliations", ctx_r1.exAff)("currentYear", ctx_r1.affYear);
   }
 }
 function Stage2Component_Conditional_22_Template(rf, ctx) {
@@ -54228,7 +53802,7 @@ function Stage2Component_Conditional_22_Template(rf, ctx) {
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "citation");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(10, Stage2Component_Conditional_22_Conditional_10_Template, 2, 3, "app-newaff", 28);
+    \u0275\u0275conditionalCreate(10, Stage2Component_Conditional_22_Conditional_10_Template, 2, 2, "app-newaff", 28);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
@@ -54286,23 +53860,29 @@ var Stage2Component = class _Stage2Component {
       ...this.currentBackgroundOptionIndex !== void 0 ? this.optionalexp.experience : []
     ];
   }
-  get requirments() {
+  get reqs() {
     if (this.childLaborSelected)
-      return this.childLaborStage?.Requirments ?? [];
-    return [
+      return this.childLaborStage?.Reqs ?? [];
+    return resolveAffReqs([
       ...this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : [],
       ...this.currentBackgroundOption?.Prereq ? [this.currentBackgroundOption.Prereq] : [],
-      ...this.affiliationRequirments
-    ].map((requirement) => resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill));
+      ...this.affReqs
+    ], this.currentAffiliation.Protocol.Subskill);
   }
-  get affiliationRequirments() {
-    return this.changeAffState === "off" ? [] : this.newaff.requirments;
+  get currentBackgroundReq() {
+    return this.currentBackground?.Prereq ? resolveAffReq(this.currentBackground.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
+  }
+  get currentBackgroundOptionReq() {
+    return this.currentBackgroundOption?.Prereq ? resolveAffReq(this.currentBackgroundOption.Prereq, this.currentAffiliation.Protocol.Subskill) : void 0;
+  }
+  get affReqs() {
+    return this.changeAffState === "off" ? [] : this.newaff.reqs;
   }
   get affiliationExperience() {
     if (this.childLaborSelected) {
       return this.childLaborStage?.affiliationExperience ?? this.affiliation.Experience;
     }
-    return this.changeAffState === "off" ? resolveExperienceListSubskills(this.affiliation.Experience, this.affiliation, this.currentLanguageSubskill) : this.newaff.experience;
+    return this.changeAffState === "off" ? this.affiliation.Experience : this.newaff.experience;
   }
   get childLaborBackgrounds() {
     if (!this.childLaborSelected || !Number.isFinite(this.currentStartingYear))
@@ -54314,7 +53894,7 @@ var Stage2Component = class _Stage2Component {
   }
   set fixedBackgroundExperience(values) {
     this.ref.markForCheck();
-    this._fixedBkgExp = values.map((exp) => resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill));
+    this._fixedBkgExp = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedBackgroundExperience() {
@@ -54322,7 +53902,7 @@ var Stage2Component = class _Stage2Component {
   }
   set fixedOptionExperience(values) {
     this.ref.markForCheck();
-    this._fixedOptExp = values.map((exp) => resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill));
+    this._fixedOptExp = resolveAffExperiencePlaceholders(values, this.currentAffiliation.Protocol.Subskill);
     this.ref.detectChanges();
   }
   get fixedOptionExperience() {
@@ -54370,8 +53950,7 @@ var Stage2Component = class _Stage2Component {
     this.visible = true;
   }
   ngOnInit() {
-    this.subscriptions.push(this.language.subscribe((lang) => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.fixedOptionExperience = this.currentBackgroundOption?.Experience ?? [];
       this.checkForComplete();
@@ -54382,9 +53961,6 @@ var Stage2Component = class _Stage2Component {
       this.ref.detectChanges();
       this.ref.markForCheck();
     }));
-  }
-  get currentLanguageSubskill() {
-    return this.currentLanguage?.Subskill;
   }
   ngAfterViewInit() {
     this.subscriptions.push(this.exp.choice.subscribe((_) => {
@@ -54486,7 +54062,7 @@ var Stage2Component = class _Stage2Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage2Component, selectors: [["app-stage2"]], viewQuery: function Stage2Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c013, 5)(_c19, 5)(_c27, 5)(_c35, 5)(_c43, 5)(_c53, 5);
+        \u0275\u0275viewQuery(_c013, 5)(_c19, 5)(_c27, 5)(_c35, 5)(_c42, 5)(_c52, 5);
       }
       if (rf & 2) {
         let _t;
@@ -54497,7 +54073,7 @@ var Stage2Component = class _Stage2Component {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.rle = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.childLaborStage = _t.first);
       }
-    }, inputs: { hidden: "hidden", startingYear: "startingYear", endingYear: "endingYear", yearAt18: "yearAt18", archtype: "archtype", affiliation: "affiliation", language: "language", backgrounds: "backgrounds" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", childLaborSelectionChanged: "childLaborSelectionChanged", affYearChanged: "affYearChanged" }, standalone: false, decls: 23, vars: 19, consts: [["exp", ""], ["rle", ""], ["childLaborStage", ""], ["optionalexp", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], ["for", "toggleVisibilityStage2"], ["type", "button", "title", "toggleVisibilityStage2", "id", "toggleVisibilityStage2", "name", "toggleVisibilityStage2", 3, "value"], [1, "background-selection-row", 3, "child-labor-row"], [3, "startingYear", "endingYear", "archtype", "affiliation", "language", "availableBackgrounds", "affYearOverride", "embedded"], [3, "requirement", "affiliation", "languageSubskill"], [3, "values"], [3, "stage"], ["type", "button", "title", "toggleVisibilityStage2", "id", "toggleVisibilityStage2", "name", "toggleVisibilityStage2", 3, "click", "value"], [1, "background-selection-row"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], ["for", "childLabor", 1, "child-labor-toggle"], ["type", "checkbox", "id", "childLabor", 3, "change", "checked"], ["for", "childLabor", 1, "child-labor-toggle", "stage4-background-action"], ["for", "bkgopt"], ["title", "background option", "name", "background option", "id", "bkgopt", 3, "ngModelChange", "change", "ngModel"], [3, "choice", "completed", "values"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear", "languageSubskill"]], template: function Stage2Component_Template(rf, ctx) {
+    }, inputs: { hidden: "hidden", startingYear: "startingYear", endingYear: "endingYear", yearAt18: "yearAt18", archtype: "archtype", affiliation: "affiliation", language: "language", backgrounds: "backgrounds" }, outputs: { backgroundChanged: "backgroundChanged", complete: "complete", changed: "changed", affiliationChanged: "affiliationChanged", childLaborSelectionChanged: "childLaborSelectionChanged", affYearChanged: "affYearChanged" }, standalone: false, decls: 23, vars: 17, consts: [["exp", ""], ["rle", ""], ["childLaborStage", ""], ["optionalexp", ""], ["changeAff", ""], ["newaff", ""], [3, "hidden"], ["for", "toggleVisibilityStage2"], ["type", "button", "title", "toggleVisibilityStage2", "id", "toggleVisibilityStage2", "name", "toggleVisibilityStage2", 3, "value"], [1, "background-selection-row", 3, "child-labor-row"], [3, "startingYear", "endingYear", "archtype", "affiliation", "language", "availableBackgrounds", "affYearOverride", "embedded"], [3, "requirement"], [3, "values"], [3, "stage"], ["type", "button", "title", "toggleVisibilityStage2", "id", "toggleVisibilityStage2", "name", "toggleVisibilityStage2", 3, "click", "value"], [1, "background-selection-row"], ["for", "bkg"], ["title", "background", "name", "background", "id", "bkg", 3, "ngModelChange", "change", "ngModel"], ["hidden", "", "disabled", "", "selected", "", "value", "", 3, "ngValue"], [1, "opt", 3, "ngValue"], ["for", "childLabor", 1, "child-labor-toggle"], ["type", "checkbox", "id", "childLabor", 3, "change", "checked"], ["for", "childLabor", 1, "child-labor-toggle", "stage4-background-action"], ["for", "bkgopt"], ["title", "background option", "name", "background option", "id", "bkgopt", 3, "ngModelChange", "change", "ngModel"], [3, "choice", "completed", "values"], ["for", "changeAff"], ["type", "checkbox", "id", "changeAff", "name", "changeAff", "unchecked", "", 3, "change", "value"], [3, "excludedAffiliations", "currentYear"]], template: function Stage2Component_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 6)(1, "h1")(2, "label", 7);
         \u0275\u0275text(3);
@@ -54539,9 +54115,9 @@ var Stage2Component = class _Stage2Component {
         \u0275\u0275advance();
         \u0275\u0275property("hidden", !ctx.currentBackground || ctx.childLaborSelected);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(12, 17, ctx.currentBackground == null ? null : ctx.currentBackground.Citation), " ");
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(12, 15, ctx.currentBackground == null ? null : ctx.currentBackground.Citation), " ");
         \u0275\u0275advance(2);
-        \u0275\u0275property("requirement", ctx.currentBackground?.Prereq)("affiliation", ctx.currentAffiliation)("languageSubskill", ctx.currentLanguageSubskill);
+        \u0275\u0275property("requirement", ctx.currentBackgroundReq);
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.currentBackgroundCost !== void 0 ? 14 : -1);
         \u0275\u0275advance(2);
@@ -54555,7 +54131,7 @@ var Stage2Component = class _Stage2Component {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentBackground && !ctx.childLaborSelected ? 22 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, Stage4Component, ExpComponent, NewaffComponent, RandomLifeEventComponent, RequirementDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row.child-labor-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]:not(.child-labor-row)    > span.incomplete[_ngcontent-%COMP%] {\n  padding: 0.25rem 0.4rem;\n}\n.child-labor-toggle[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.3rem;\n  margin: 0;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.child-labor-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: 0;\n  cursor: pointer;\n}\n/*# sourceMappingURL=stage2.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, Stage4Component, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row.child-labor-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]:not(.child-labor-row)    > span.incomplete[_ngcontent-%COMP%] {\n  padding: 0.25rem 0.4rem;\n}\n.child-labor-toggle[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.3rem;\n  margin: 0;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.child-labor-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: 0;\n  cursor: pointer;\n}\n/*# sourceMappingURL=stage2.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -54604,7 +54180,7 @@ var Stage2Component = class _Stage2Component {
 
   <div [hidden]="!currentBackground || childLaborSelected">
     {{ $safeNavigationMigration(currentBackground?.Citation) | citation }}
-    <app-requirement-display [requirement]="currentBackground?.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+    <app-requirement-display [requirement]="currentBackgroundReq" />
     @if (currentBackgroundCost !== undefined) {
       <p>Module Cost: {{currentBackgroundCost}} XP</p>
     }
@@ -54623,7 +54199,7 @@ var Stage2Component = class _Stage2Component {
       </form></span>
       @if (currentBackgroundOption) {
         {{ currentBackgroundOption.Citation | citation }}
-        <app-requirement-display [requirement]="currentBackgroundOption.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+        <app-requirement-display [requirement]="currentBackgroundOptionReq" />
         <h4>{{currentBackgroundOption.Name}} Subtotal: {{optionSubtotal}}</h4>
         <app-exp
           [values]="fixedOptionExperience"
@@ -54643,8 +54219,7 @@ var Stage2Component = class _Stage2Component {
       @if (changeAffState === 'on') {
         <app-newaff #newaff
           [excludedAffiliations]="exAff"
-          [currentYear]="affYear"
-          [languageSubskill]="currentLanguageSubskill" />
+          [currentYear]="affYear" />
       }
     }
   </div>
@@ -54705,7 +54280,7 @@ var Stage2Component = class _Stage2Component {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage2Component, { className: "Stage2Component", filePath: "app/chargen/stages/stage2/stage2.component.ts", lineNumber: 21 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage2Component, { className: "Stage2Component", filePath: "app/chargen/stages/stage2/stage2.component.ts", lineNumber: 25 });
 })();
 
 // src/app/utils/archtype.pipe.ts
@@ -54979,8 +54554,8 @@ var _c015 = ["stageZero"];
 var _c111 = ["stageOne"];
 var _c29 = ["stageTwo"];
 var _c37 = ["itemizedExp"];
-var _c44 = ["itemizedReqs"];
-var _c54 = ["vitals"];
+var _c43 = ["itemizedReqs"];
+var _c53 = ["vitals"];
 function CharacterComponent_Conditional_12_For_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span", 23)(1, "span", 24);
@@ -55014,18 +54589,17 @@ function CharacterComponent_Conditional_19_For_1_Template(rf, ctx) {
     \u0275\u0275element(0, "app-requirement-display", 26);
   }
   if (rf & 2) {
-    const requirement_r3 = ctx.$implicit;
-    const ctx_r1 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("requirement", requirement_r3)("affiliation", ctx_r1.currentAffiliation)("languageSubskill", ctx_r1.currentLanguageSubskill)("showHeading", false)("compact", true);
+    const req_r3 = ctx.$implicit;
+    \u0275\u0275property("requirement", req_r3)("showHeading", false)("compact", true);
   }
 }
 function CharacterComponent_Conditional_19_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_19_For_1_Template, 1, 5, "app-requirement-display", 26, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_19_For_1_Template, 1, 3, "app-requirement-display", 26, \u0275\u0275repeaterTrackByIndex);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275repeater(ctx_r1.RequirementsForDisplay);
+    \u0275\u0275repeater(ctx_r1.ReqsForDisplay);
   }
 }
 function CharacterComponent_Conditional_21_Conditional_1_Template(rf, ctx) {
@@ -55070,39 +54644,47 @@ function CharacterComponent_Conditional_21_Conditional_2_Template(rf, ctx) {
 }
 function CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-stage3", 31, 4);
+    const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "app-stage3", 33, 4);
+    \u0275\u0275listener("backgroundChanged", function CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_1_Template_app_stage3_backgroundChanged_0_listener($event) {
+      \u0275\u0275restoreView(_r6);
+      const rl_r7 = \u0275\u0275nextContext().$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.onEducationBackgroundChanged(rl_r7, $event));
+    });
+    \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const rl_r6 = \u0275\u0275nextContext().$implicit;
+    const rl_r7 = \u0275\u0275nextContext().$implicit;
     const ctx_r1 = \u0275\u0275nextContext(3);
-    const vitals_r7 = \u0275\u0275reference(4);
-    \u0275\u0275property("startingYear", rl_r6.year)("endingYear", vitals_r7.startingYearChanged)("archtype", vitals_r7.currentArchtype)("hidden", !ctx_r1.progress[2])("affiliation", rl_r6.aff)("language", ctx_r1.CurrentLanguage);
+    const vitals_r8 = \u0275\u0275reference(4);
+    \u0275\u0275property("startingYear", rl_r7.year)("endingYear", vitals_r8.startingYearChanged)("archtype", vitals_r8.currentArchtype)("hidden", !ctx_r1.progress[2])("affiliation", rl_r7.aff)("language", ctx_r1.CurrentLanguage)("previousEducation", ctx_r1.previousEducationFor(rl_r7));
   }
 }
 function CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-stage4", 31, 5);
+    \u0275\u0275element(0, "app-stage4", 32, 5);
   }
   if (rf & 2) {
-    const rl_r6 = \u0275\u0275nextContext().$implicit;
+    const rl_r7 = \u0275\u0275nextContext().$implicit;
     const ctx_r1 = \u0275\u0275nextContext(3);
-    const vitals_r7 = \u0275\u0275reference(4);
-    \u0275\u0275property("startingYear", rl_r6.year)("endingYear", vitals_r7.startingYearChanged)("archtype", vitals_r7.currentArchtype)("hidden", !ctx_r1.progress[2])("affiliation", rl_r6.aff)("language", ctx_r1.CurrentLanguage);
+    const vitals_r8 = \u0275\u0275reference(4);
+    \u0275\u0275property("startingYear", rl_r7.year)("endingYear", vitals_r8.startingYearChanged)("archtype", vitals_r8.currentArchtype)("hidden", !ctx_r1.progress[2])("affiliation", rl_r7.aff)("language", ctx_r1.CurrentLanguage);
   }
 }
 function CharacterComponent_Conditional_21_Conditional_3_For_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
-    \u0275\u0275conditionalCreate(1, CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_1_Template, 2, 6, "app-stage3", 31);
-    \u0275\u0275conditionalCreate(2, CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_2_Template, 2, 6, "app-stage4", 31);
+    \u0275\u0275conditionalCreate(1, CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_1_Template, 2, 7, "app-stage3", 31);
+    \u0275\u0275conditionalCreate(2, CharacterComponent_Conditional_21_Conditional_3_For_1_Conditional_2_Template, 2, 6, "app-stage4", 32);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const rl_r6 = ctx.$implicit;
+    const rl_r7 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275conditional(rl_r6.stage === 3 ? 1 : -1);
+    \u0275\u0275conditional(rl_r7.stage === 3 ? 1 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(rl_r6.stage === 4 ? 2 : -1);
+    \u0275\u0275conditional(rl_r7.stage === 4 ? 2 : -1);
   }
 }
 function CharacterComponent_Conditional_21_Conditional_3_Template(rf, ctx) {
@@ -55124,9 +54706,9 @@ function CharacterComponent_Conditional_21_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    const vitals_r7 = \u0275\u0275reference(4);
+    const vitals_r8 = \u0275\u0275reference(4);
     \u0275\u0275advance();
-    \u0275\u0275conditional((ctx_r1.LatestStage3Or4 ?? ctx_r1.stageTwo).affYear < vitals_r7.startingYear ? 1 : -1);
+    \u0275\u0275conditional((ctx_r1.LatestStage3Or4 ?? ctx_r1.stageTwo).affYear < vitals_r8.startingYear ? 1 : -1);
     \u0275\u0275advance();
     \u0275\u0275conditional(ctx_r1.RealLife.length !== 0 ? 2 : -1);
     \u0275\u0275advance();
@@ -55135,10 +54717,10 @@ function CharacterComponent_Conditional_21_Template(rf, ctx) {
 }
 function CharacterComponent_Conditional_22_Template(rf, ctx) {
   if (rf & 1) {
-    const _r8 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "app-stage2", 32, 6);
+    const _r9 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "app-stage2", 34, 6);
     \u0275\u0275listener("childLaborSelectionChanged", function CharacterComponent_Conditional_22_Template_app_stage2_childLaborSelectionChanged_0_listener($event) {
-      \u0275\u0275restoreView(_r8);
+      \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onChildLaborSelectionChanged($event));
     });
@@ -55146,8 +54728,8 @@ function CharacterComponent_Conditional_22_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    const vitals_r7 = \u0275\u0275reference(4);
-    \u0275\u0275property("startingYear", ctx_r1.stageOne.affYearChanged)("endingYear", vitals_r7.startingYearChanged)("yearAt18", ctx_r1.stageOne.yearAt18)("archtype", vitals_r7.currentArchtype)("hidden", !ctx_r1.progress[1])("affiliation", ctx_r1.stageOne.currentAffiliation)("language", ctx_r1.stageOne.language)("backgrounds", ctx_r1.stageTwoBackgrounds);
+    const vitals_r8 = \u0275\u0275reference(4);
+    \u0275\u0275property("startingYear", ctx_r1.stageOne.affYearChanged)("endingYear", vitals_r8.startingYearChanged)("yearAt18", ctx_r1.stageOne.yearAt18)("archtype", vitals_r8.currentArchtype)("hidden", !ctx_r1.progress[1])("affiliation", ctx_r1.stageOne.currentAffiliation)("language", ctx_r1.stageOne.language)("backgrounds", ctx_r1.stageTwoBackgrounds);
   }
 }
 function CharacterComponent_Conditional_23_Template(rf, ctx) {
@@ -55156,9 +54738,9 @@ function CharacterComponent_Conditional_23_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    const vitals_r7 = \u0275\u0275reference(4);
-    const stageZero_r9 = \u0275\u0275reference(25);
-    \u0275\u0275property("startingYear", vitals_r7.birthYearChanged)("archtype", vitals_r7.currentArchtype)("hidden", !ctx_r1.progress[0])("startingAffiliation", stageZero_r9.currentAffiliation)("language", ctx_r1.CurrentLanguage);
+    const vitals_r8 = \u0275\u0275reference(4);
+    const stageZero_r10 = \u0275\u0275reference(25);
+    \u0275\u0275property("startingYear", vitals_r8.birthYearChanged)("archtype", vitals_r8.currentArchtype)("hidden", !ctx_r1.progress[0])("startingAffiliation", stageZero_r10.currentAffiliation)("language", ctx_r1.CurrentLanguage);
   }
 }
 var CharacterComponent = class _CharacterComponent {
@@ -55201,7 +54783,7 @@ var CharacterComponent = class _CharacterComponent {
     this.backgroundsService = backgroundsService;
     this.characterChanged = new EventEmitter();
     this.archtypeChanged = new EventEmitter();
-    this.defaultRequirements = Object.values(Attribute3).filter((attribute) => typeof attribute === "number").map((attribute) => ({
+    this.defaultReqs = Object.values(Attribute3).filter((attribute) => typeof attribute === "number").map((attribute) => ({
       Kind: Statistic.Attribute,
       Attribute: attribute,
       Op: ">=",
@@ -55317,7 +54899,7 @@ var CharacterComponent = class _CharacterComponent {
       },
       [Skill.Protocol]: {},
       [Skill.Running]: { Quantity: 0 },
-      [Skill.Science]: { Quantity: 0 },
+      [Skill.Science]: {},
       [Skill.SecuritySystem]: {
         [SecuritySystem.Electrical]: { Quantity: 0 },
         [SecuritySystem.Mechanical]: { Quantity: 0 }
@@ -55638,6 +55220,7 @@ var CharacterComponent = class _CharacterComponent {
               case Skill.Survival:
               case Skill.Art:
               case Skill.Interest:
+              case Skill.Science:
                 if (exp.Speciality) {
                   throw new Error("Not Implemented!");
                 } else {
@@ -55730,6 +55313,7 @@ var CharacterComponent = class _CharacterComponent {
         case Skill.Survival:
         case Skill.Art:
         case Skill.Interest:
+        case Skill.Science:
           const subskill = SkillExperience[skill];
           return Object.keys(subskill).map((sub) => {
             return { Kind: Statistic.Skill, Skill: skill, Subskill: sub, Quantity: subskill[sub].Quantity };
@@ -55800,41 +55384,35 @@ var CharacterComponent = class _CharacterComponent {
       }
     }
   }
-  get currentLanguageSubskill() {
-    return this.currentLanguage?.Subskill;
-  }
-  get currentAffiliation() {
-    return this.LatestStage3Or4?.currentAffiliation ?? this.stageTwo?.currentAffiliation ?? this.stageOne?.currentAffiliation ?? this.stageZero?.currentAffiliation;
-  }
-  get Requirments() {
+  get Reqs() {
     const orReqs = [];
     const andReqs = [];
     const notReqs = [];
-    const attributeRequirments = {};
-    let skillRequirments = {};
-    const traitRequirments = [];
+    const attributeReqs = {};
+    let skillReqs = {};
+    const traitReqs = [];
     const processAttReq = (att, value) => {
-      const current = attributeRequirments[att];
+      const current = attributeReqs[att];
       if (!current) {
-        attributeRequirments[att] = value;
+        attributeReqs[att] = value;
         return;
       }
       if ("lower" in value) {
         if ("lower" in current) {
-          attributeRequirments[att] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current.lower, value.lower) });
+          attributeReqs[att] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current.lower, value.lower) });
         } else {
-          attributeRequirments[att] = __spreadValues(__spreadValues({}, current), value);
+          attributeReqs[att] = __spreadValues(__spreadValues({}, current), value);
         }
       } else {
         if ("upper" in current) {
-          attributeRequirments[att] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current.upper, value.upper) });
+          attributeReqs[att] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current.upper, value.upper) });
         } else {
-          attributeRequirments[att] = __spreadValues(__spreadValues({}, current), value);
+          attributeReqs[att] = __spreadValues(__spreadValues({}, current), value);
         }
       }
     };
     const processSkillReq = (skill, value, subskill) => {
-      let current = skillRequirments[skill];
+      let current = skillReqs[skill];
       if (current) {
         switch (skill) {
           case Skill.Acrobatics:
@@ -55863,25 +55441,25 @@ var CharacterComponent = class _CharacterComponent {
               if (subskill in current) {
                 current = current[subskill];
                 if (!current) {
-                  skillRequirments = __spreadProps(__spreadValues({}, skillRequirments), { [skill]: value });
+                  skillReqs = __spreadProps(__spreadValues({}, skillReqs), { [skill]: value });
                   return;
                 } else {
                   if ("lower" in value) {
                     if ("lower" in current && typeof current["lower"] === "number") {
-                      skillRequirments[skill] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current["lower"], value.lower) });
+                      skillReqs[skill] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current["lower"], value.lower) });
                     } else {
-                      skillRequirments[skill] = __spreadValues(__spreadValues({}, current), value);
+                      skillReqs[skill] = __spreadValues(__spreadValues({}, current), value);
                     }
                   } else {
                     if ("upper" in current && typeof current["upper"] === "number") {
-                      skillRequirments[skill] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current["upper"], value.upper) });
+                      skillReqs[skill] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current["upper"], value.upper) });
                     } else {
-                      skillRequirments[skill] = __spreadValues(__spreadValues({}, current), value);
+                      skillReqs[skill] = __spreadValues(__spreadValues({}, current), value);
                     }
                   }
                 }
               } else {
-                skillRequirments = __spreadProps(__spreadValues({}, skillRequirments), { [skill]: __spreadProps(__spreadValues({}, skillRequirments[skill]), { [subskill]: value }) });
+                skillReqs = __spreadProps(__spreadValues({}, skillReqs), { [skill]: __spreadProps(__spreadValues({}, skillReqs[skill]), { [subskill]: value }) });
               }
             } else {
               throw new Error("This should not happen!");
@@ -55889,29 +55467,29 @@ var CharacterComponent = class _CharacterComponent {
             return;
           default:
             if (!current) {
-              skillRequirments = __spreadProps(__spreadValues({}, skillRequirments), { [skill]: value });
+              skillReqs = __spreadProps(__spreadValues({}, skillReqs), { [skill]: value });
               return;
             }
             if ("lower" in value) {
               if ("lower" in current && typeof current.lower === "number") {
-                skillRequirments[skill] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current.lower, value.lower) });
+                skillReqs[skill] = __spreadProps(__spreadValues({}, current), { "lower": Math.max(current.lower, value.lower) });
               } else {
-                skillRequirments[skill] = __spreadValues(__spreadValues({}, current), value);
+                skillReqs[skill] = __spreadValues(__spreadValues({}, current), value);
               }
             } else {
               if ("upper" in current && typeof current.upper === "number") {
-                skillRequirments[skill] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current.upper, value.upper) });
+                skillReqs[skill] = __spreadProps(__spreadValues({}, current), { "upper": Math.min(current.upper, value.upper) });
               } else {
-                skillRequirments[skill] = __spreadValues(__spreadValues({}, current), value);
+                skillReqs[skill] = __spreadValues(__spreadValues({}, current), value);
               }
             }
             return;
         }
       } else {
         if (subskill) {
-          skillRequirments = __spreadProps(__spreadValues({}, skillRequirments), { [skill]: { [subskill]: value } });
+          skillReqs = __spreadProps(__spreadValues({}, skillReqs), { [skill]: { [subskill]: value } });
         } else {
-          skillRequirments = __spreadProps(__spreadValues({}, skillRequirments), { [skill]: value });
+          skillReqs = __spreadProps(__spreadValues({}, skillReqs), { [skill]: value });
         }
       }
     };
@@ -55966,38 +55544,35 @@ var CharacterComponent = class _CharacterComponent {
           throw new Error("How did this even happen?");
       }
     };
-    const requirements = [
-      ...this.defaultRequirements,
-      ...this.stageZero ? this.stageZero.requirments : [],
-      ...this.stageZero?.affiliationRequirments ?? [],
-      ...this.stageOne ? this.stageOne.requirments : [],
-      ...this.stageTwo ? this.stageTwo.requirments : [],
-      ...this.stageThree?.map((component) => component.Requirments).flatMap((req) => req) ?? [],
-      ...this.stageFour?.map((component) => component.Requirments).flatMap((req) => req) ?? []
+    const reqs = [
+      ...this.defaultReqs,
+      ...this.stageZero ? this.stageZero.reqs : [],
+      ...this.stageZero?.affReqs ?? [],
+      ...this.stageOne ? this.stageOne.reqs : [],
+      ...this.stageTwo ? this.stageTwo.reqs : [],
+      ...this.stageThree?.map((component) => component.Reqs).flatMap((req) => req) ?? [],
+      ...this.stageFour?.map((component) => component.Reqs).flatMap((req) => req) ?? []
     ];
     const affiliation = this.stageZero?.currentAffiliation;
-    const hasNaturalAptitudeRequirement = this.stageZero?.affiliationExperience.some((experience) => "Kind" in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.NaturalAptitude && "Skill" in experience && (experience.Skill === Skill.Protocol || experience.Skill === Skill.Strategy)) ?? false;
-    if (affiliation?.Name === "Federated Suns" && (affiliation.Citation.Book === Book.ATimeOfWar || affiliation.Citation.Book === Book.FieldManual3085) && hasNaturalAptitudeRequirement) {
-      requirements.push({
+    const hasNaturalAptitudeReq = this.stageZero?.affiliationExperience.some((experience) => "Kind" in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.NaturalAptitude && "Skill" in experience && (experience.Skill === Skill.Protocol || experience.Skill === Skill.Strategy)) ?? false;
+    if (affiliation?.Name === "Federated Suns" && (affiliation.Citation.Book === Book.ATimeOfWar || affiliation.Citation.Book === Book.FieldManual3085) && hasNaturalAptitudeReq) {
+      reqs.push({
         Kind: Statistic.Attribute,
         Attribute: Attribute3.Intelligence,
         Op: ">=",
         Level: 4
       });
     }
-    return requirements;
+    return reqs;
   }
-  get RequirementsForDisplay() {
-    return requirementsForDisplay(this.Requirments);
+  get ReqsForDisplay() {
+    return requirementsForDisplay(this.Reqs);
   }
   ngOnDestroy() {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
   ngAfterViewInit() {
-    this.subscriptions.push(this.stageZero.languageChanged.subscribe((lang) => {
-      this.currentLanguage = lang;
-      this.CurrentLanguage.next(lang);
-    }));
+    this.subscriptions.push(this.stageZero.languageChanged.subscribe((lang) => this.CurrentLanguage.next(lang)));
     this.ref.detectChanges();
   }
   onChildLaborSelectionChanged(_) {
@@ -56034,6 +55609,19 @@ var CharacterComponent = class _CharacterComponent {
   removeRealLife(e) {
     this.RealLife.shift();
   }
+  previousEducationFor(stage) {
+    if (stage.previousEducationCache)
+      return stage.previousEducationCache;
+    const index = this.RealLife.indexOf(stage);
+    stage.previousEducationCache = index < 0 ? [] : this.RealLife.slice(index + 1).flatMap((previous) => previous.stage === 3 && previous.education ? [previous.education] : []);
+    return stage.previousEducationCache;
+  }
+  onEducationBackgroundChanged(stage, education) {
+    stage.education = education;
+    this.RealLife.forEach((realLife) => realLife.previousEducationCache = void 0);
+    this.ref.detectChanges();
+    this.ref.markForCheck();
+  }
   static {
     this.\u0275fac = function CharacterComponent_Factory(__ngFactoryType__) {
       return new (__ngFactoryType__ || _CharacterComponent)(\u0275\u0275directiveInject(ChangeDetectorRef), \u0275\u0275directiveInject(BackgroundsService));
@@ -56042,7 +55630,7 @@ var CharacterComponent = class _CharacterComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CharacterComponent, selectors: [["app-character"]], viewQuery: function CharacterComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c015, 5)(_c111, 5)(_c29, 5)(_c37, 5)(_c44, 5)(_c54, 5)(Stage3Component, 5)(Stage4Component, 5);
+        \u0275\u0275viewQuery(_c015, 5)(_c111, 5)(_c29, 5)(_c37, 5)(_c43, 5)(_c53, 5)(Stage3Component, 5)(Stage4Component, 5);
       }
       if (rf & 2) {
         let _t;
@@ -56055,7 +55643,7 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.stageThree = _t);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.stageFour = _t);
       }
-    }, inputs: { character: "character" }, outputs: { characterChanged: "characterChanged", archtypeChanged: "archtypeChanged" }, standalone: false, decls: 26, vars: 9, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageThree", ""], ["stageFour", ""], ["stageTwo", ""], ["stageOne", ""], [1, "row"], [1, "leftside", "column"], [1, "character-summary"], [3, "character"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "requirements"], [1, "summary-toggle", "requirement-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], [3, "startingYear", "endingYear", "yearAt18", "archtype", "hidden", "affiliation", "language", "backgrounds"], [3, "startingYear", "archtype", "hidden", "startingAffiliation", "language"], [3, "startingYear", "archtype"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "requirement-item", 3, "requirement", "affiliation", "languageSubskill", "showHeading", "compact"], ["type", "button", "title", "Remove", 3, "value"], ["type", "button", "title", "AddStage3", 3, "click", "value", "disabled"], ["type", "button", "title", "AddStage4", 3, "click", "value", "disabled"], ["type", "button", "title", "Remove", 3, "click", "value"], [3, "startingYear", "endingYear", "archtype", "hidden", "affiliation", "language"], [3, "childLaborSelectionChanged", "startingYear", "endingYear", "yearAt18", "archtype", "hidden", "affiliation", "language", "backgrounds"]], template: function CharacterComponent_Template(rf, ctx) {
+    }, inputs: { character: "character" }, outputs: { characterChanged: "characterChanged", archtypeChanged: "archtypeChanged" }, standalone: false, decls: 26, vars: 9, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageThree", ""], ["stageFour", ""], ["stageTwo", ""], ["stageOne", ""], [1, "row"], [1, "leftside", "column"], [1, "character-summary"], [3, "character"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "reqs"], [1, "summary-toggle", "req-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], [3, "startingYear", "endingYear", "yearAt18", "archtype", "hidden", "affiliation", "language", "backgrounds"], [3, "startingYear", "archtype", "hidden", "startingAffiliation", "language"], [3, "startingYear", "archtype"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "req-item", 3, "requirement", "showHeading", "compact"], ["type", "button", "title", "Remove", 3, "value"], ["type", "button", "title", "AddStage3", 3, "click", "value", "disabled"], ["type", "button", "title", "AddStage4", 3, "click", "value", "disabled"], ["type", "button", "title", "Remove", 3, "click", "value"], [3, "startingYear", "endingYear", "archtype", "hidden", "affiliation", "language", "previousEducation"], [3, "startingYear", "endingYear", "archtype", "hidden", "affiliation", "language"], [3, "backgroundChanged", "startingYear", "endingYear", "archtype", "hidden", "affiliation", "language", "previousEducation"], [3, "childLaborSelectionChanged", "startingYear", "endingYear", "yearAt18", "archtype", "hidden", "affiliation", "language", "backgrounds"]], template: function CharacterComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 8)(1, "div", 9)(2, "div", 10);
         \u0275\u0275element(3, "app-vitals", 11, 0);
@@ -56090,28 +55678,28 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275elementEnd()();
       }
       if (rf & 2) {
-        const vitals_r7 = \u0275\u0275reference(4);
-        const itemizedExp_r10 = \u0275\u0275reference(11);
-        const itemizedReqs_r11 = \u0275\u0275reference(18);
-        const stageZero_r9 = \u0275\u0275reference(25);
+        const vitals_r8 = \u0275\u0275reference(4);
+        const itemizedExp_r11 = \u0275\u0275reference(11);
+        const itemizedReqs_r12 = \u0275\u0275reference(18);
+        const stageZero_r10 = \u0275\u0275reference(25);
         \u0275\u0275advance(3);
         \u0275\u0275property("character", ctx.character);
         \u0275\u0275advance(3);
         \u0275\u0275textInterpolate1("Total Exp ", ctx.TotalExp);
         \u0275\u0275advance(6);
-        \u0275\u0275conditional(itemizedExp_r10.value === "on" ? 12 : -1);
+        \u0275\u0275conditional(itemizedExp_r11.value === "on" ? 12 : -1);
         \u0275\u0275advance(7);
-        \u0275\u0275conditional(itemizedReqs_r11.value === "on" ? 19 : -1);
+        \u0275\u0275conditional(itemizedReqs_r12.value === "on" ? 19 : -1);
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.progress[2] ? 21 : -1);
         \u0275\u0275advance();
-        \u0275\u0275conditional(stageZero_r9.currentAffiliation && ctx.stageOne ? 22 : -1);
+        \u0275\u0275conditional(stageZero_r10.currentAffiliation && ctx.stageOne ? 22 : -1);
         \u0275\u0275advance();
-        \u0275\u0275conditional(stageZero_r9.currentAffiliation ? 23 : -1);
+        \u0275\u0275conditional(stageZero_r10.currentAffiliation ? 23 : -1);
         \u0275\u0275advance();
-        \u0275\u0275property("startingYear", vitals_r7.yearOfBirth)("archtype", vitals_r7.currentArchtype);
+        \u0275\u0275property("startingYear", vitals_r8.yearOfBirth)("archtype", vitals_r8.currentArchtype);
       }
-    }, dependencies: [Stage0Component, Stage1Component, Stage2Component, Stage3Component, Stage4Component, VitalsComponent, RequirementDisplayComponent, ExpPipe], styles: ['\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]:has(select)   select[_ngcontent-%COMP%] {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper[_ngcontent-%COMP%]   select[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper[_ngcontent-%COMP%]   select.num[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input.num[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper[_ngcontent-%COMP%]   select#name[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input#name[_ngcontent-%COMP%] {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: 10px;\n  background-color: lightgray;\n}\n.main[_ngcontent-%COMP%] {\n  min-width: 0;\n}\n.character-summary[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n.character-summary[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin-bottom: 0.35rem;\n}\n.wrapper.itemized.experience-item[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.requirements[_ngcontent-%COMP%] {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle[_ngcontent-%COMP%]::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%], \n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  flex: 0 0 5.5rem;\n}\n.requirement-toggle[_ngcontent-%COMP%] {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.requirement-item[_ngcontent-%COMP%] {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt[_ngcontent-%COMP%] {\n  text-align-last: right;\n}\n@media screen and (max-width: 760px) {\n  .row[_ngcontent-%COMP%] {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside[_ngcontent-%COMP%] {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .requirements[_ngcontent-%COMP%] {\n    flex: 0 0 auto;\n  }\n  .main[_ngcontent-%COMP%] {\n    grid-row: 1;\n  }\n}\n/*# sourceMappingURL=character.component.css.map */'], changeDetection: 1 });
+    }, dependencies: [Stage0Component, Stage1Component, Stage2Component, Stage3Component, Stage4Component, VitalsComponent, ReqDisplayComponent, ExpPipe], styles: ['\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]:has(select)   select[_ngcontent-%COMP%] {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper[_ngcontent-%COMP%]   select[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper[_ngcontent-%COMP%]   select.num[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input.num[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper[_ngcontent-%COMP%]   select#name[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input#name[_ngcontent-%COMP%] {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: 10px;\n  background-color: lightgray;\n}\n.main[_ngcontent-%COMP%] {\n  min-width: 0;\n}\n.character-summary[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n.character-summary[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin-bottom: 0.35rem;\n}\n.wrapper.itemized.experience-item[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs[_ngcontent-%COMP%] {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle[_ngcontent-%COMP%]::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%], \n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  flex: 0 0 5.5rem;\n}\n.req-toggle[_ngcontent-%COMP%] {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item[_ngcontent-%COMP%] {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt[_ngcontent-%COMP%] {\n  text-align-last: right;\n}\n@media screen and (max-width: 760px) {\n  .row[_ngcontent-%COMP%] {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside[_ngcontent-%COMP%] {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs[_ngcontent-%COMP%] {\n    flex: 0 0 auto;\n  }\n  .main[_ngcontent-%COMP%] {\n    grid-row: 1;\n  }\n}\n/*# sourceMappingURL=character.component.css.map */'], changeDetection: 1 });
   }
 };
 (() => {
@@ -56138,18 +55726,16 @@ var CharacterComponent = class _CharacterComponent {
         }
       }
     </div>
-    <div class="requirements">
-      <div class="summary-toggle requirement-toggle">
+    <div class="reqs">
+      <div class="summary-toggle req-toggle">
         <label for="showReqs">show reqs?</label>
         <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs (change)="showHideItemizedReqs($event)"/>
       </div>
       @if (itemizedReqs.value === 'on') {
-        @for (requirement of RequirementsForDisplay; track $index) {
+        @for (req of ReqsForDisplay; track $index) {
           <app-requirement-display
-            class="requirement-item"
-            [requirement]="requirement"
-            [affiliation]="currentAffiliation"
-            [languageSubskill]="currentLanguageSubskill"
+            class="req-item"
+            [requirement]="req"
             [showHeading]="false"
             [compact]="true" />
         }
@@ -56176,7 +55762,9 @@ var CharacterComponent = class _CharacterComponent {
                     [archtype]="vitals.currentArchtype"
                     [hidden]="!progress[2]"
                     [affiliation]="rl.aff"
-                    [language]="CurrentLanguage"/>
+                    [language]="CurrentLanguage"
+                    [previousEducation]="previousEducationFor(rl)"
+                    (backgroundChanged)="onEducationBackgroundChanged(rl, $event)" />
                 }
                 @if (rl.stage === 4) {
                   <app-stage4 #stageFour
@@ -56217,7 +55805,7 @@ var CharacterComponent = class _CharacterComponent {
         [startingYear]="vitals.yearOfBirth"
         [archtype]="vitals.currentArchtype" />
       </div>
-    </div>`, styles: ['/* src/app/chargen/character/character.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper:has(select) select {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper select,\n.wrapper input {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper select.num,\n.wrapper input.num {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper select#name,\n.wrapper input#name {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside {\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: 10px;\n  background-color: lightgray;\n}\n.main {\n  min-width: 0;\n}\n.character-summary {\n  flex: 0 0 auto;\n}\n.character-summary h4 {\n  margin-bottom: 0.35rem;\n}\n.wrapper.itemized.experience-item {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.requirements {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle input,\n.summary-toggle label {\n  margin: 0;\n}\n.summary-toggle label {\n  flex: 0 0 5.5rem;\n}\n.requirement-toggle {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.requirement-item {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt {\n  text-align-last: right;\n}\n@media screen and (max-width: 760px) {\n  .row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .requirements {\n    flex: 0 0 auto;\n  }\n  .main {\n    grid-row: 1;\n  }\n}\n/*# sourceMappingURL=character.component.css.map */\n'] }]
+    </div>`, styles: ['/* src/app/chargen/character/character.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper:has(select) select {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper select,\n.wrapper input {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper select.num,\n.wrapper input.num {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper select#name,\n.wrapper input#name {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside {\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: 10px;\n  background-color: lightgray;\n}\n.main {\n  min-width: 0;\n}\n.character-summary {\n  flex: 0 0 auto;\n}\n.character-summary h4 {\n  margin-bottom: 0.35rem;\n}\n.wrapper.itemized.experience-item {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle input,\n.summary-toggle label {\n  margin: 0;\n}\n.summary-toggle label {\n  flex: 0 0 5.5rem;\n}\n.req-toggle {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt {\n  text-align-last: right;\n}\n@media screen and (max-width: 760px) {\n  .row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs {\n    flex: 0 0 auto;\n  }\n  .main {\n    grid-row: 1;\n  }\n}\n/*# sourceMappingURL=character.component.css.map */\n'] }]
   }], () => [{ type: ChangeDetectorRef }, { type: BackgroundsService }], { character: [{
     type: Input,
     args: [{ required: true }]
@@ -56252,7 +55840,7 @@ var CharacterComponent = class _CharacterComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CharacterComponent, { className: "CharacterComponent", filePath: "app/chargen/character/character.component.ts", lineNumber: 23 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CharacterComponent, { className: "CharacterComponent", filePath: "app/chargen/character/character.component.ts", lineNumber: 24 });
 })();
 
 // src/app/app.component.ts
@@ -56403,12 +55991,13 @@ var AppModule = class _AppModule {
         Stage3Component,
         Stage4Component,
         StatPipe,
-        RequirementPipe,
+        ReqPipe,
         ExpPipe,
         ArchtypePipe,
         CitationPipe,
         OrExpComponent,
         DefaultExpComponent,
+        DefaultReqsComponent,
         AffComponent,
         SubaffComponent,
         StarExpComponent,
@@ -56418,7 +56007,7 @@ var AppModule = class _AppModule {
         RandomLifeEventComponent,
         SetExpComponent,
         VitalsComponent,
-        RequirementDisplayComponent
+        ReqDisplayComponent
       ],
       providers: [],
       bootstrap: [AppComponent],
@@ -56434,5 +56023,5 @@ var AppModule = class _AppModule {
 
 // src/main.ts
 platformBrowser().bootstrapModule(AppModule).catch((err) => console.error(err));
-//# debugId=fd80960e-3201-54a2-bc9e-53f0028bb504
+//# debugId=1e1d775e-91ea-53de-a60a-cc7a426de452
 //# sourceMappingURL=main.js.map
