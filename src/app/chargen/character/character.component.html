@@ -82,14 +82,13 @@
         <app-stage2 #stageTwo
           [startingYear]="stageOne.affYearChanged"
           [endingYear]="vitals.startingYearChanged"
-          [yearAt18]="stageOne.yearAt18"
           [birthYear]="vitals.yearOfBirth"
           [archtype]="vitals.currentArchtype"
           [hidden]="!progress[1]"
           [affiliation]="stageOne.currentAffiliation"
           [language]="stageOne.language"
           [backgrounds]="stageTwoBackgrounds"
-          (childLaborSelectionChanged)="onChildLaborSelectionChanged($event)" />
+          (backgroundChanged)="onStage2BackgroundChanged()" />
       }
       @if (stageZero.currentAffiliation) {
         <app-stage1 #stageOne

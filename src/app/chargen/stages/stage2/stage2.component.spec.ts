@@ -69,7 +69,6 @@ describe('Stage2Component', () => {
     component = fixture.componentInstance;
     component.startingYear = startingYear;
     component.endingYear = endingYear;
-    component.yearAt18 = 3069 as Eternal;
     component.birthYear = 3051 as Eternal;
     component.archtype = Archtype.Academic;
     component.affiliation = affiliation;
@@ -87,52 +86,42 @@ describe('Stage2Component', () => {
     expect(component.backgrounds).toEqual([background]);
   });
 
-  it('offers all available Stage 4 backgrounds when child labor is selected', () => {
+  it('uses Civilian Job as a Stage 2 background when child labor is allowed', () => {
     affiliation.ChildLabor = true;
+    component.birthYear = 3041 as Eternal;
+    const civilianJob: BackgroundInfo = {
+      ...background,
+      Name: 'Civilian Job',
+      Cost: 600,
+      Duration: 8
+    };
+    component.backgrounds = [background, civilianJob];
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Select a late childhood background');
     const backgroundSelect = fixture.nativeElement.querySelector('#bkg') as HTMLSelectElement;
-    const checkbox = fixture.nativeElement.querySelector('#childLabor') as HTMLInputElement;
-    expect(checkbox).toBeTruthy();
-    expect(backgroundSelect.compareDocumentPosition(checkbox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Array.from(backgroundSelect.options, option => option.textContent?.trim())).toEqual([
+      '-- select an option --',
+      'Test background',
+      'Civilian Job'
+    ]);
+    expect(fixture.nativeElement.querySelector('#childLabor')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-stage4')).toBeNull();
 
-    let childLaborSelected = false;
-    component.childLaborSelectionChanged.subscribe(value => childLaborSelected = value);
-    checkbox.click();
-    fixture.detectChanges();
+    select('#bkg', 2);
 
-    expect(component.childLaborSelected).toBe(true);
-    expect(childLaborSelected).toBe(true);
-    expect(fixture.nativeElement.textContent).not.toContain('Select a late childhood background');
-    expect(component.stageEndYear).toBe(3069);
+    expect(component.currentBackground).toBe(civilianJob);
+    expect(component.stageEndYear).toBe(3059);
     expect(component.stageCompletionAge).toBe(18);
     expect(Array.from(
       fixture.nativeElement.querySelectorAll('.stage-timeline p'),
       (paragraph: Element) => paragraph.textContent?.trim()
     )).toEqual([
-      'Start year: 3051 - End year: 3069',
+      'Start year: 3051 - End year: 3059',
       'Age at completion: 18'
     ]);
-    expect(fixture.nativeElement.querySelector('h1')?.textContent.trim())
-      .toBe('Stage 2 - Late Childhood: Child Labor');
-    const childLaborBackgroundNames = component.childLaborBackgrounds.map(option => option.Name);
-    expect(childLaborBackgroundNames).toContain('Civilian Job');
-    expect(childLaborBackgroundNames.length).toBeGreaterThan(1);
-    expect(component.childLaborStage?.backgrounds.map(option => option.Name)).toEqual(childLaborBackgroundNames);
-    expect(fixture.nativeElement.querySelector('app-stage4 h1')).toBeNull();
-    expect(fixture.nativeElement.querySelector('app-stage4 p')).toBeNull();
-    const childLaborBackground = fixture.nativeElement.querySelector('app-stage4 select') as HTMLSelectElement;
-    const childLaborToggle = fixture.nativeElement.querySelector('app-stage4 #childLabor') as HTMLInputElement;
-    expect(childLaborBackground).toBeTruthy();
-    expect(childLaborBackground.options.length).toBeGreaterThan(2);
-    expect(childLaborBackground.compareDocumentPosition(childLaborToggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    component.childLaborStage!.currentBackgroundIndex = 0;
-    expect(component.childLaborStage!.affYear).toBe(3069);
   });
 
-  it('does not show child labor for an ineligible affiliation', () => {
+  it('does not render a child-labor checkbox', () => {
     expect(fixture.nativeElement.querySelector('#childLabor')).toBeNull();
   });
 
@@ -292,7 +281,7 @@ describe('Stage2Component', () => {
 
     expect(component.currentStartingYear).toBe(3060);
     expect(component.affYear).toBe(3064);
-    expect(years).toEqual([3051, 3064]);
+    expect(years).toEqual([3051, 3055, 3064]);
   });
 
   it('requires the background and life event, plus a new affiliation when enabled', () => {

@@ -5,10 +5,8 @@ import { BackgroundInfo, BackgroundOption } from '../../../background/background
 import { Archtype, Book, Citation, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
-import { BackgroundsService } from '../../../background/backgrounds.service';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
-import { Stage4Component } from '../stage4/stage4.component';
 import {
   resolveAffExperiencePlaceholders,
   resolveAffReq,
@@ -26,18 +24,9 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   @Input() hidden: boolean = false;
   @Input({ required: true }) startingYear!: Observable<Eternal>;
   @Input({ required: true }) endingYear!: Observable<Eternal>;
-  @Input({ required: true }) yearAt18!: Eternal;
   @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) archtype!: Archtype | undefined;
-  private _affiliation!: AffiliationInfo;
-  @Input({ required: true })
-  set affiliation(value: AffiliationInfo) {
-    this._affiliation = value;
-    if (value?.ChildLabor !== true) this._childLaborSelected = false;
-  }
-  get affiliation(): AffiliationInfo {
-    return this._affiliation;
-  }
+  @Input({ required: true }) affiliation!: AffiliationInfo;
   @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>
   @Input({ required: true }) backgrounds!: BackgroundInfo[];
 
@@ -45,7 +34,6 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   @Output() complete = new EventEmitter<Experience[]>();
   @Output() changed = new EventEmitter<never>();
   @Output() affiliationChanged = new EventEmitter<AffiliationInfo>();
-  @Output() childLaborSelectionChanged = new EventEmitter<boolean>();
   @Output() affYearChanged = new ReplaySubject<Eternal>();
 
   @ViewChild('exp') exp!: ExpComponent;
@@ -53,14 +41,8 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('changeAff') changeAff!: ElementRef<HTMLInputElement>;
   @ViewChild('newaff') newaff!: NewaffComponent;
   @ViewChild('rle') rle!: RandomLifeEventComponent;
-  @ViewChild('childLaborStage') childLaborStage?: Stage4Component;
 
   changeAffState = 'off';
-  private _childLaborSelected = false;
-
-  get childLaborSelected(): boolean {
-    return this._childLaborSelected && this.affiliation?.ChildLabor === true;
-  }
 
   affChangeCitation: Citation = {
     Book: Book.ATimeOfWar,
@@ -74,7 +56,6 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get stageEndYear(): Eternal | undefined {
-    if (this.childLaborSelected) return this.yearAt18;
     return this.currentBackground ? this.affYear : undefined;
   }
 
@@ -83,15 +64,11 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get currentAffiliation(): AffiliationInfo {
-    if (this.childLaborSelected) {
-      return this.childLaborStage?.currentAffiliation ?? this.affiliation;
-    }
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
 
   get isComplete(): boolean {
     if(this.hidden) return false;
-    if(this.childLaborSelected) return this.childLaborStage?.isComplete ?? false;
     if(!this.currentBackground) return false;
     const hasOptions = this.currentBackgroundOptions.length > 0;
     const optionIsComplete = !hasOptions || (
@@ -104,7 +81,6 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get experience(): Experience[] {
-    if (this.childLaborSelected) return this.childLaborStage?.experience ?? [];
     return [
       ...this.exp.experience,
       ...this.rle.experience,
@@ -113,7 +89,6 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get reqs(): Requirement[] {
-    if (this.childLaborSelected) return this.childLaborStage?.Reqs ?? [];
     return resolveAffReqs([
       ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
       ...(this.currentBackgroundOption?.Prereq ? [this.currentBackgroundOption.Prereq] : []),
@@ -144,21 +119,7 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get affiliationExperience(): Experience[] {
-    if (this.childLaborSelected) {
-      return this.childLaborStage?.affiliationExperience ?? this.affiliation.Experience;
-    }
     return this.changeAffState === 'off' ? this.affiliation.Experience : this.newaff.experience;
-  }
-
-  get childLaborBackgrounds(): BackgroundInfo[] {
-    if (!this.childLaborSelected || !Number.isFinite(this.currentStartingYear)) return [];
-    return this.backgroundServices.At(this.currentStartingYear, 4)
-      .filter(background =>
-        matchesAffiliationRequirement(
-          background.Prereq,
-          this.affiliation.Name,
-          this.affiliation.IsClanner === true
-        ));
   }
 
   get exAff() : AffiliationInfo[] {
@@ -227,9 +188,7 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   currentBackgroundIndex?: number;
   subscriptions: Subscription[] = [];
   newaffSubs: Subscription[] = [];
-  constructor(
-    private ref: ChangeDetectorRef,
-    private backgroundServices: BackgroundsService) {
+  constructor(private ref: ChangeDetectorRef) {
 
   }
   ngOnInit(): void {
@@ -298,23 +257,9 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
     this.fixedOptionExperience = [];
     this.backgroundChanged.emit(this.currentBackground);
     this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();  
-  }
-
-  childLaborChanged(event: Event): void {
-    const selected = (event.target as HTMLInputElement).checked
-      && this.affiliation.ChildLabor === true;
-    if (selected === this._childLaborSelected) return;
-
-    this._childLaborSelected = selected;
-    this.currentBackgroundIndex = undefined;
-    this.currentBackgroundOptionIndex = undefined;
-    this.fixedBackgroundExperience = [];
-    this.fixedOptionExperience = [];
+    this.affYearChanged.next(this.affYear);
+    this.checkForComplete();
     this.ref.detectChanges();
-    this.childLaborSelectionChanged.emit(selected);
     this.ref.markForCheck();
   }
 

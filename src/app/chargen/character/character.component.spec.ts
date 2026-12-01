@@ -103,6 +103,33 @@ describe('CharacterComponent', () => {
     at.mockRestore();
   });
 
+  it('adds Stage 4 Civilian Job as a Stage 2 background only when child labor is allowed', () => {
+    const backgroundsService = TestBed.inject(BackgroundsService);
+    const civilianJob = backgroundsService.At(3051, 4)
+      .find(background => background.Name === 'Civilian Job');
+    expect(civilianJob).toBeDefined();
+
+    component.stageOne = {
+      affYear: 3051,
+      yearAt18: 3059,
+      currentBackground: { Name: 'Wanderers' },
+      currentAffiliation: { Name: 'Draconis Combine', IsClanner: false, ChildLabor: false }
+    } as never;
+    expect(component.stageTwoBackgrounds.some(background => background.Name === 'Civilian Job')).toBe(false);
+
+    component.stageOne = {
+      affYear: 3051,
+      yearAt18: 3059,
+      currentBackground: { Name: 'Wanderers' },
+      currentAffiliation: { Name: 'Draconis Combine', IsClanner: false, ChildLabor: true }
+    } as never;
+
+    const stageTwoCivilianJob = component.stageTwoBackgrounds
+      .find(background => background.Name === 'Civilian Job');
+    expect(stageTwoCivilianJob).toEqual({ ...civilianJob, Duration: 8 });
+    expect(stageTwoCivilianJob).not.toBe(civilianJob);
+  });
+
   it('passes chronological Stage 3 school history and refreshes it when an earlier school changes', () => {
     const affiliation: AffiliationInfo = {
       Name: 'Starting affiliation',

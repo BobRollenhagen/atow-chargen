@@ -61,7 +61,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get LatestStage3Or4(): Stage3Component | Stage4Component | undefined {
     if(this.RealLife.length === 0) {
-      return this.stageTwo?.childLaborSelected ? this.stageTwo.childLaborStage : undefined;
+      return undefined;
     }
     switch(this.RealLife[0].stage) {
       case 3:
@@ -87,7 +87,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     const year = stageOne?.affYear;
     if (!selectedBackground || !affiliation || year === undefined || !Number.isFinite(year)) return [];
 
-    return this.backgroundsService.At(year, 2)
+    const backgrounds = this.backgroundsService.At(year, 2)
       .filter(background =>
         matchesAffiliationRequirement(
           background.Prereq,
@@ -96,6 +96,20 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
         ))
       .filter(background =>
         matchesBackgroundRequirement(background.Prereq, { 1: selectedBackground.Name }));
+
+    if (affiliation.ChildLabor !== true) return backgrounds;
+
+    const civilianJob = this.backgroundsService.At(year, 4)
+      .find(background => background.Name === 'Civilian Job');
+    if (!civilianJob) {
+      throw new Error(`Civilian Job Stage 4 module is unavailable in year ${year}.`);
+    }
+
+    // The rules advance child-labor characters to age 18, so adapt the Stage 4 duration to this Stage 2 interval.
+    return [...backgrounds, {
+      ...civilianJob,
+      Duration: stageOne.yearAt18 - year
+    }];
   }
 
   get isComplete(): boolean {
@@ -689,9 +703,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     const stageOneExperience = this.stageOne?.changeAffState === 'off'
       ? stageZeroExperience
       : this.stageOne?.affiliationExperience ?? [];
-    const stageTwoChangeAffState = this.stageTwo?.childLaborSelected
-      ? this.stageTwo.childLaborStage?.changeAffState ?? 'off'
-      : this.stageTwo?.changeAffState ?? 'off';
+    const stageTwoChangeAffState = this.stageTwo?.changeAffState ?? 'off';
     const stageTwoExperience = stageTwoChangeAffState === 'off'
       ? stageOneExperience
       : this.stageTwo?.affiliationExperience ?? [];
@@ -990,7 +1002,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     this.ref.detectChanges();
   }
 
-  onChildLaborSelectionChanged(_: boolean): void {
+  onStage2BackgroundChanged(): void {
     this.RealLife = [];
     this.ref.detectChanges();
     this.ref.markForCheck();
