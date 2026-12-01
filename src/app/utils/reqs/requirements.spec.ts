@@ -180,6 +180,14 @@ describe('matchesAffiliationRequirement', () => {
     expect(matchesAffiliationRequirement(requirement, 'Clan Wolf', true)).toBe(true);
     expect(matchesAffiliationRequirement(requirement, 'Draconis Combine', false)).toBe(false);
   });
+
+  it('filters Inner Sphere and Periphery requirements when region data is available', () => {
+    expect(matchesAffiliationRequirement({ IsInner: true }, 'Draconis Combine', false, true, false)).toBe(true);
+    expect(matchesAffiliationRequirement({ IsInner: true }, 'Outworlds Alliance', false, false, true)).toBe(false);
+    expect(matchesAffiliationRequirement({ IsPerifphery: true }, 'Outworlds Alliance', false, false, true)).toBe(true);
+    expect(matchesAffiliationRequirement({ IsPerifphery: true }, 'Draconis Combine', false, true, false)).toBe(false);
+    expect(matchesAffiliationRequirement({ IsInner: true }, 'Draconis Combine', false)).toBe(true);
+  });
 });
 
 describe('matchesBackgroundRequirement', () => {

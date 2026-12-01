@@ -239,12 +239,18 @@ export function requirementGroupLabel(requirement: Requirement): string {
 export function matchesAffiliationRequirement(
   requirement: Requirement | undefined,
   affiliationName: string,
-  isClanner: boolean
+  isClanner: boolean,
+  isInner?: boolean,
+  isPeriphery?: boolean
 ): boolean {
   if (!requirement) return true;
 
   const evaluate = (current: Requirement): boolean | undefined => {
     if ('IsClanner' in current) return current.IsClanner === isClanner;
+    if ('IsInner' in current) return isInner === undefined ? undefined : current.IsInner === isInner;
+    if ('IsPerifphery' in current) {
+      return isPeriphery === undefined ? undefined : current.IsPerifphery === isPeriphery;
+    }
     if ('Affiliation' in current) return current.Affiliation === affiliationName;
     if ('Not' in current) {
       const result = evaluate(current.Not);

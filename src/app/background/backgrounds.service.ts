@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Acrobatics, AnimalHandling, Attribute, Book, Citation, Phenotype, Communications, Driving, EnumMap, Eternal, Experience, Gunnery, MedTech, Navigation, Piloting, Prestidigitation, Requirement, SecuritySystem, Skill, Stage, Stat, Statistic, Tactics, Technician, Tracking, Trait, PageRange } from '../utils/common';
+import { Acrobatics, AnimalHandling, Attribute, Book, Citation, Phenotype, Communications, Driving, EnumMap, Eternal, Experience, Gunnery, MedTech, Navigation, Piloting, Prestidigitation, Requirement, SecuritySystem, Skill, Stage, Stat, Statistic, Surgery, Tactics, Technician, Tracking, Trait, PageRange } from '../utils/common';
 import { Background, BackgroundInfo, BackgroundOption } from './background';
 
 @Injectable({
@@ -1387,7 +1387,7 @@ export class BackgroundsService {
           Book: Book.ATimeOfWar,
           Page: 77,
           Notes: ['Changed MedTech skill to have no Subskill to General', 'Changed Zero-G Training skill to Zero-G Operations'] }
-      }), new Background(2398, { Name: "Gurilla Insurgent", //INCOMPLETE
+      }) ,new Background(2398, { Name: "Guerilla Insurgent", //INCOMPLETE
         Prereq: { IsClanner: false }, 
         Cost: 900,
         Duration: 6,
@@ -1613,6 +1613,833 @@ export class BackgroundsService {
           Notes: ['Added subskill option for Prestidigitation because none was listed.'] }
       })
     );
+
+    const stage4Citation = (Page: PageRange, Notes?: string[]): Citation => ({
+      Book: Book.ATimeOfWar,
+      Page,
+      ...(Notes ? { Notes } : {})
+    });
+    const attributeXP = (Attribute: Attribute, Quantity: number): Experience => ({
+      Kind: Statistic.Attribute, Attribute, Quantity
+    });
+    const traitXP = (Trait: Trait, Quantity: number): Experience => ({
+      Kind: Statistic.Trait, Trait, Quantity
+    });
+    const flexibleXP = (Quantity: number, includeTraits = true): Experience => ({
+      Set: { Options: [
+        ...EnumMap(Attribute).map<Stat>(att => ({ Kind: Statistic.Attribute, Attribute: att })),
+        ...(includeTraits ? EnumMap(Trait).map<Stat>(trait => ({ Kind: Statistic.Trait, Trait: trait })) : []),
+        ...EnumMap(Skill).map<Stat>(skill => ({ Kind: Statistic.Skill, Skill: skill }))
+      ] },
+      Quantity
+    });
+    const anyAttributes = (Count: number, Quantity: number): Experience => ({
+      Pick: {
+        Count,
+        Options: EnumMap(Attribute).map<Stat>(Attribute => ({ Kind: Statistic.Attribute, Attribute }))
+      },
+      Quantity
+    });
+    const anySkills = (Count: number, Quantity: number): Experience => ({
+      Pick: {
+        Count,
+        Options: EnumMap(Skill).map<Stat>(Skill => ({ Kind: Statistic.Skill, Skill }))
+      },
+      Quantity
+    });
+
+    const clanWatchHomeworld: BackgroundOption = {
+      Name: 'Homeworld Clan',
+      Prereq: { And: [{ IsClanner: true }, { IsInner: false }] },
+      Experience: [
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Soldier', Quantity: 60 },
+        { Kind: Statistic.Skill, Skill: Skill.Interrogation, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Investigation, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.MeleeWeapons, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Any Clan', Quantity: 75 },
+        { Or: EnumMap(SecuritySystem).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.SecuritySystem, Subskill })), Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: 'Any Homeworld Clan', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 25 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 40 }
+      ],
+      Citation: stage4Citation(75)
+    };
+    const clanWatchInvading: BackgroundOption = {
+      Name: 'Invading Clan',
+      Prereq: { And: [{ IsClanner: true }, { IsInner: true }] },
+      Experience: [
+        traitXP(Trait.Equipped, 50),
+        traitXP(Trait.DarkSecret, -50),
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Disguise, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Interrogation, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Investigation, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: 'Any Invader Clan or Inner Sphere', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 50 }
+      ],
+      Citation: stage4Citation(75)
+    };
+    const clanWatch = new Background(2784, {
+      Name: 'Clan Watch Operative',
+      Cost: 1200,
+      Duration: 3,
+      Prereq: { And: [
+        { IsClanner: true },
+        { Field: 'Clan Warrior, Scientist, or Technician Caste' }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Intelligence, 70),
+        attributeXP(Attribute.Reflexes, 50),
+        attributeXP(Attribute.Charisma, -75),
+        traitXP(Trait.Connections, 100),
+        traitXP(Trait.DarkSecret, -50),
+        traitXP(Trait.InForLife, -100),
+        traitXP(Trait.Reputation, -50),
+        { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Cryptography, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Demolitions, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.SmallArms, Quantity: 80 },
+        { Kind: Statistic.Skill, Skill: Skill.Stealth, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!', Quantity: 50 },
+        { Or: EnumMap(Tracking).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill })), Quantity: 80 },
+        flexibleXP(175)
+      ],
+      Options: [clanWatchHomeworld, clanWatchInvading],
+      Citation: stage4Citation(75)
+    });
+
+    const washoutOptions: BackgroundOption[] = [
+      {
+        Name: 'Scientist Caste',
+        Prereq: { IsClanner: true },
+        Experience: [
+          attributeXP(Attribute.Intelligence, 50),
+          attributeXP(Attribute.Reflexes, 25),
+          traitXP(Trait.DarkSecret, -50),
+          { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Investigation, Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Science, Subskill: '*', Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Surgery, Subskill: Surgery.General, Quantity: 25 }
+        ],
+        Citation: stage4Citation(76)
+      },
+      {
+        Name: 'Technician Caste',
+        Prereq: { IsClanner: true },
+        Experience: [
+          attributeXP(Attribute.Reflexes, 25),
+          attributeXP(Attribute.Strength, 50),
+          traitXP(Trait.Impatient, -50),
+          { Or: EnumMap(Communications).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Communications, Subskill })), Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 75 },
+          { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 75 },
+          { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 50 },
+          { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 25 }
+        ],
+        Citation: stage4Citation(76)
+      },
+      {
+        Name: 'Merchant Caste',
+        Prereq: { IsClanner: true },
+        Experience: [
+          attributeXP(Attribute.Willpower, 75),
+          traitXP(Trait.ThinSkinned, -50),
+          { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 45 },
+          { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 40 },
+          { Kind: Statistic.Skill, Skill: Skill.Appraisal, Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 40 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 35 },
+          { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 40 },
+          { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!', Quantity: 25 }
+        ],
+        Citation: stage4Citation(76)
+      },
+      {
+        Name: 'Laborer Caste',
+        Prereq: { IsClanner: true },
+        Experience: [
+          attributeXP(Attribute.Body, 75),
+          traitXP(Trait.Dependent, -50),
+          { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: '*', Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Ground, Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 75 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 50 },
+          { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!', Quantity: 25 }
+        ],
+        Citation: stage4Citation(76)
+      }
+    ];
+    const clanWarriorWashout = new Background(2784, {
+      Name: 'Clan Warrior Washout',
+      Cost: 400,
+      Duration: 2,
+      Prereq: { And: [
+        { IsClanner: true },
+        { Or: [
+          { Stage: 2, Name: 'Freeborn Sibko' },
+          { Stage: 2, Name: 'Trueborn Sibko' }
+        ] },
+        { Not: { Field: 'ProtoMech Warrior' } }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Charisma, -25),
+        attributeXP(Attribute.Willpower, -50),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: '*', Quantity: -25 },
+        traitXP(Trait.Reputation, -150),
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Soldier', Quantity: -30 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 80 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 75 },
+        anySkills(2, -30)
+      ],
+      Options: washoutOptions,
+      Citation: stage4Citation(76, ['Choose the caste option that matches the character; caste eligibility is not automatically inferred from current life-module data.'])
+    });
+
+    const cloisterInfo: BackgroundInfo = {
+      Name: 'Cloister Training',
+      Cost: 700,
+      Duration: 3,
+      Prereq: { And: [
+        { IsClanner: true },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 5 },
+        { Field: 'Clan Warrior' },
+        { Or: [
+          { Affiliation: 'Clan Cloud Cobra' },
+          { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Level: 2 }
+        ] }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Willpower, 75),
+        traitXP(Trait.Connections, 50),
+        traitXP(Trait.InForLife, -75),
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Clan Remembrance', Quantity: 80 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Theology', Quantity: 100 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.MeleeWeapons, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 85 },
+        anySkills(3, 25),
+        flexibleXP(150)
+      ],
+      Citation: stage4Citation(76)
+    };
+    const cloister = new Background(2784, cloisterInfo).disable(2800).enable(2831, cloisterInfo);
+
+    const comstarOption: BackgroundOption = {
+      Name: 'ComStar Service',
+      Prereq: { Affiliation: 'ComStar' },
+      Experience: [
+        attributeXP(Attribute.Willpower, 25),
+        attributeXP(Attribute.Edge, -25),
+        traitXP(Trait.Equipped, 80),
+        traitXP(Trait.Rank, 80),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Hatred of Word of Blake', Quantity: -50 },
+        { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.HyperpuseGenerator, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 15 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 15 },
+        anySkills(4, 40)
+      ],
+      Citation: stage4Citation(76)
+    };
+    const wordOfBlakeOption: BackgroundOption = {
+      Name: 'Word of Blake Service',
+      Prereq: { Affiliation: 'Word of Blake' },
+      Experience: [
+        attributeXP(Attribute.Intelligence, 25),
+        attributeXP(Attribute.Charisma, -25),
+        traitXP(Trait.Equipped, 70),
+        traitXP(Trait.Rank, 70),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Hatred of ComStar', Quantity: -75 },
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Hatred of Clans', Quantity: -100 },
+        { Or: EnumMap(Communications).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Communications, Subskill })), Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Cryptography, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Writings of Jerome Blake', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Interrogation, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 25 },
+        anySkills(4, 40)
+      ],
+      Citation: stage4Citation(76)
+    };
+    const comstarSharedExperience: Experience[] = [
+      attributeXP(Attribute.Dexterity, 50),
+      attributeXP(Attribute.Intelligence, 50),
+      traitXP(Trait.CombatSense, 75),
+      traitXP(Trait.InForLife, -100),
+      traitXP(Trait.TechEmpathy, 35),
+      { Or: [
+        { Kind: Statistic.Trait, Trait: Trait.Equipped },
+        { Kind: Statistic.Trait, Trait: Trait.VehicleLevel },
+        { Kind: Statistic.Trait, Trait: Trait.Wealth }
+      ], Quantity: 100 },
+      { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 40 },
+      { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.HyperpuseGenerator, Quantity: 55 },
+      { Or: EnumMap(Communications).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Communications, Subskill })), Quantity: 35 },
+      { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 35 },
+      { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 25 },
+      { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 45 },
+      { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 35 },
+      { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '*', Quantity: 20 }
+    ];
+    const comstarInfo: BackgroundInfo = {
+      Name: 'ComStar/Word of Blake Service',
+      Cost: 900,
+      Duration: 5,
+      Prereq: { And: [
+        { Or: [{ Affiliation: 'ComStar' }, { Affiliation: 'Word of Blake' }] },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.TDS, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.LostLimb, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.PoorHearing, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.PoorVision, Op: '>', Level: 0 } }
+      ] },
+      Experience: comstarSharedExperience,
+      Options: [comstarOption, wordOfBlakeOption],
+      Citation: stage4Citation(76)
+    };
+    const comstarService = new Background(2787, comstarInfo).disable(2800);
+
+    const darkCaste = new Background(2784, {
+      Name: 'Dark Caste',
+      Cost: 700,
+      Duration: 4,
+      Prereq: { And: [
+        { IsClanner: true },
+        { Or: [
+          { Stage: 2, Name: 'Clan Apprenticeship' },
+          { Stage: 2, Name: 'Freeborn Sibko' },
+          { Stage: 2, Name: 'Trueborn Sibko' }
+        ] }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Body, 25),
+        attributeXP(Attribute.Dexterity, 25),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Distrust of Inner Sphere', Quantity: 75 },
+        traitXP(Trait.Reputation, -100),
+        traitXP(Trait.Wealth, -25),
+        { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Disguise, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.EscapeArtist, Quantity: 50 },
+        { Or: EnumMap(Gunnery).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill })), Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 60 },
+        { Or: EnumMap(Navigation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill })), Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 40 },
+        { Or: EnumMap(Piloting).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill })), Quantity: 20 },
+        { Or: EnumMap(Prestidigitation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Prestidigitation, Subskill })), Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Clan', Quantity: -25 },
+        { Kind: Statistic.Skill, Skill: Skill.Running, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Stealth, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 45 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 45 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 25 },
+        flexibleXP(115)
+      ],
+      Citation: stage4Citation(76)
+    });
+
+    const goliathSeeker = new Background(2851, {
+      Name: 'Goliath Scorpion Seeker',
+      Cost: 700,
+      Duration: 4,
+      Prereq: { And: [
+        { IsClanner: true },
+        { Affiliation: 'Clan Goliath Scorpion' },
+        { Field: 'Clan Warrior Caste' }
+      ] },
+      Experience: [
+        traitXP(Trait.Connections, 75),
+        traitXP(Trait.InForLife, -25),
+        { Kind: Statistic.Skill, Skill: Skill.Appraisal, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 65 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Archaeology', Quantity: 55 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Star League History', Quantity: 60 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Pre-Star League History', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill: Navigation.Space, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations, Quantity: 25 },
+        flexibleXP(160)
+      ],
+      Citation: stage4Citation(77, ['At least 100 XP from flexible XP must be applied to Attributes or Traits.'])
+    }).disable(3101);
+
+    const postgraduate = new Background(2398, {
+      Name: 'Postgraduate Studies',
+      Cost: 700,
+      Duration: 4,
+      Prereq: { Stage: 3, Name: 'University' },
+      Experience: [
+        attributeXP(Attribute.Intelligence, 50),
+        attributeXP(Attribute.Willpower, -50),
+        traitXP(Trait.Connections, 75),
+        traitXP(Trait.ExtraIncome, 25),
+        traitXP(Trait.Wealth, -100),
+        { Kind: Statistic.Skill, Skill: Skill.Appraisal, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Any Academic', Quantity: 120 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '!', Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations, Quantity: 25 },
+        flexibleXP(175)
+      ],
+      Citation: stage4Citation(79, ['At least 100 flexible XP must be applied to up to four Skills from the Stage 3 University fields.'])
+    });
+
+    const protoMechClanRequirement: Requirement = {
+      Or: [
+        'Clan Blood Spirit',
+        'Clan Fire Mandrill',
+        'Clan Goliath Scorpion',
+        "Clan Hell's Horses",
+        'Clan Snow Raven'
+      ].map<Requirement>(Affiliation => ({ Affiliation }))
+    };
+    const protoMechPilot = new Background(3060, {
+      Name: 'ProtoMech Pilot Training',
+      Cost: 600,
+      Duration: 2,
+      Prereq: { And: [
+        protoMechClanRequirement,
+        { IsClanner: true },
+        { Field: 'Clan Warrior Caste' },
+        { Kind: Statistic.Trait, Trait: Trait.Phenotype, Phenotype: Phenotype.Aerospace, Op: '>', Level: 0 },
+        { Kind: Statistic.Trait, Trait: Trait.Implant, Op: '>', Level: 0 },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.CombatParalysis, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.GlassJaw, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.LostLimb, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.PoorHearing, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.PoorVision, Op: '>', Level: 0 } },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.SlowLearner, Op: '>', Level: 0 } }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Reflexes, 50),
+        traitXP(Trait.FastLearner, 50),
+        traitXP(Trait.Toughness, 80),
+        traitXP(Trait.VehicleLevel, 75),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Chemical Addiction', Quantity: -80 },
+        traitXP(Trait.Implant, 150),
+        traitXP(Trait.Reputation, -75),
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Soldier', Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.EscapeArtist, Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Neural Implants', Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.MeleeWeapons, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Infantry, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Land, Quantity: 50 },
+        anySkills(5, 25),
+        flexibleXP(30)
+      ],
+      Citation: stage4Citation(79, ['The 125 XP ProtoMech Warrior Field allotment is represented as five generic 25 XP Skill picks.'])
+    });
+
+    const scientistCasteService = new Background(2784, {
+      Name: 'Scientist Caste Service',
+      Cost: 1200,
+      Duration: 4,
+      Prereq: { And: [{ IsClanner: true }, { Field: 'Scientist Caste' }] },
+      Experience: [
+        attributeXP(Attribute.Intelligence, 75),
+        attributeXP(Attribute.Willpower, 50),
+        attributeXP(Attribute.Body, -75),
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.FastLearner },
+          { Kind: Statistic.Trait, Trait: Trait.CombatParalysis }
+        ], Quantity: 75 },
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Interest },
+          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Science },
+          { Kind: Statistic.Trait, Trait: Trait.DarkSecret }
+        ], Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Scientist', Quantity: 100 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 70 },
+        { Kind: Statistic.Skill, Skill: Skill.Cryptography, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Clan Genetics', Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Investigation, Quantity: 95 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 45 },
+        { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 65 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 65 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Any Clan', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Science, Subskill: '*', Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 85 },
+        flexibleXP(50)
+      ],
+      Citation: stage4Citation(79)
+    });
+
+    const solarisInsider = new Background(2398, {
+      Name: 'Solaris Insider',
+      Cost: 825,
+      Duration: 4,
+      Prereq: { Or: [
+        { Stage: 3, Name: 'Solaris Stable Internship' },
+        { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Exp: 200 }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Willpower, 50),
+        attributeXP(Attribute.Charisma, 45),
+        attributeXP(Attribute.Edge, 50),
+        { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Gambling', Quantity: -75 },
+        traitXP(Trait.Connections, 150),
+        traitXP(Trait.Enemy, -200),
+        traitXP(Trait.Fit, 50),
+        traitXP(Trait.Property, 75),
+        traitXP(Trait.Reputation, 100),
+        traitXP(Trait.Wealth, 100),
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.EscapeArtist, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Forgery, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Solaris Games', Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Solaris Night Life', Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 15 },
+        { Or: EnumMap(Prestidigitation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Prestidigitation, Subskill })), Quantity: 15 },
+        { Or: EnumMap(SecuritySystem).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.SecuritySystem, Subskill })), Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Stealth, Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: 'Solaris VII', Quantity: 25 },
+        anySkills(6, 25),
+        flexibleXP(100)
+      ],
+      Citation: stage4Citation(79, ['The six 25 XP field Skills are represented as generic Skill picks.'])
+    });
+
+    const solarisGames = new Background(2398, {
+      Name: 'Solaris VII Games',
+      Cost: 900,
+      Duration: 4,
+      Prereq: { Or: [
+        { Stage: 3, Name: 'Solaris Stable Internship' },
+        { Stage: 4, Name: 'Tour of Duty' },
+        { Field: 'MechWarrior, Cavalry, or Battle Armor training' }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Edge, 100),
+        anyAttributes(1, 100),
+        traitXP(Trait.Bloodmark, -25),
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: 'Gambling' },
+          { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: '*' }
+        ], Quantity: -50 },
+        traitXP(Trait.Enemy, -250),
+        traitXP(Trait.Reputation, 150),
+        { Pick: { Count: 3, Options: [
+          Trait.CustomVehicle,
+          Trait.DesignQuirk,
+          Trait.Equipped,
+          Trait.ExtraIncome,
+          Trait.Property,
+          Trait.TechEmpathy,
+          Trait.VehicleLevel
+        ].map<Stat>(Trait => ({ Kind: Statistic.Trait, Trait })) }, Quantity: 100 },
+        { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 10 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 10 },
+        { Kind: Statistic.Skill, Skill: Skill.EscapeArtist, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Solaris Games', Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Solaris Night Life', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 10 },
+        { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: 'Solaris VII', Quantity: 25 },
+        anySkills(6, 45),
+        flexibleXP(125)
+      ],
+      Citation: stage4Citation(79, ['Repeated-module In For Life XP and Tech/Military field restrictions on Skill picks are not modeled.'])
+    });
+
+    const thinkTank = new Background(2398, {
+      Name: 'Think Tank',
+      Cost: 900,
+      Duration: 4,
+      Prereq: { And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 7 },
+        { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Level: 3 },
+        { Or: ['Analysis', 'Doctor', 'Engineer', 'Military Scientist'].map<Requirement>(Field => ({ Field })) }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Strength, -75),
+        attributeXP(Attribute.Body, -75),
+        attributeXP(Attribute.Intelligence, 90),
+        attributeXP(Attribute.Willpower, 75),
+        traitXP(Trait.Connections, 100),
+        { Kind: Statistic.Trait, Trait: Trait.ExceptionalAttribute, Attribute: Attribute.Intelligence, Quantity: 75 },
+        traitXP(Trait.Rank, 75),
+        traitXP(Trait.Wealth, 100),
+        traitXP(Trait.InForLife, -100),
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Any Academic', Quantity: 120 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 85 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Science, Subskill: '*', Quantity: 30 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 50 },
+        flexibleXP(190)
+      ],
+      Citation: stage4Citation(80, ['The restriction to non-military, non-combat Traits and Skills for flexible XP is not modeled.'])
+    });
+
+    const tourOptions = (starLeague = false): BackgroundOption[] => [
+      {
+        Name: 'Periphery Tour',
+        Prereq: { IsPerifphery: true },
+        Cost: 700,
+        Experience: [
+          anyAttributes(1, 50),
+          traitXP(Trait.Enemy, -50),
+          traitXP(Trait.Toughness, 50),
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 20 },
+          { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 15 },
+          { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 30 },
+          { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 25 },
+          { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 15 },
+          anySkills(6, 25)
+        ],
+        Citation: stage4Citation(80, ['The “up to six” existing Military Skills limitation is approximated with six generic Skill picks.'])
+      },
+      {
+        Name: 'Inner Sphere Tour',
+        Prereq: starLeague
+          ? { And: [{ IsInner: true }, { Not: { Affiliation: 'Star League Defense Force' } }] }
+          : { IsInner: true },
+        Cost: 800,
+        Experience: [
+          anyAttributes(2, 50),
+          traitXP(Trait.Rank, 50),
+          { Or: [
+            { Kind: Statistic.Trait, Trait: Trait.Equipped },
+            { Kind: Statistic.Trait, Trait: Trait.VehicleLevel }
+          ], Quantity: 50 },
+          { Or: [
+            { Kind: Statistic.Trait, Trait: Trait.Compulsion, Trigger: '*' },
+            { Kind: Statistic.Trait, Trait: Trait.Unlucky }
+          ], Quantity: -50 },
+          { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '!', Quantity: 15 },
+          { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 15 },
+          { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 10 },
+          { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 20 },
+          { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 20 },
+          anySkills(7, 25)
+        ],
+        Citation: stage4Citation(80)
+      },
+      {
+        Name: 'Clan Tour',
+        Prereq: starLeague
+          ? { Or: [{ IsClanner: true }, { Affiliation: 'Star League Defense Force' }] }
+          : { IsClanner: true },
+        Cost: 1000,
+        Experience: [
+          anyAttributes(2, 75),
+          traitXP(starLeague ? Trait.Rank : Trait.Bloodname, 50),
+          traitXP(Trait.CombatSense, 75),
+          traitXP(Trait.Enemy, -75),
+          { Or: [
+            { Kind: Statistic.Trait, Trait: Trait.Equipped },
+            { Kind: Statistic.Trait, Trait: Trait.VehicleLevel }
+          ], Quantity: 75 },
+          { Or: EnumMap(Communications).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Communications, Subskill })), Quantity: 15 },
+          { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 15 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 20 },
+          { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 20 },
+          { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 10 },
+          anySkills(10, 25)
+        ],
+        Citation: stage4Citation(80)
+      }
+    ];
+    const tourOfDutyInfo: BackgroundInfo = {
+      Name: 'Tour of Duty',
+      Cost: 700,
+      Duration: 3,
+      Prereq: { Field: 'Military Skill Field' },
+      Experience: [
+        traitXP(Trait.Connections, 25),
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.Equipped },
+          { Kind: Statistic.Trait, Trait: Trait.VehicleLevel }
+        ], Quantity: 100 },
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Soldier', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.MartialArts, Quantity: 40 },
+        { Or: EnumMap(Navigation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill })), Quantity: 40 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 40 }
+      ],
+      Options: tourOptions(),
+      Citation: stage4Citation(80)
+    };
+    const tourOfDuty = new Background(2398, tourOfDutyInfo)
+      .update(2571, { Options: tourOptions(true) })
+      .update(2781, { Options: tourOptions() })
+      .update(3100, { Duration: 5 })
+      .update(3132, { Duration: 3 });
+
+    const serveAndProtect = new Background(2398, {
+      Name: 'To Serve and Protect',
+      Cost: 900,
+      Duration: 4,
+      Prereq: { Or: [
+        { Field: 'Police Officer' },
+        { Field: 'Police Tactical Officer' },
+        { Field: 'Detective' }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Body, 100),
+        attributeXP(Attribute.Reflexes, 100),
+        attributeXP(Attribute.Willpower, 100),
+        traitXP(Trait.Connections, 50),
+        traitXP(Trait.Enemy, -75),
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.Attractive },
+          { Kind: Statistic.Trait, Trait: Trait.Handicap }
+        ], Quantity: 50 },
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.Fit },
+          { Kind: Statistic.Trait, Trait: Trait.Dependent }
+        ], Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Cryptography, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Interrogation, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Investigation, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Leadership, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.MeleeWeapons, Quantity: 45 },
+        { Or: EnumMap(Navigation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill })), Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 45 },
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.SmallArms, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!', Quantity: 45 },
+        { Kind: Statistic.Skill, Skill: Skill.SupportWeapons, Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Infantry, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 10 },
+        anySkills(4, 25),
+        flexibleXP(50)
+      ],
+      Citation: stage4Citation(80, ['The four 25 XP Skills from Police/Police Tactical/Detective Fields are represented as generic Skill picks.'])
+    });
+
+    const travel = new Background(2398, {
+      Name: 'Travel',
+      Cost: 700,
+      Duration: 6,
+      Prereq: { And: [
+        { Not: { Kind: Statistic.Trait, Trait: Trait.TDS, Op: '>', Level: 0 } },
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.ExtraIncome, Op: '>=', Level: 2 },
+          { Kind: Statistic.Trait, Trait: Trait.Wealth, Op: '>=', Level: 2 }
+        ] }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Intelligence, 45),
+        attributeXP(Attribute.Edge, 45),
+        { Kind: Statistic.Skill, Skill: Skill.Art, Subskill: '*', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Art, Subskill: 'Cooking', Quantity: 30 },
+        { Kind: Statistic.Skill, Skill: Skill.Climbing, Quantity: 35 },
+        { Or: EnumMap(Driving).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Driving, Subskill })), Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 75 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 45 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '!', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 35 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Swimming, Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations, Quantity: 50 },
+        flexibleXP(110)
+      ],
+      Citation: stage4Citation(80)
+    });
+
+    this.Backgrounds[4].push(
+      clanWatch,
+      clanWarriorWashout,
+      cloister,
+      comstarService,
+      darkCaste,
+      goliathSeeker,
+      postgraduate,
+      protoMechPilot,
+      scientistCasteService,
+      solarisInsider,
+      solarisGames,
+      thinkTank,
+      tourOfDuty,
+      serveAndProtect,
+      travel
+    );
+
+    const backgroundAt = (name: string, year: number): Background | undefined =>
+      this.Backgrounds[4].find(background => background.At((year - 2398) as Eternal)?.Name === name);
+    const unavailableDuringGoldenCentury = [
+      'Agitator',
+      'Combat Correspondent',
+      'Covert Operations',
+      "Ne'er-Do-Well",
+      'Solaris Insider',
+      'Solaris VII Games',
+      'Travel'
+    ];
+    for (const name of unavailableDuringGoldenCentury) {
+      const startYear = name === 'Covert Operations' ? 2788 : 2398;
+      const background = backgroundAt(name, startYear);
+      if (!background) throw new Error(`Missing Stage 4 background: ${name}`);
+      const info = background.At((startYear - 2398) as Eternal);
+      if (!info) throw new Error(`Missing Stage 4 data for ${name} in ${startYear}`);
+      background.disable(2800).enable(2951, info);
+    }
+
+    comstarService.enable(2951, comstarInfo).disable(3101);
+    const comstarDarkAgeExperience = [
+      ...comstarSharedExperience.filter(experience =>
+        !('Kind' in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.InForLife)
+      ),
+      traitXP(Trait.InForLife, -175),
+      ...comstarOption.Experience.filter(experience =>
+        !('Kind' in experience && experience.Kind === Statistic.Trait && experience.Trait === Trait.Compulsion)
+      )
+    ];
+    comstarService.enable(3102, {
+      ...comstarInfo,
+      Name: 'ComStar Service',
+      Prereq: { Affiliation: 'ComStar' },
+      Experience: comstarDarkAgeExperience,
+      Options: []
+    });
+
+    cloister.update(3101, {
+      Cost: 600,
+      Prereq: { And: [
+        { IsClanner: true },
+        { IsInner: true },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 5 },
+        { Field: 'Clan Warrior' },
+        { Or: [
+          { Affiliation: 'Clan Cloud Cobra' },
+          { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Level: 2 }
+        ] }
+      ] },
+      Experience: [...cloisterInfo.Experience, traitXP(Trait.Reputation, -100)]
+    });
   }
 
   public At(when: number, stage: Exclude<Stage, 0 | 3>): BackgroundInfo[] {

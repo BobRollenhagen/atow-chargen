@@ -20,7 +20,7 @@ export class Background {
         }];
     }
 
-    enable(when: number, backgroundInfo: Partial<Omit<BackgroundInfo, 'Duration'>> | undefined = undefined) : Background {
+    enable(when: number, backgroundInfo: Partial<BackgroundInfo> | undefined = undefined) : Background {
         this.timeline[(when-2398) as Eternal] = [{
             Kind: BackgroundEvent.Allowed,
             ...backgroundInfo
@@ -35,7 +35,7 @@ export class Background {
         return this;
     }
 
-    update(when: number, backgroundInfo: Partial<Omit<BackgroundInfo, 'Stage' | 'Duration'>>): Background {
+    update(when: number, backgroundInfo: Partial<BackgroundInfo>): Background {
         this.timeline[(when-2398) as Eternal] = [{
             Kind: BackgroundEvent.Modify,
             ...backgroundInfo

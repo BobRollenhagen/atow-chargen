@@ -132,7 +132,9 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
       matchesAffiliationRequirement(
         option.Prereq,
         this.affiliation.Name,
-        this.affiliation.IsClanner === true
+        this.affiliation.IsClanner === true,
+        this.affiliation.IsInner,
+        this.affiliation.IsPeriphery
       ));
   }
 
@@ -154,7 +156,9 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
       matchesAffiliationRequirement(
         background.Prereq,
         this.affiliation.Name,
-        this.affiliation.IsClanner === true
+        this.affiliation.IsClanner === true,
+        this.affiliation.IsInner,
+        this.affiliation.IsPeriphery
       ));
   }
 
