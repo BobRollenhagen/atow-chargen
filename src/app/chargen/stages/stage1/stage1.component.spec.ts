@@ -119,7 +119,7 @@ describe('Stage1Component', () => {
   it('shows a background requirement before its experience awards', () => {
     select('#bkg', 1);
 
-    expect(component.requirments).toContainEqual(background.Prereq);
+    expect(component.reqs).toContainEqual(background.Prereq);
     const requirementElement = fixture.nativeElement.querySelector('.requirement-display') as HTMLElement;
     const experienceElement = fixture.nativeElement.querySelector('app-exp') as HTMLElement;
     expect(requirementElement.querySelector('h4')?.textContent).toBe('Requirments');
@@ -127,7 +127,7 @@ describe('Stage1Component', () => {
     expect(requirementElement.compareDocumentPosition(experienceElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('resolves protocol and language placeholders in background experience', () => {
+  it('resolves subselection placeholders to the current aff', () => {
     select('#bkg', 1);
 
     expect(component.fixedBackgroundExperience).toContainEqual({
@@ -139,7 +139,7 @@ describe('Stage1Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: '!',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
 
@@ -154,7 +154,7 @@ describe('Stage1Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: 'Russian',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
   });

@@ -1,9 +1,13 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { AffiliationInfo, Subaffiliation } from '../../../../affiliation/affiliation';
+import { Subaffiliation } from '../../../../affiliation/affiliation';
 import { Experience, Requirement } from '../../../../utils/common';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
-import { resolveExperienceListSubskills, resolveRequirementSubskills } from '../../../../utils/affiliation-placeholders';
+import {
+  resolveAffExperiencePlaceholders,
+  resolveAffReq,
+  resolveAffReqs
+} from '../../../../utils/aff-placeholder';
 
 @Component({
     selector: 'app-stage0-subaff',
@@ -14,8 +18,7 @@ import { resolveExperienceListSubskills, resolveRequirementSubskills } from '../
 })
 export class SubaffComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) subaffiliations!: Subaffiliation[];
-  @Input() affiliation?: AffiliationInfo;
-  @Input() languageSubskill?: string;
+  @Input({ required: true }) affSubskill!: string;
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation>();
   @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
   @ViewChild('exp') exp!: ExpComponent;
@@ -24,10 +27,25 @@ export class SubaffComponent implements AfterViewInit, OnDestroy {
     return this.exp ? this.exp.experience : [];
   }
 
-  get requirments(): Requirement[] {
+  get reqs(): Requirement[] {
     const requirement = this.currentSubaffiliation?.Prereq;
-    if (!requirement) return [];
-    return [resolveRequirementSubskills(requirement, this.affiliation, this.languageSubskill)!];
+    return requirement
+      ? resolveAffReqs([requirement], this.affSubskill)
+      : [];
+  }
+
+  get currentSubaffReq(): Requirement | undefined {
+    const requirement = this.currentSubaffiliation?.Prereq;
+    return requirement
+      ? resolveAffReq(requirement, this.affSubskill)
+      : undefined;
+  }
+
+  get currentExperience(): Experience[] {
+    return resolveAffExperiencePlaceholders(
+      this.currentSubaffiliation?.Experience ?? [],
+      this.affSubskill
+    );
   }
 
   get isComplete(): boolean {
@@ -39,14 +57,6 @@ export class SubaffComponent implements AfterViewInit, OnDestroy {
   currentSubaffiliationIndex?: number;
   get currentSubaffiliation(): Subaffiliation | undefined {
     return this.currentSubaffiliationIndex !== undefined ? this.subaffiliations[this.currentSubaffiliationIndex] : undefined;
-  }
-
-  get resolvedExperience(): Experience[] {
-    return resolveExperienceListSubskills(
-      this.currentSubaffiliation?.Experience ?? [],
-      this.affiliation,
-      this.languageSubskill
-    );
   }
 
   get subaffSubTotal(): number {

@@ -101,6 +101,7 @@ export class Education {
                 case EducationEvent.Modify:
                     return process({
                         Name: current.Name ?? sofar!.Name!,
+                        Category: current.Category ?? sofar!.Category,
                         Prereq: current.Prereq ?? sofar!.Prereq,
                         Cost: current.Cost ?? sofar!.Cost!,
                         Experience: current.Experience ?? sofar!.Experience!,
@@ -114,6 +115,7 @@ export class Education {
                 case EducationEvent.FieldAdded:
                     return process({
                         Name: sofar!.Name!,
+                        Category: sofar!.Category,
                         Prereq: sofar!.Prereq,
                         Cost: sofar!.Cost!,
                         Experience: sofar!.Experience!,
@@ -125,6 +127,7 @@ export class Education {
                 case EducationEvent.FieldRemoved:
                     return process({
                         Name: sofar!.Name!,
+                        Category: sofar!.Category,
                         Prereq: sofar!.Prereq,
                         Cost: sofar!.Cost!,
                         Experience: sofar!.Experience!,
@@ -138,6 +141,7 @@ export class Education {
 
         const ret = process({ 
             Name: start!.Name!,
+            Category: start!.Category!,
             Prereq: start!.Prereq,
             Cost: start!.Cost!,
             Experience: start!.Experience!,
@@ -154,8 +158,16 @@ export enum EducationType {
     Basic, Advanced, Special
 }
 
+export enum EducationCategory {
+    Civilian,
+    IntelligencePolice,
+    Military,
+    Officer
+}
+
 type _EduInfo = {
     Name: string,
+    Category: EducationCategory,
     Cost: number,
     Experience: Experience[],
     Prereq?: Requirement,

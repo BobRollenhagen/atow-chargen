@@ -290,6 +290,16 @@ type AttStat
 
 type __Skill<S extends Skill> = (Record<'Skill', S> & Record<'Kind', Statistic.Skill>)
 
+export type OpenSubskills =
+    | Skill.Language
+    | Skill.Career
+    | Skill.Protocol
+    | Skill.Streetwise
+    | Skill.Survival
+    | Skill.Art
+    | Skill.Interest
+    | Skill.Science
+
 type _Skill<S extends Skill> = __Skill<S> &
     ( S extends Skill.Acrobatics ? Record<'Subskill', Acrobatics>
     : S extends Skill.AnimalHandling ? Record<'Subskill', AnimalHandling>
@@ -306,10 +316,10 @@ type _Skill<S extends Skill> = __Skill<S> &
     : S extends Skill.Technician ? Record<'Subskill', Technician>
     : S extends Skill.ThrownWeapons ? Record<'Subskill', ThrownWeapons>
     : S extends Skill.Tracking ? Record<'Subskill', Tracking>
-    : S extends (Skill.Language | Skill.Career | Skill.Protocol | Skill.Streetwise | Skill.Survival | Skill.Art | Skill.Interest) ? (Record<'Subskill', string | RegExp>)
+    : S extends OpenSubskills ? (Record<'Subskill', string | RegExp>)
     : __Skill<S>) 
 
-type SkillStat = _Skill<Skill> & Partial<Record<'Speciality', string>>
+type SkillStat = { [S in Skill]: _Skill<S> & Partial<Record<'Speciality', string>> }[Skill]
 
 type __Trait<T extends Trait> = Record<'Trait', T> & Record<'Kind', Statistic.Trait>
 
@@ -368,7 +378,7 @@ export type AnyOfRec<options extends string | number | symbol, type> = Record<op
 type levelReq = (Stat & Record<'Op', Omit<Ops, '='>> & Record<'Level', number>)
 type expReq = (Stat & Record<'Op', Omit<Ops, '='>> & Record<'Exp', number>)
 
-type __Requirement 
+type RequirementNode
     = levelReq
     | expReq
     | (Record<'Stage', Stage> & (Record<'Name', string>))
@@ -377,8 +387,11 @@ type __Requirement
     | (Record<'IsInner', boolean>)
     | (Record<'IsPerifphery', boolean>)
     | (Record<'Affiliation', string>)
-    | (Record<'Or', (__Requirement | Record<'Not', __Requirement>)[]> & Partial<Record<'Count', number>>)
-    | Record<'And', (__Requirement | Record<'Not', __Requirement>)[]>
-    | (Record<'If', __Requirement[]> & Record<'Then', __Requirement[]> & Partial<Record<'Else', __Requirement[]>>)
-type _Requirement = __Requirement & Partial<Record<'Strict', boolean>>
+    | (Record<'Subaffiliation', string>)
+    | (Record<'Residence', string>)
+    | (Record<'Or', RequirementChild[]> & Partial<Record<'Count', number>>)
+    | Record<'And', RequirementChild[]>
+    | (Record<'If', RequirementNode[]> & Record<'Then', RequirementNode[]> & Partial<Record<'Else', RequirementNode[]>>)
+type RequirementChild = RequirementNode | Record<'Not', RequirementNode>
+type _Requirement = RequirementNode & Partial<Record<'Strict', boolean>>
 export type Requirement = _Requirement | Record<'Not', _Requirement>

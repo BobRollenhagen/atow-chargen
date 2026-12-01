@@ -6,7 +6,7 @@ import { ReplaySubject } from 'rxjs';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
 import { BackgroundInfo, BackgroundOption } from '../../../background/background';
 import { RngService } from '../../../utils/rng.service';
-import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic } from '../../../utils/common';
+import { Archtype, Attribute, Book, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -121,6 +121,26 @@ describe('Stage2Component', () => {
     expect(fixture.nativeElement.querySelector('#childLabor')).toBeNull();
   });
 
+  it('resolves aff placeholders in nested background reqs', () => {
+    const req: Requirement = {
+      And: [
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Op: '>=', Level: 1 },
+        { Not: { Kind: Statistic.Skill, Skill: Skill.Acting, Speciality: '!', Op: '>=', Level: 1 } }
+      ]
+    };
+    background.Prereq = req;
+
+    select('#bkg', 1);
+
+    expect(component.currentBackgroundReq).toEqual({
+      And: [
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Starting protocol', Op: '>=', Level: 1 },
+        { Not: { Kind: Statistic.Skill, Skill: Skill.Acting, Speciality: 'Starting protocol', Op: '>=', Level: 1 } }
+      ]
+    });
+    expect(component.reqs).toContainEqual(component.currentBackgroundReq);
+  });
+
   it('uses the parent-filtered backgrounds and filters branches by affiliation', () => {
     const clanOption: BackgroundOption = {
       Name: 'Clan branch',
@@ -196,7 +216,7 @@ describe('Stage2Component', () => {
     expect(checkForComplete).toHaveBeenCalled();
   });
 
-  it('resolves protocol, streetwise, and language placeholders', () => {
+  it('resolves subselection placeholders to the current aff', () => {
     select('#bkg', 1);
 
     expect(component.fixedBackgroundExperience).toContainEqual({
@@ -214,7 +234,7 @@ describe('Stage2Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: '!',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
 
@@ -229,7 +249,7 @@ describe('Stage2Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: 'Russian',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
   });

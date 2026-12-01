@@ -1,10 +1,8 @@
 <div>
     <app-stage0-aff #aff 
-        [affiliations]="affiliations"
-        [languageSubskill]="languageSubskill"/>
+        [affiliations]="affiliations"/>
     
     <app-stage0-subaff #subaff 
         [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"
-        [affiliation]="currentAffiliation"
-        [languageSubskill]="languageSubskill"/>
+        [affSubskill]="aff.currentAffiliation?.Protocol?.Subskill ?? ''"/>
 </div>

@@ -10,13 +10,13 @@
     @if (currentSubaffiliation) {
       <div>
         {{ currentSubaffiliation.Citation| citation }}
-        <app-requirement-display [requirement]="currentSubaffiliation.Prereq" [affiliation]="affiliation" [languageSubskill]="languageSubskill" />
+        <app-requirement-display [requirement]="currentSubaffReq" />
       </div>
     }
   </form></span>
 
   <div [hidden]="!currentSubaffiliation">
     <h4>Subtotal: {{subaffSubTotal}}</h4>
-    <app-exp [values]="resolvedExperience" #exp/>
+    <app-exp [values]="currentExperience" #exp/>
   </div>
 </div>

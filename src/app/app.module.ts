@@ -10,7 +10,7 @@ import { Stage2Component } from './chargen/stages/stage2/stage2.component';
 import { Stage3Component } from './chargen/stages/stage3/stage3.component';
 import { Stage4Component } from './chargen/stages/stage4/stage4.component';
 import { StatPipe } from './utils/stat.pipe';
-import { RequirementPipe } from './utils/requirement.pipe';
+import { ReqPipe } from './utils/requirement.pipe';
 import { ExpPipe } from './utils/exp.pipe';
 import { ArchtypePipe } from './utils/archtype.pipe';
 import { CitationPipe } from './utils/citation.pipe';
@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrExpComponent } from './utils/or-exp/or-exp.component';
 import { DefaultExpComponent } from './chargen/stages/stage0/default-exp/default-exp.component';
+import { DefaultReqsComponent } from './chargen/stages/stage0/default-reqs/default-reqs.component';
 import { AffComponent } from './chargen/stages/newaff/aff/aff.component';
 import { SubaffComponent } from './chargen/stages/newaff/subaff/subaff.component';
 import { StarExpComponent } from './utils/star-exp/star-exp.component';
@@ -27,7 +28,7 @@ import { NewaffComponent } from './chargen/stages/newaff/newaff.component';
 import { RandomLifeEventComponent } from './chargen/stages/random-life-event/random-life-event.component';
 import { SetExpComponent } from './utils/set-exp/set-exp.component';
 import { VitalsComponent } from './chargen/character/vitals/vitals.component';
-import { RequirementDisplayComponent } from './utils/requirement-display/requirement-display.component';
+import { ReqDisplayComponent } from './utils/reqs/requirement-display.component';
 
 @NgModule({
     declarations: [
@@ -39,12 +40,13 @@ import { RequirementDisplayComponent } from './utils/requirement-display/require
         Stage3Component,
         Stage4Component,
         StatPipe,
-        RequirementPipe,
+        ReqPipe,
         ExpPipe,
         ArchtypePipe,
         CitationPipe,
         OrExpComponent,
         DefaultExpComponent,
+        DefaultReqsComponent,
         AffComponent,
         SubaffComponent,
         StarExpComponent,
@@ -54,7 +56,7 @@ import { RequirementDisplayComponent } from './utils/requirement-display/require
         RandomLifeEventComponent,
         SetExpComponent,
         VitalsComponent,
-        RequirementDisplayComponent,
+        ReqDisplayComponent,
     ],
     providers: [],
     bootstrap: [AppComponent],

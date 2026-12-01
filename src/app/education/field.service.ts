@@ -1,6 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Field, SkillField } from './field';
-import { Acrobatics, Attribute, Book, Communications, Driving, EnumMap, Eternal, Gunnery, MedTech, Navigation, Piloting, SecuritySystem, Skill, Statistic, Surgery, Tactics, Technician, Tracking, Trait } from '../utils/common';
+import { Acrobatics, Attribute, Book, Communications, Driving, Eternal, Gunnery, MedTech, Navigation, Piloting, SecuritySystem, Skill, Stat, Statistic, Surgery, Tactics, Technician, ThrownWeapons, Tracking, Trait } from '../utils/common';
+
+function enumValues<T extends number>(values: Record<string, string | number>): T[] {
+  return Object.values(values).filter((value): value is T => typeof value === 'number');
+}
+
+const technicianValues = enumValues<Technician>(Technician);
+const tacticsValues = enumValues<Tactics>(Tactics);
+const trackingValues = enumValues<Tracking>(Tracking);
+const securitySystemValues = enumValues<SecuritySystem>(SecuritySystem);
+const drivingValues = enumValues<Driving>(Driving);
+const pilotingValues = enumValues<Piloting>(Piloting);
+const thrownWeaponsValues = enumValues<ThrownWeapons>(ThrownWeapons);
 
 @Injectable({
   providedIn: 'root'
@@ -84,7 +96,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Engineer' },
           { Kind: Statistic.Skill, Skill: Skill.Perception },
           { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: Technician.Nuclear },
-          { Or: EnumMap(Technician).filter(sub => sub !== Technician.Nuclear).map<SkillType>(sub => { return {
+          { Or: technicianValues.filter(sub => sub !== Technician.Nuclear).map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})} ],
         Citation: {
           Book: Book.ATimeOfWar,
@@ -195,7 +207,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Merchant Marine' },
           { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '*' },
           { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: Technician.Aeronautics },
-          { Or: EnumMap(Technician).filter(sub => sub !== Technician.Aeronautics).map<SkillType>(sub => { return {
+          { Or: technicianValues.filter(sub => sub !== Technician.Aeronautics).map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations }],
         Citation: {
@@ -370,7 +382,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*' },
           { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
           { Kind: Statistic.Skill, Skill: Skill.Strategy },
-          { Or: EnumMap(Tactics).map<SkillType>(sub => { return {
+          { Or: tacticsValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Tactics, Subskill: sub }})}],
         Citation: {
           Book: Book.ATimeOfWar,
@@ -388,7 +400,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Strategy },
           { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' },
           { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!' },
-          { Or: EnumMap(Tracking).map<SkillType>(sub => { return {
+          { Or: trackingValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Tracking, Subskill: sub }})}],
         Citation: {
           Book: Book.ATimeOfWar,
@@ -404,7 +416,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Interrogation },
           { Kind: Statistic.Skill, Skill: Skill.Investigation },
           { Kind: Statistic.Skill, Skill: Skill.Perception },
-          { Or: EnumMap(SecuritySystem).map<SkillType>(sub => { return {
+          { Or: securitySystemValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.SecuritySystem, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!' }],
         Citation: {
@@ -432,7 +444,7 @@ export class FieldService {
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Acting },
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Police' },
-          { Or: EnumMap(Driving).map<SkillType>(sub => { return {
+          { Or: drivingValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Driving, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.MartialArts },
           { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General },
@@ -453,7 +465,11 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Running },
           { Kind: Statistic.Skill, Skill: Skill.SupportWeapons },
           { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Infantry },
-          { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons },
+          { Pick: { Count: 1, Options: thrownWeaponsValues.map<Stat>(subskill => ({
+            Kind: Statistic.Skill,
+            Skill: Skill.ThrownWeapons,
+            Subskill: subskill
+          })) } },
           { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: Tracking.Urban }],
         Citation: {
           Book: Book.ATimeOfWar,
@@ -495,7 +511,7 @@ export class FieldService {
           { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op:'>=', Level: 3 }]},
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Artillery },
-          { Or: EnumMap(Driving).map<SkillType>(sub => { return {
+          { Or: drivingValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Driving, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Ground },
           { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
@@ -540,7 +556,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Acrobatics, Subskill: Acrobatics.FreeFall },
           { Kind: Statistic.Skill, Skill: Skill.Demolitions },
           { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Spacecraft },
-          { Or: EnumMap(SecuritySystem).map<SkillType>(sub => { return {
+          { Or: securitySystemValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.SecuritySystem, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations }],
         Citation: {
@@ -556,7 +572,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: Piloting.Mech },
           { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
           { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Land },
-          { Or: EnumMap(Technician).filter(sub => ![Technician.Aeronautics, Technician.Cybernetics].includes(sub)).map<SkillType>(sub => { return {
+          { Or: technicianValues.filter(sub => ![Technician.Aeronautics, Technician.Cybernetics].includes(sub)).map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})},
         ],
         Citation: {
@@ -571,13 +587,13 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Cryptography },
           { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Military History' },
           { Kind: Statistic.Skill, Skill: Skill.Strategy },
-          { Or: EnumMap(Tactics).map<SkillType>(sub => { return {
+          { Or: tacticsValues.map<SkillType>(sub => { return {
             Kind:Statistic.Skill, Skill: Skill.Tactics, Subskill: sub }})},
         ],
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 84, }
-      }), new Field(2398, { Name: "Officer",
+      }), new Field(2398, { Name: "Officer Training",
         Prereq: { And: [
           { Or: [{ Field: 'Basic Training' }, { Field: 'Basic Training - Naval' }] }, { Kind: Statistic.Trait, Trait: Trait.Rank, Op:'>=', Level: 1 }]},
         Skills: [
@@ -615,7 +631,7 @@ export class FieldService {
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Air },
           { Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill: Navigation.Air },
-          { Or: EnumMap(Piloting).filter(sub => [Piloting.Aircraft, Piloting.VTOL].includes(sub)).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: sub }})},
+          { Or: pilotingValues.filter(sub => [Piloting.Aircraft, Piloting.VTOL].includes(sub)).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.SensorOperations },
           { Kind: Statistic.Skill, Skill: Skill.Tactics, Subskill: Tactics.Air }],
         Citation: {
@@ -665,10 +681,10 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.Conventional },
           { Kind: Statistic.Skill, Skill: Skill.Disguise },
           { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*' },
-          { Or: EnumMap(SecuritySystem).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.SecuritySystem, Subskill: sub }})},
+          { Or: securitySystemValues.map(sub => { return { Kind: Statistic.Skill, Skill: Skill.SecuritySystem, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.Stealth },
           { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '*' },
-          { Or: EnumMap(Tracking).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub }})}],
+          { Or: trackingValues.map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub }})}],
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 84 }
@@ -681,7 +697,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: "Ship's Crew" },
           { Kind: Statistic.Skill, Skill: Skill.Computers },
           { Kind: Statistic.Skill, Skill: Skill.Gunnery, Subskill: Gunnery.Spacecraft },
-          { Or: EnumMap(Technician).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})},
+          { Or: technicianValues.map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})},
           { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations }
         ],
         Citation: {
@@ -699,7 +715,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.SmallArms },
           { Kind: Statistic.Skill, Skill: Skill.Stealth },
           { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*' },
-          { Or: EnumMap(Tracking).map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub }})}
+          { Or: trackingValues.map(sub => { return { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: sub }})}
         ],
         Citation: {
           Book: Book.ATimeOfWar,
@@ -728,4 +744,4 @@ export class FieldService {
   }
 }
 
-type SkillType = SkillField["Skills"][keyof SkillField["Skills"]];
+type SkillType = Stat;

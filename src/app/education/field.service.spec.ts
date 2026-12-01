@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { FieldService } from './field.service';
 import { Field, SkillField } from './field';
-import { Attribute, Book, Skill, Statistic } from '../utils/common';
+import { Attribute, Book, Piloting, Skill, Statistic, ThrownWeapons } from '../utils/common';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -31,7 +31,7 @@ describe('FieldService', () => {
   it('preserves field skills, prerequisites, and citations', () => {
     const field: SkillField = {
       Name: 'Pilot',
-      Skills: [{ Kind: Statistic.Skill, Skill: Skill.Piloting }],
+      Skills: [{ Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill: Piloting.Mech }],
       Prereq: { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 3 },
       Citation: { Book: Book.ATimeOfWar, Page: 70 }
     };
@@ -58,5 +58,20 @@ describe('FieldService', () => {
 
     expect(beforeLaterFounding.map(field => field.Name)).toEqual(['Early field']);
     expect(repeatedAfterLaterFounding).toEqual(afterLaterFounding);
+  });
+
+  it('lets the Police Tactical Officer field choose a Thrown Weapons specialization', () => {
+    const field = service.At(3050).find(option => option.Name === 'Police Tactical Officer');
+
+    expect(field?.Skills).toContainEqual({
+      Pick: {
+        Count: 1,
+        Options: [
+          { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons, Subskill: ThrownWeapons.Blades },
+          { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons, Subskill: ThrownWeapons.Blunt },
+          { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons, Subskill: ThrownWeapons.Spear }
+        ]
+      }
+    });
   });
 });

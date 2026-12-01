@@ -92,7 +92,7 @@ describe('AffComponent', () => {
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(component.requirments).toEqual([requirement]);
+    expect(component.reqs).toEqual([requirement]);
     const requirementElement = fixture.nativeElement.querySelector('.requirement-display') as HTMLElement;
     const experienceElement = fixture.nativeElement.querySelector('app-exp') as HTMLElement;
     expect(requirementElement.querySelector('h4')?.textContent).toBe('Requirments');

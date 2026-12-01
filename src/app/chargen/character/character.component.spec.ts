@@ -5,8 +5,10 @@ import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
 import { of } from 'rxjs';
 import { Attribute, Book, Phenotype, Eternal, Experience, Skill, Statistic, Trait } from '../../utils/common';
+import { AffiliationInfo } from '../../affiliation/affiliation';
 import { BackgroundInfo } from '../../background/background';
 import { BackgroundsService } from '../../background/backgrounds.service';
+import { EducationCategory } from '../../education/education';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,11 +45,11 @@ describe('CharacterComponent', () => {
       Attribute.Charisma,
       Attribute.Edge
     ];
-    const requirements = component.Requirments;
+    const reqs = component.Reqs;
 
-    expect(requirements).toHaveLength(attributes.length);
+    expect(reqs).toHaveLength(attributes.length);
     for (const attribute of attributes) {
-      expect(requirements).toContainEqual({
+      expect(reqs).toContainEqual({
         Kind: Statistic.Attribute,
         Attribute: attribute,
         Op: '>=',
@@ -101,6 +103,40 @@ describe('CharacterComponent', () => {
     at.mockRestore();
   });
 
+  it('passes chronological Stage 3 school history and refreshes it when an earlier school changes', () => {
+    const affiliation: AffiliationInfo = {
+      Name: 'Starting affiliation',
+      Cost: 0,
+      Experience: [],
+      PrimaryLanguage: { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English' },
+      SecondaryLanguages: [],
+      Protocol: { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'English' },
+      Citation: { Book: Book.ATimeOfWar, Page: 1 }
+    };
+    const earlierSchool = {
+      Name: 'Earlier school',
+      Category: EducationCategory.Civilian,
+      Cost: 100,
+      Experience: []
+    };
+    const updatedSchool = {
+      ...earlierSchool,
+      Name: 'Updated earlier school'
+    };
+    component.RealLife = [
+      { stage: 3, index: 1, year: of(3052 as Eternal), aff: affiliation, education: { ...earlierSchool, Name: 'Later school' } },
+      { stage: 4, index: 0, year: of(3051 as Eternal), aff: affiliation },
+      { stage: 3, index: -1, year: of(3050 as Eternal), aff: affiliation, education: earlierSchool }
+    ];
+    const latestStage = component.RealLife[0];
+
+    expect(component.previousEducationFor(latestStage)).toEqual([earlierSchool]);
+
+    component.onEducationBackgroundChanged(component.RealLife[2], updatedSchool);
+
+    expect(component.previousEducationFor(latestStage)).toEqual([updatedSchool]);
+  });
+
   it('keeps stage 0 affiliation experience when later stages retain that affiliation', () => {
     const selectedSubaffiliationExperience = {
       Kind: Statistic.Attribute,
@@ -139,16 +175,16 @@ describe('CharacterComponent', () => {
         Skill: Skill.Protocol,
         Quantity: 100
       }],
-      requirments: []
+      reqs: []
     } as never;
 
-    expect(component.Requirments).toContainEqual({
+    expect(component.Reqs).toContainEqual({
       Kind: Statistic.Attribute,
       Attribute: Attribute.Intelligence,
       Op: '>=',
       Level: 4
     });
-    expect(component.RequirementsForDisplay).not.toContainEqual({
+    expect(component.ReqsForDisplay).not.toContainEqual({
       Kind: Statistic.Attribute,
       Attribute: Attribute.Intelligence,
       Op: '>=',
@@ -168,10 +204,10 @@ describe('CharacterComponent', () => {
         Skill: Skill.Tactics,
         Quantity: 100
       }],
-      requirments: []
+      reqs: []
     } as never;
 
-    expect(component.Requirments).not.toContainEqual({
+    expect(component.Reqs).not.toContainEqual({
       Kind: Statistic.Attribute,
       Attribute: Attribute.Intelligence,
       Op: '>=',
@@ -179,8 +215,8 @@ describe('CharacterComponent', () => {
     });
   });
 
-  it('shows Reqs in an independent toggle and hides dominated requirements from the list', () => {
-    vi.spyOn(component, 'Requirments', 'get').mockReturnValue([
+  it('shows Reqs in an independent toggle and hides dominated reqs from the list', () => {
+    vi.spyOn(component, 'Reqs', 'get').mockReturnValue([
       { Stage: 1, Name: 'Fugitives' },
       { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Op: '>=', Level: 4 },
       { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Op: '>=', Level: 5 },
@@ -193,26 +229,26 @@ describe('CharacterComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('label[for="showReqs"]').textContent).toBe('show reqs?');
-    const requirementItems = fixture.nativeElement.querySelectorAll('.requirement-item');
-    expect(requirementItems).toHaveLength(3);
-    expect(requirementItems[0].textContent).toContain('Stage 1: Fugitives');
-    expect(requirementItems[1].querySelector('.compact-label')?.textContent).toBe('Strength');
-    expect(requirementItems[1].querySelector('.compact-operator')?.textContent).toBe('>= 5');
-    expect(requirementItems[2].textContent).toContain('One of:');
-    expect(requirementItems[2].textContent).not.toContain('-');
-    expect(requirementItems[2].querySelector('.compact-label')?.textContent).toBe('Body');
-    expect(requirementItems[2].querySelector('.compact-operator')?.textContent).toBe('>= 5');
-    expect((requirementItems[2].querySelector('.compact-stat') as HTMLElement).style.paddingLeft).toBe('0.75rem');
-    expect(component.Requirments).toHaveLength(4);
+    const reqItems = fixture.nativeElement.querySelectorAll('.req-item');
+    expect(reqItems).toHaveLength(3);
+    expect(reqItems[0].querySelector('.compact-label')?.textContent).toBe('Strength');
+    expect(reqItems[0].querySelector('.compact-operator')?.textContent).toBe('>= 5');
+    expect(reqItems[1].textContent).toContain('One of:');
+    expect(reqItems[1].textContent).not.toContain('-');
+    expect(reqItems[1].querySelector('.compact-label')?.textContent).toBe('Body');
+    expect(reqItems[1].querySelector('.compact-operator')?.textContent).toBe('>= 5');
+    expect((reqItems[1].querySelector('.compact-stat') as HTMLElement).style.paddingLeft).toBe('0.75rem');
+    expect(reqItems[2].textContent).toContain('Stage 1: Fugitives');
+    expect(component.Reqs).toHaveLength(4);
 
     const checkbox = fixture.nativeElement.querySelector('#showReqs') as HTMLInputElement;
     checkbox.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.requirement-item')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('.req-item')).toHaveLength(0);
 
     checkbox.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.requirement-item')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.req-item')).toHaveLength(3);
   });
 
   it('aggregates signed experience and keeps skill subskills distinct', () => {

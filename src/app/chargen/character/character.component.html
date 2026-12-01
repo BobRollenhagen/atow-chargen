@@ -19,18 +19,16 @@
         }
       }
     </div>
-    <div class="requirements">
-      <div class="summary-toggle requirement-toggle">
+    <div class="reqs">
+      <div class="summary-toggle req-toggle">
         <label for="showReqs">show reqs?</label>
         <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs (change)="showHideItemizedReqs($event)"/>
       </div>
       @if (itemizedReqs.value === 'on') {
-        @for (requirement of RequirementsForDisplay; track $index) {
+        @for (req of ReqsForDisplay; track $index) {
           <app-requirement-display
-            class="requirement-item"
-            [requirement]="requirement"
-            [affiliation]="currentAffiliation"
-            [languageSubskill]="currentLanguageSubskill"
+            class="req-item"
+            [requirement]="req"
             [showHeading]="false"
             [compact]="true" />
         }
@@ -57,7 +55,9 @@
                     [archtype]="vitals.currentArchtype"
                     [hidden]="!progress[2]"
                     [affiliation]="rl.aff"
-                    [language]="CurrentLanguage"/>
+                    [language]="CurrentLanguage"
+                    [previousEducation]="previousEducationFor(rl)"
+                    (backgroundChanged)="onEducationBackgroundChanged(rl, $event)" />
                 }
                 @if (rl.stage === 4) {
                   <app-stage4 #stageFour

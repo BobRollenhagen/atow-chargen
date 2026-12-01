@@ -1,4 +1,4 @@
-import { Citation, Eternal, Experience, Requirement } from "../utils/common"
+import { Citation, Eternal, Requirement, Stat } from "../utils/common"
 
 export class Field {
     private timeline: {
@@ -77,10 +77,15 @@ export class Field {
     }
 }
 
+export type FieldSkill =
+    | Stat
+    | Record<'Or', Stat[]>
+    | Record<'Pick', { Count: number, Options: (Stat & Partial<Record<'Limit', number>>)[] }>
+
 export type SkillField = {
     Name: string,
     Prereq?: Requirement,
-    Skills: Omit<Experience, 'Quantity' | 'Set' | 'If'>[],
+    Skills: FieldSkill[],
     Citation?: Citation
 }
 

@@ -172,7 +172,7 @@ describe('Stage4Component', () => {
     expect(component.fixedOptionExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: '!',
+      Subskill: 'Starting protocol',
       Quantity: 8
     });
     expect(component.experience).toContainEqual({
@@ -209,7 +209,7 @@ describe('Stage4Component', () => {
     expect(component.affYear).toBe(3052);
   });
 
-  it('resolves background and option language/protocol placeholders', () => {
+  it('resolves background and option subselection placeholders to the affiliation', () => {
     selectBackground();
 
     expect(component.fixedBackgroundExperience).toContainEqual({
@@ -230,13 +230,13 @@ describe('Stage4Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: 'Russian',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
     expect(component.fixedOptionExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: 'Russian',
+      Subskill: 'Starting protocol',
       Quantity: 8
     });
   });

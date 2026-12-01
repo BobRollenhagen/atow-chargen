@@ -1,4 +1,4 @@
-import { Education, EducationType, EduInfo } from './education';
+import { Education, EducationCategory, EducationType, EduInfo } from './education';
 import { Eternal, Skill, Statistic } from '../utils/common';
 import { SkillField } from './field';
 
@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 describe('Education', () => {
   const info: EduInfo = {
     Name: 'Test education',
+    Category: EducationCategory.Civilian,
     Cost: 100,
     Experience: [],
     [EducationType.Basic]: {
@@ -29,6 +30,7 @@ describe('Education', () => {
     expect(education.At(1 as Eternal)).toBeUndefined();
     expect(education.At(2 as Eternal)).toMatchObject({
       Name: 'Test education',
+      Category: EducationCategory.Civilian,
       Cost: 100,
       Experience: [],
       [EducationType.Basic]: info[EducationType.Basic],
@@ -87,4 +89,5 @@ describe('Education', () => {
     expect(afterRemoval?.[EducationType.Basic]?.Options.map(field => field.Name)).not.toContain(addedField.Name);
     expect(repeatedAfterRemoval).toEqual(afterRemoval);
   });
+
 });

@@ -41,7 +41,7 @@
 
   <div [hidden]="!currentBackground || childLaborSelected">
     {{ $safeNavigationMigration(currentBackground?.Citation) | citation }}
-    <app-requirement-display [requirement]="currentBackground?.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+    <app-requirement-display [requirement]="currentBackgroundReq" />
     @if (currentBackgroundCost !== undefined) {
       <p>Module Cost: {{currentBackgroundCost}} XP</p>
     }
@@ -60,7 +60,7 @@
       </form></span>
       @if (currentBackgroundOption) {
         {{ currentBackgroundOption.Citation | citation }}
-        <app-requirement-display [requirement]="currentBackgroundOption.Prereq" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
+        <app-requirement-display [requirement]="currentBackgroundOptionReq" />
         <h4>{{currentBackgroundOption.Name}} Subtotal: {{optionSubtotal}}</h4>
         <app-exp
           [values]="fixedOptionExperience"
@@ -80,8 +80,7 @@
       @if (changeAffState === 'on') {
         <app-newaff #newaff
           [excludedAffiliations]="exAff"
-          [currentYear]="affYear"
-          [languageSubskill]="currentLanguageSubskill" />
+          [currentYear]="affYear" />
       }
     }
   </div>

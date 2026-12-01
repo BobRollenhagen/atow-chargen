@@ -16,7 +16,6 @@ import { SubaffComponent } from './subaff/subaff.component';
 export class NewaffComponent implements AfterViewInit, OnDestroy {
   @Input() excludedAffiliations?: AffiliationInfo[];
   @Input({ required: true }) currentYear!: number;
-  @Input() languageSubskill?: string;
   
   @Output() complete = new EventEmitter<Experience[]>();
   @Output() changed = new EventEmitter<never>();
@@ -26,7 +25,7 @@ export class NewaffComponent implements AfterViewInit, OnDestroy {
   @ViewChild('subaff') subaff!: SubaffComponent;
 
   get currentAffiliation(): AffiliationInfo | undefined {
-    const affiliation = this.aff?.currentAffiliation;
+    const affiliation = this.aff.currentAffiliation;
     if (!affiliation) return undefined;
 
     const isClanner = affiliation.IsClanner === true
@@ -46,8 +45,8 @@ export class NewaffComponent implements AfterViewInit, OnDestroy {
     return [...this.aff.experience, ...this.subaff.experience];
   }
 
-  get requirments(): Requirement[] {
-    return [...this.aff.requirments, ...this.subaff.requirments];
+  get reqs(): Requirement[] {
+    return [...this.aff.reqs, ...this.subaff.reqs];
   }
 
   get affiliations():  (AffiliationInfo & Record<'Subaffiliations', Subaffiliation[]>)[]  {

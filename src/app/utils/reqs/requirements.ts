@@ -1,4 +1,4 @@
-import { Requirement, Stage, Statistic } from './common';
+import { Attribute, Requirement, Skill, Stage, Statistic, Trait } from '../common';
 
 type RequirementBound = {
   key: string,
@@ -69,6 +69,53 @@ function sameBound(left: RequirementBound, right: RequirementBound): boolean {
     left.strict === right.strict;
 }
 
+function sameRequirementList(left: readonly Requirement[], right: readonly Requirement[]): boolean {
+  return left.length === right.length &&
+    left.every((requirement, index) => sameRequirement(requirement, right[index]));
+}
+
+function sameRequirement(left: Requirement, right: Requirement): boolean {
+  const leftStrict = 'Strict' in left ? left.Strict : undefined;
+  const rightStrict = 'Strict' in right ? right.Strict : undefined;
+  if (leftStrict !== rightStrict) return false;
+
+  if ('Not' in left) return 'Not' in right && sameRequirement(left.Not, right.Not);
+  if ('Not' in right) return false;
+
+  if ('Kind' in left || 'Kind' in right) {
+    const leftBound = requirementBound(left);
+    const rightBound = requirementBound(right);
+    return !!leftBound && !!rightBound && sameBound(leftBound, rightBound);
+  }
+  if ('Stage' in left) return 'Stage' in right && left.Stage === right.Stage && left.Name === right.Name;
+  if ('Field' in left) {
+    if (!('Field' in right)) return false;
+    if (typeof left.Field === 'string' || typeof right.Field === 'string') {
+      return left.Field === right.Field;
+    }
+    return left.Field.Level === right.Field.Level && left.Field.Count === right.Field.Count;
+  }
+  if ('IsClanner' in left) return 'IsClanner' in right && left.IsClanner === right.IsClanner;
+  if ('IsInner' in left) return 'IsInner' in right && left.IsInner === right.IsInner;
+  if ('IsPerifphery' in left) return 'IsPerifphery' in right && left.IsPerifphery === right.IsPerifphery;
+  if ('Affiliation' in left) return 'Affiliation' in right && left.Affiliation === right.Affiliation;
+  if ('Subaffiliation' in left) return 'Subaffiliation' in right && left.Subaffiliation === right.Subaffiliation;
+  if ('Residence' in left) return 'Residence' in right && left.Residence === right.Residence;
+  if ('And' in left) return 'And' in right && sameRequirementList(left.And, right.And);
+  if ('Or' in left) {
+    return 'Or' in right &&
+      (left.Count ?? 1) === (right.Count ?? 1) &&
+      sameRequirementList(left.Or, right.Or);
+  }
+  if ('If' in left) {
+    return 'If' in right &&
+      sameRequirementList(left.If, right.If) &&
+      sameRequirementList(left.Then, right.Then) &&
+      sameRequirementList(left.Else ?? [], right.Else ?? []);
+  }
+  return false;
+}
+
 function dominates(left: RequirementBound, right: RequirementBound): boolean {
   if (
     left.key !== right.key ||
@@ -82,17 +129,87 @@ function dominates(left: RequirementBound, right: RequirementBound): boolean {
   return left.value < right.value || (left.value === right.value && left.strict && !right.strict);
 }
 
+function flattenTopLevelAnd(requirements: readonly Requirement[]): Requirement[] {
+  return requirements.flatMap(requirement =>
+    'And' in requirement ? flattenTopLevelAnd(requirement.And) : [requirement]
+  );
+}
+
+function containsAffiliationRequirement(requirement: Requirement): boolean {
+  if ('Affiliation' in requirement || 'Subaffiliation' in requirement || 'Residence' in requirement) return true;
+  if ('Not' in requirement) return containsAffiliationRequirement(requirement.Not);
+  if ('And' in requirement) return requirement.And.some(containsAffiliationRequirement);
+  if ('Or' in requirement) return requirement.Or.some(containsAffiliationRequirement);
+  if ('If' in requirement) {
+    return requirement.If.some(containsAffiliationRequirement) ||
+      requirement.Then.some(containsAffiliationRequirement) ||
+      (requirement.Else?.some(containsAffiliationRequirement) ?? false);
+  }
+  return false;
+}
+
+function displayCategory(requirement: Requirement): number {
+  if ('Kind' in requirement) {
+    switch (requirement.Kind) {
+      case Statistic.Attribute:
+        return 0;
+      case Statistic.Skill:
+        return 1;
+      case Statistic.Trait:
+        return 2;
+    }
+  }
+  return containsAffiliationRequirement(requirement) ? 3 : 4;
+}
+
+function statSortKey(requirement: Requirement): string {
+  if (!('Kind' in requirement)) return '';
+
+  switch (requirement.Kind) {
+    case Statistic.Attribute:
+      return Attribute[requirement.Attribute];
+    case Statistic.Skill:
+      return [
+        Skill[requirement.Skill],
+        'Subskill' in requirement
+          ? requirement.Subskill instanceof RegExp ? requirement.Subskill.source : String(requirement.Subskill)
+          : '',
+        'Speciality' in requirement ? requirement.Speciality : ''
+      ].join('/');
+    case Statistic.Trait:
+      return Trait[requirement.Trait];
+  }
+}
+
 export function requirementsForDisplay(requirements: readonly Requirement[]): Requirement[] {
-  const bounds = requirements.map(requirementBound);
-  return requirements.filter((_, index) =>
-    !requirements.some((_, otherIndex) => {
+  const topLevelRequirements = flattenTopLevelAnd(requirements);
+  const bounds = topLevelRequirements.map(requirementBound);
+  return topLevelRequirements.filter((_, index) =>
+    !topLevelRequirements.some((_, otherIndex) => {
       if (index === otherIndex) return false;
       const current = bounds[index];
       const other = bounds[otherIndex];
-      if (!current || !other) return false;
-      return dominates(other, current) || (otherIndex < index && sameBound(other, current));
+      if (current && other) {
+        return dominates(other, current) || (otherIndex < index && sameBound(other, current));
+      }
+      return otherIndex < index && sameRequirement(topLevelRequirements[otherIndex], topLevelRequirements[index]);
     })
-  );
+  ).map((requirement, index) => ({ requirement, index }))
+    .sort((left, right) => {
+      const leftCategory = displayCategory(left.requirement);
+      const rightCategory = displayCategory(right.requirement);
+      if (leftCategory !== rightCategory) return leftCategory - rightCategory;
+      if (leftCategory < 3) {
+        const byName = statSortKey(left.requirement).localeCompare(
+          statSortKey(right.requirement),
+          undefined,
+          { sensitivity: 'base' }
+        );
+        if (byName !== 0) return byName;
+      }
+      return left.index - right.index;
+    })
+    .map(({ requirement }) => requirement);
 }
 
 export function requiredMatches(requirement: Requirement): number {

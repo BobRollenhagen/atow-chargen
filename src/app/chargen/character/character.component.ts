@@ -8,10 +8,11 @@ import { VitalsComponent } from "./vitals/vitals.component";
 import { Stage2Component } from "../stages/stage2/stage2.component";
 import { Stage3Component } from "../stages/stage3/stage3.component";
 import { Stage4Component } from "../stages/stage4/stage4.component";
+import { EducationInfo } from "../../education/education.service";
 import { AffiliationInfo } from "../../affiliation/affiliation";
 import { BackgroundInfo } from "../../background/background";
 import { BackgroundsService } from "../../background/backgrounds.service";
-import { matchesAffiliationRequirement, matchesBackgroundRequirement, requirementsForDisplay } from "../../utils/requirements";
+import { matchesAffiliationRequirement, matchesBackgroundRequirement, requirementsForDisplay } from "../../utils/reqs/requirements";
 
 @Component({
     selector: 'app-character',
@@ -37,7 +38,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChildren(Stage3Component) stageThree!: QueryList<Stage3Component>;
   @ViewChildren(Stage4Component) stageFour!: QueryList<Stage4Component>;
 
-  private readonly defaultRequirements: Requirement[] = Object.values(Attribute)
+  private readonly defaultReqs: Requirement[] = Object.values(Attribute)
     .filter((attribute): attribute is Attribute => typeof attribute === 'number')
     .map(attribute => ({
       Kind: Statistic.Attribute,
@@ -141,7 +142,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
         : S extends Skill.Technician ? { [Subskill in Technician]:{ Quantity: number, Speciality?: Record<'Speciality', number>[]}}
         : S extends Skill.ThrownWeapons ? { [Subskill in ThrownWeapons]:{ Quantity: number, Speciality?: Record<'Speciality', number>[]}}
         : S extends Skill.Tracking ? { [Subskill in Tracking]:{ Quantity: number, Speciality?: Record<'Speciality', number>[]}}
-        : S extends (Skill.Language | Skill.Career | Skill.Protocol | Skill.Streetwise | Skill.Survival | Skill.Art | Skill.Interest) ? {
+        : S extends (Skill.Language | Skill.Career | Skill.Protocol | Skill.Streetwise | Skill.Survival | Skill.Art | Skill.Interest | Skill.Science) ? {
           [Subskill: string]: { Quantity: number, Speciality?: Record<'Speciality', number>[]}
         }
         :  { Quantity: number, Speciality?: Record<'Speciality', string>[]})
@@ -229,7 +230,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       [Skill.Protocol]: {},
       [Skill.Running]: { Quantity: 0 },
-      [Skill.Science]: { Quantity: 0 },
+      [Skill.Science]: {},
       [Skill.SecuritySystem]: {
         [SecuritySystem.Electrical]: { Quantity: 0 },
         [SecuritySystem.Mechanical]: { Quantity: 0 }
@@ -430,7 +431,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
           case Statistic.Skill:
             switch(exp.Skill) {
               case Skill.Acrobatics:
-                const acrobatics = exp.Subskill as keyof typeof SkillExperience[Skill.Acrobatics];
+                const acrobatics = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -438,7 +439,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.AnimalHandling:
-                const handleanimal = exp.Subskill as keyof typeof SkillExperience[Skill.AnimalHandling];
+                const handleanimal = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -446,7 +447,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Communications:
-                const communications = exp.Subskill as keyof typeof SkillExperience[Skill.Communications];
+                const communications = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -454,7 +455,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Driving:
-                const driving = exp.Subskill as keyof typeof SkillExperience[Skill.Driving];
+                const driving = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -462,7 +463,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Gunnery:
-                const gunnery = exp.Subskill as keyof typeof SkillExperience[Skill.Gunnery];
+                const gunnery = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -470,7 +471,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.MedTech:
-                const medtech = exp.Subskill as keyof typeof SkillExperience[Skill.MedTech];
+                const medtech = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -478,7 +479,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Navigation:
-                const navigation = exp.Subskill as keyof typeof SkillExperience[Skill.Navigation];
+                const navigation = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -486,7 +487,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Piloting:
-                const piloting = exp.Subskill as keyof typeof SkillExperience[Skill.Piloting];
+                const piloting = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -494,7 +495,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Prestidigitation:
-                const prestidigitation = exp.Subskill as keyof typeof SkillExperience[Skill.Prestidigitation];
+                const prestidigitation = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -502,7 +503,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.SecuritySystem:
-                const securitysystem= exp.Subskill as keyof typeof SkillExperience[Skill.SecuritySystem];
+                const securitysystem= exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -510,7 +511,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Surgery:
-                const surgery= exp.Subskill as keyof typeof SkillExperience[Skill.Surgery];
+                const surgery= exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -518,7 +519,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Tactics:
-                const tactics= exp.Subskill as keyof typeof SkillExperience[Skill.Tactics];
+                const tactics= exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -526,7 +527,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Technician:
-                const technician= exp.Subskill as keyof typeof SkillExperience[Skill.Technician];
+                const technician= exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -534,7 +535,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.ThrownWeapons:
-                const thrownweapons = exp.Subskill as keyof typeof SkillExperience[Skill.ThrownWeapons];
+                const thrownweapons = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -542,7 +543,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
                 }
                 return;
               case Skill.Tracking:
-                const tracking = exp.Subskill as keyof typeof SkillExperience[Skill.Tracking];
+                const tracking = exp.Subskill;
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -557,6 +558,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
               case Skill.Survival:
               case Skill.Art:
               case Skill.Interest:
+              case Skill.Science:
                 if(exp.Speciality) {
                   throw new Error('Not Implemented!');
                 } else {
@@ -645,6 +647,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
         case Skill.Survival:
         case Skill.Art:
         case Skill.Interest:
+        case Skill.Science:
           const subskill = (SkillExperience[skill as Skill] as { [any:string]: { Quantity: number }});
           return Object.keys(subskill).map(sub => { return { Kind: Statistic.Skill, Skill: skill, Subskill: sub, Quantity: subskill[sub].Quantity }})
         default:
@@ -717,28 +720,16 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   CurrentLanguage = new ReplaySubject<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>();
-  private currentLanguage?: Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string };
 
-  get currentLanguageSubskill(): string | undefined {
-    return this.currentLanguage?.Subskill;
-  }
-
-  get currentAffiliation(): AffiliationInfo | undefined {
-    return this.LatestStage3Or4?.currentAffiliation
-      ?? this.stageTwo?.currentAffiliation
-      ?? this.stageOne?.currentAffiliation
-      ?? this.stageZero?.currentAffiliation;
-  }
-
-  get Requirments(): Requirement[] {
+  get Reqs(): Requirement[] {
     const orReqs: Requirement[] = [];
     const andReqs: Requirement[] = [];
     const notReqs: Requirement[] = [];
 
-    const attributeRequirments: Partial<{
+    const attributeReqs: Partial<{
       [att in Attribute]: OneOrBoth<Record<'upper', number>, Record<'lower', number>>
     }> = {}
-    let skillRequirments: Partial<{
+    let skillReqs: Partial<{
       [S in Skill]: 
         ( S extends Skill.Acrobatics ? { [Subskill in Acrobatics]: OneOrBoth<Record<'upper', number>, Record<'lower', number>> }
         : S extends Skill.AnimalHandling ? { [Subskill in AnimalHandling]: OneOrBoth<Record<'upper', number>, Record<'lower', number>>}
@@ -758,7 +749,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
         : S extends (Skill.Language | Skill.Career | Skill.Protocol | Skill.Streetwise | Skill.Survival | Skill.Art | Skill.Interest) ? {[Subskill: string]: OneOrBoth<Record<'upper', number>, Record<'lower', number>>}
         : OneOrBoth<Record<'upper', number>, Record<'lower', number>>)
     }> = {};
-    const traitRequirments: Partial<{
+    const traitReqs: Partial<{
       [T in Trait]:
         ( T extends Trait.Compulsion ? { [Trigger: string]: OneOrBoth<Record<'upper', number>, Record<'lower', number>> } 
         : T extends Trait.ExceptionalAttribute ? { [Value in Attribute]: OneOrBoth<Record<'upper', number>, Record<'lower', number>> }
@@ -767,23 +758,23 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     }>[] = [];
 
     const processAttReq = (att: Attribute, value: Record<'upper', number> | Record<'lower', number>) => {
-      const current = attributeRequirments[att];
+      const current = attributeReqs[att];
 
       if(!current) {
-        attributeRequirments[att] = value;
+        attributeReqs[att] = value;
         return;
       }
       if('lower' in value) {
         if('lower' in current) {
-          attributeRequirments[att] = { ...current, 'lower': Math.max(current.lower, value.lower) };
+          attributeReqs[att] = { ...current, 'lower': Math.max(current.lower, value.lower) };
         } else {
-          attributeRequirments[att] = { ...current, ...value };
+          attributeReqs[att] = { ...current, ...value };
         }
       } else {
         if('upper' in current) {
-          attributeRequirments[att] = { ...current, 'upper': Math.min(current.upper, value.upper) };
+          attributeReqs[att] = { ...current, 'upper': Math.min(current.upper, value.upper) };
         } else {
-          attributeRequirments[att] = { ...current, ...value };
+          attributeReqs[att] = { ...current, ...value };
         }
       }
     }
@@ -806,7 +797,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       : S extends Skill.Tracking ? Tracking
       : S extends (Skill.Language | Skill.Career | Skill.Protocol | Skill.Streetwise | Skill.Survival | Skill.Art | Skill.Interest) ? string
       : undefined)) => {
-      let current = skillRequirments[skill];
+      let current = skillReqs[skill];
       if(current) {
         switch(skill) {
           case Skill.Acrobatics:
@@ -833,27 +824,27 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
           case Skill.Interest:
             if(subskill) {
               if(subskill in current) {
-                current = current[subskill as keyof typeof skillRequirments[Skill]];
+                current = current[subskill as keyof typeof skillReqs[Skill]];
                 if(!current) {
-                  skillRequirments = {...skillRequirments, [skill]: value };
+                  skillReqs = {...skillReqs, [skill]: value };
                   return;
                 } else {
                   if('lower' in value) {
                     if('lower' in current && typeof current['lower'] === 'number') {
-                      skillRequirments[skill] = { ...current, 'lower': Math.max(current['lower'] as number, value.lower) };
+                      skillReqs[skill] = { ...current, 'lower': Math.max(current['lower'] as number, value.lower) };
                     } else {
-                      skillRequirments[skill] = { ...current, ...value };
+                      skillReqs[skill] = { ...current, ...value };
                     }
                   } else {
                     if('upper' in current && typeof current['upper'] === 'number') {
-                      skillRequirments[skill] = { ...current, 'upper': Math.min(current['upper'], value.upper) };
+                      skillReqs[skill] = { ...current, 'upper': Math.min(current['upper'], value.upper) };
                     } else {
-                      skillRequirments[skill] = { ...current, ...value };
+                      skillReqs[skill] = { ...current, ...value };
                     }
                   }
                 }
               } else {
-                skillRequirments = {...skillRequirments, [skill]: { ...skillRequirments[skill], [subskill]: value } };
+                skillReqs = {...skillReqs, [skill]: { ...skillReqs[skill], [subskill]: value } };
               }
             } else {
               throw new Error('This should not happen!');
@@ -861,29 +852,29 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
             return;
           default:
             if(!current) {
-              skillRequirments = {...skillRequirments, [skill]: value };
+              skillReqs = {...skillReqs, [skill]: value };
               return;
             }
             if('lower' in value) {
               if('lower' in current && typeof current.lower === 'number') {
-                skillRequirments[skill] = { ...current, 'lower': Math.max(current.lower, value.lower) };
+                skillReqs[skill] = { ...current, 'lower': Math.max(current.lower, value.lower) };
               } else {
-                skillRequirments[skill] = { ...current, ...value };
+                skillReqs[skill] = { ...current, ...value };
               }
             } else {
               if('upper' in current && typeof current.upper === 'number') {
-                skillRequirments[skill] = { ...current, 'upper': Math.min(current.upper, value.upper) };
+                skillReqs[skill] = { ...current, 'upper': Math.min(current.upper, value.upper) };
               } else {
-                skillRequirments[skill] = { ...current, ...value };
+                skillReqs[skill] = { ...current, ...value };
               }
             }
             return;
         }
       } else {
         if(subskill) {
-          skillRequirments = {...skillRequirments, [skill]: { [subskill]: value } };
+          skillReqs = {...skillReqs, [skill]: { [subskill]: value } };
         } else {
-          skillRequirments = {...skillRequirments, [skill]: value };
+          skillReqs = {...skillReqs, [skill]: value };
         }
       }
     }
@@ -941,18 +932,18 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     };
 
-    const requirements: Requirement[] = [
-      ...this.defaultRequirements,
-      ...(this.stageZero ? this.stageZero.requirments : []),
-      ...(this.stageZero?.affiliationRequirments ?? []),
-      ...(this.stageOne ? this.stageOne.requirments : []),
-      ...(this.stageTwo ? this.stageTwo.requirments : []),
-      ...(this.stageThree?.map(component => component.Requirments).flatMap(req => req) ?? []),
-      ...(this.stageFour?.map(component => component.Requirments).flatMap(req => req) ?? [])
+    const reqs: Requirement[] = [
+      ...this.defaultReqs,
+      ...(this.stageZero ? this.stageZero.reqs : []),
+      ...(this.stageZero?.affReqs ?? []),
+      ...(this.stageOne ? this.stageOne.reqs : []),
+      ...(this.stageTwo ? this.stageTwo.reqs : []),
+      ...(this.stageThree?.map(component => component.Reqs).flatMap(req => req) ?? []),
+      ...(this.stageFour?.map(component => component.Reqs).flatMap(req => req) ?? [])
     ];
 
     const affiliation = this.stageZero?.currentAffiliation;
-    const hasNaturalAptitudeRequirement = this.stageZero?.affiliationExperience.some(experience =>
+    const hasNaturalAptitudeReq = this.stageZero?.affiliationExperience.some(experience =>
       'Kind' in experience &&
       experience.Kind === Statistic.Trait &&
       experience.Trait === Trait.NaturalAptitude &&
@@ -963,9 +954,9 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     if (
       affiliation?.Name === 'Federated Suns' &&
       (affiliation.Citation.Book === Book.ATimeOfWar || affiliation.Citation.Book === Book.FieldManual3085) &&
-      hasNaturalAptitudeRequirement
+      hasNaturalAptitudeReq
     ) {
-      requirements.push({
+      reqs.push({
         Kind: Statistic.Attribute,
         Attribute: Attribute.Intelligence,
         Op: '>=',
@@ -973,12 +964,12 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       });
     }
 
-    //return [...attributeRequirments, ...skillRequirments, ...traitRequirments];
-    return requirements;
+    //return [...attributeReqs, ...skillReqs, ...traitReqs];
+    return reqs;
   }
 
-  get RequirementsForDisplay(): Requirement[] {
-    return requirementsForDisplay(this.Requirments);
+  get ReqsForDisplay(): Requirement[] {
+    return requirementsForDisplay(this.Reqs);
   }
 
   ngOnDestroy(): void {
@@ -986,10 +977,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   ngAfterViewInit(): void {
     this.subscriptions.push(
-      this.stageZero.languageChanged.subscribe(lang => {
-        this.currentLanguage = lang;
-        this.CurrentLanguage.next(lang);
-      })
+      this.stageZero.languageChanged.subscribe(lang => this.CurrentLanguage.next(lang))
     );
     this.ref.detectChanges();
   }
@@ -1023,7 +1011,9 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     stage: Omit<Stage, 0 | 1 | 2>
     index: number,
     year: Observable<Eternal>,
-    aff: AffiliationInfo
+    aff: AffiliationInfo,
+    education?: EducationInfo,
+    previousEducationCache?: EducationInfo[]
   }[] = []
   addRealLife(e: Event, stage: Omit<Stage, 0 | 1 | 2>) {
     const previousStage = this.LatestStage3Or4 ?? this.stageTwo;
@@ -1041,5 +1031,26 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
 
   removeRealLife(e: Event) {
     this.RealLife.shift();
+  }
+
+  previousEducationFor(stage: (typeof this.RealLife)[number]): EducationInfo[] {
+    if (stage.previousEducationCache) return stage.previousEducationCache;
+    const index = this.RealLife.indexOf(stage);
+    stage.previousEducationCache = index < 0
+      ? []
+      : this.RealLife.slice(index + 1).flatMap(previous =>
+        previous.stage === 3 && previous.education ? [previous.education] : []
+      );
+    return stage.previousEducationCache;
+  }
+
+  onEducationBackgroundChanged(
+    stage: (typeof this.RealLife)[number],
+    education: EducationInfo | undefined
+  ): void {
+    stage.education = education;
+    this.RealLife.forEach(realLife => realLife.previousEducationCache = undefined);
+    this.ref.detectChanges();
+    this.ref.markForCheck();
   }
 }

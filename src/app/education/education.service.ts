@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FieldService } from './field.service';
-import { Education, EducationType, EduInfo } from './education';
+import { Education, EducationCategory, EducationType, EduInfo } from './education';
 import { Attribute, Book, Driving, EnumMap, Eternal, Requirement, Skill, Stat, Statistic, Trait } from '../utils/common';
 import { SkillField } from './field';
 
@@ -28,6 +28,7 @@ export class EducationService {
 
     this.Educations.push(
       new Education(2398, { Name: 'Technical College',
+        Category: EducationCategory.Civilian,
         Cost: 600,
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Quantity: 100 },
@@ -61,6 +62,7 @@ export class EducationService {
           Page: 72
         }
       }), new Education(2398, { Name: 'Trade School',
+        Category: EducationCategory.Civilian,
         Cost: 560,
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Quantity: 50 },
@@ -93,12 +95,13 @@ export class EducationService {
           Page: 72
         }
       }), new Education(2398, { Name: 'University',
+        Category: EducationCategory.Civilian,
         Cost: 710,
         Prereq: { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 4 },
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Quantity: 150 },
           { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Quantity: 75 },
-          { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Quantity: 75, If: uniExtraReq },
+          { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Quantity: 100, If: uniExtraReq },
           { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Quantity: 25 },
           { Kind: Statistic.Attribute, Attribute: Attribute.Edge, Quantity: 25 },
           { Kind: Statistic.Attribute, Attribute: Attribute.Edge, Quantity: -100, If: uniExtraReq },
@@ -108,7 +111,7 @@ export class EducationService {
           { Kind: Statistic.Trait, Trait: Trait.Reputation, Quantity: 75 },
           { Kind: Statistic.Trait, Trait: Trait.Reputation, Quantity: -100, If: uniExtraReq },
           { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -200 },
-          { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -200, If: uniExtraReq },
+          { Kind: Statistic.Trait, Trait: Trait.Wealth, Quantity: -100, If: uniExtraReq },
           { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 25 },
           { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 20 },
           { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 25 },
@@ -131,8 +134,12 @@ export class EducationService {
           Page: 72,
           Notes: ['Additional exp found in Prereq section is not currently applied.'] } //TODO fix this
       }), new Education(2695, { Name: 'Solaris Internship',
+        Category: EducationCategory.Civilian,
         Cost: 700,
-        Prereq: { Kind: Statistic.Trait, Trait: Trait.Connections, Op:'>=', Level: 2 },
+        Prereq: { And: [
+          { Residence: 'Solaris VII' },
+          { Kind: Statistic.Trait, Trait: Trait.Connections, Op:'>=', Level: 2 }
+        ] },
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Quantity: 150 },
           { Kind: Statistic.Attribute, Attribute: Attribute.Edge, Quantity: 50 },
@@ -160,6 +167,7 @@ export class EducationService {
           Page: 72,
           Notes: ['Changed Streetwise skill to have Subskill of Solaris from any.', 'Changes introduction date based on data from sarna.net.'] } //TODO fix this
       }), new Education(2398, { Name: 'Police Academy',
+        Category: EducationCategory.IntelligencePolice,
         Cost: 680,
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Quantity: 100 },
@@ -186,6 +194,7 @@ export class EducationService {
           Page: 72,
           Notes: ['Changed Driving skill to have Subskill of Ground from none given.'] }
       }), new Education(2398, { Name: 'Intelligence Operative Training',
+        Category: EducationCategory.IntelligencePolice,
         Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 4 },
                         { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op:'>=', Level: 5 },
                         { Kind: Statistic.Trait, Trait: Trait.Connections, Op:'>=', Level: 2 }]},
@@ -217,6 +226,7 @@ export class EducationService {
           Page: 72,
           Notes: ['Continued on page 73.'] }
       }), new Education(2398, { Name: 'Military Academy',
+        Category: EducationCategory.Military,
         Cost: 830,
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Quantity: 100, If: milAcadReq},
@@ -247,6 +257,7 @@ export class EducationService {
           Book: Book.ATimeOfWar,
           Page: 73 }
       }), new Education(2398, { Name: 'Military Enlistment',
+        Category: EducationCategory.Military,
         Cost: 720,
         Experience: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 125 },
@@ -272,7 +283,8 @@ export class EducationService {
           Book: Book.ATimeOfWar,
           Page: 73 }
       }), new Education(2398, { Name: 'Family Training',
-        Prereq: { Or: [{ Stage: 2, Name:'Preparatory School'}, { Stage: 2, Name:'Military School'}, 
+        Category: EducationCategory.Military,
+        Prereq: { Or: [{ Stage: 2, Name:'Preparatory School'}, { Stage: 2, Name:'Military School'},
           { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Level: 1 }]},
         Cost: 570,
         Experience: [
@@ -301,6 +313,7 @@ export class EducationService {
           Page: 73,
           Notes: ['Changed Driving skill to have Subskill of Ground from none given.', 'Changed Survival skill to have Subskill of any from none given.'] }
       }), new Education(2398, { Name: 'Officer Candidate School',
+        Category: EducationCategory.Officer,
         Prereq: { And: [{ Or: ['Police Academy', 'Intelligence Operative Training', 'Military Academy', 'Military Enlistment', 'Family Training'].map(edu => { return { Stage: 3, Name: edu}})},
           { Field: { Level: EducationType.Basic }}, { Field: { Level: EducationType.Advanced }}] },
         Cost: 550,
@@ -320,7 +333,7 @@ export class EducationService {
             ...EnumMap(Skill).map<Stat>(skill => { return { Kind: Statistic.Skill, Skill: skill }})
           ]}, Quantity: 115 }
         ],
-        [EducationType.Basic]: { Duration: 0.5, Options: asOpts(['Officer Training'])},
+        [EducationType.Basic]: { Duration: 1, Options: asOpts(['Officer Training'])},
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 73,

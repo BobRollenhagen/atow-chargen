@@ -69,13 +69,18 @@ describe('Stage0Component', () => {
     expect(component.experience).toHaveLength(10);
   });
 
+  it('renders default reqs through the dedicated component', () => {
+    expect(fixture.nativeElement.querySelector('app-stage0-default-reqs')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Strength > 0');
+  });
+
   it('provides language choices and delegates affiliation data after selection', () => {
     selectOption('#aff', 1);
 
     expect(component.currentAffiliation).toBe(affiliation);
     expect(component.languages).toEqual([affiliation.PrimaryLanguage, ...affiliation.SecondaryLanguages]);
     expect(component.affiliationExperience).toEqual(affiliation.Experience);
-    expect(component.affiliationRequirments).toEqual([]);
+    expect(component.affReqs).toEqual([]);
   });
 
   it('adds the selected language to experience and emits languageChanged', () => {

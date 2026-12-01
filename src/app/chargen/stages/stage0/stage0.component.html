@@ -9,6 +9,9 @@
   <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
 
   <app-stage0-default-exp #default />
+  <app-stage0-default-reqs
+    [affiliation]="currentAffiliation"
+    [affiliationExperience]="affiliationExperience" />
 
   @if (currentAffiliation) {
     <ul [class.incomplete]="langsel.selectedIndex === 0">
@@ -28,8 +31,6 @@
     </ul>
   }
 
-  <app-requirement-display [requirement]="naturalAptitudeRequirement" [affiliation]="currentAffiliation" [languageSubskill]="currentLanguageSubskill" />
   <app-newaff #aff
-    [currentYear]="startingYear"
-    [languageSubskill]="currentLanguageSubskill"/>
+    [currentYear]="startingYear"/>
 </div>

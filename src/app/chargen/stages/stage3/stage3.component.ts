@@ -1,15 +1,24 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
 import { Archtype, Book, Citation, EnumMap, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
+import { EducationCategory, EducationType } from '../../../education/education';
 import { EducationInfo, EducationService } from '../../../education/education.service';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
-import { EducationType } from '../../../education/education';
 import { SkillField } from '../../../education/field';
-import { matchesAffiliationRequirement } from '../../../utils/requirements';
-import { resolveExperienceSubskills, resolveRequirementSubskills } from '../../../utils/affiliation-placeholders';
+import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
+import {
+  resolveAffExperiencePlaceholders,
+  resolveAffReq,
+  resolveAffReqs
+} from '../../../utils/aff-placeholder';
+
+type FieldSelection = {
+  type: EducationType,
+  field?: SkillField
+};
 
 @Component({
     selector: 'app-stage3',
@@ -18,196 +27,182 @@ import { resolveExperienceSubskills, resolveRequirementSubskills } from '../../.
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class Stage3Component implements OnInit, AfterViewInit, OnDestroy {
+export class Stage3Component implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) startingYear!: Observable<Eternal>;
   @Input({ required: true }) endingYear!: Observable<Eternal>;
   @Input({ required: true }) archtype!: Archtype | undefined;
   @Input({ required: true }) affiliation!: AffiliationInfo;
-  @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>
+  @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>;
+  @Input() previousEducation: EducationInfo[] = [];
 
-  @Output() backgroundChanged = new EventEmitter<EducationInfo>();
+  @Output() backgroundChanged = new EventEmitter<EducationInfo | undefined>();
   @Output() complete = new EventEmitter<Experience[]>();
   @Output() changed = new EventEmitter<never>();
   @Output() affiliationChanged = new EventEmitter<AffiliationInfo>();
   @Output() affYearChanged = new ReplaySubject<Eternal>();
 
-  @ViewChild('exp') exp!: ExpComponent;
-  @ViewChild('firstFieldExp') firstFieldExp!: ExpComponent;
-  @ViewChild('secondFieldExp') secondFieldExp!: ExpComponent;
-  @ViewChild('lastFieldExp') lastFieldExp!: ExpComponent;
-  @ViewChild('basic') basic!: ElementRef<HTMLSelectElement>;
-  @ViewChild('nextEdu') nextEdu!: ElementRef<HTMLSelectElement>;
-  @ViewChild('lastEdu') lastEdu!: ElementRef<HTMLSelectElement>;
-
-  @ViewChild('changeAff') changeAff!: ElementRef<HTMLInputElement>;
+  @ViewChild('exp') exp?: ExpComponent;
+  @ViewChildren('fieldExp') fieldExps?: QueryList<ExpComponent>;
   @ViewChild('newaff') newaff!: NewaffComponent;
-  @ViewChild('rle') rle!: RandomLifeEventComponent;
+  @ViewChild('rle') rle?: RandomLifeEventComponent;
 
   Basic = EducationType.Basic;
   Advanced = EducationType.Advanced;
   Special = EducationType.Special;
+  fieldSelections: FieldSelection[] = [];
+  currentBackground?: EducationInfo;
 
-  get EducationFields(): { [value in EducationType]: SkillField[] }  {
-    const isClanner = this.affiliation.IsClanner === true;
+  get EducationFields(): { [value in EducationType]: SkillField[] } {
+    const isClanner = this.currentAffiliation.IsClanner === true;
     return {
       [EducationType.Basic]: (this.currentBackground?.[EducationType.Basic]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner)),
+        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
       [EducationType.Advanced]: (this.currentBackground?.[EducationType.Advanced]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner)),
+        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
       [EducationType.Special]: (this.currentBackground?.[EducationType.Special]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.affiliation.Name, isClanner))
-    }
+        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner))
+    };
   }
 
-  selectedFieldRequirement(type: EducationType, slot: EducationType): Requirement | undefined {
-    const index = this.educationIndex[slot];
-    return index === undefined ? undefined : this.EducationFields[type][index]?.Prereq;
+  selectedFieldReq(selection: FieldSelection): Requirement | undefined {
+    const requirement = this.selectedField(selection)?.Prereq;
+    return requirement
+      ? resolveAffReq(
+        requirement,
+        this.currentAffiliation.Protocol.Subskill
+      )
+      : undefined;
   }
 
   get affYear(): Eternal {
-    return [
-      EducationType.Basic, 
-      ...(this.nextEdu ? [EducationType[this.nextEdu.nativeElement.value as keyof typeof EducationType]] : []),
-      ...(this.lastEdu ? [EducationType[this.lastEdu.nativeElement.value as keyof typeof EducationType]] : []) 
-    ].reduce((sofar, current) => (sofar + (this.currentBackground?.[current as EducationType]?.Duration ?? 0)),this.currentStartingYear as number) as Eternal;
+    return (this.currentStartingYear + this.fieldSelections.reduce(
+      (years, selection) => years + (this.currentBackground?.[selection.type]?.Duration ?? 0),
+      0
+    )) as Eternal;
   }
-
 
   EduCitation: Citation = {
     Book: Book.ATimeOfWar,
     Page: 70
-  }
+  };
 
   affChangeCitation: Citation = {
     Book: Book.ATimeOfWar,
     Page: 53
-  }
+  };
 
   Stage = 3;
+
+  get selectedFieldsComplete(): boolean {
+    const fieldExperiences = this.fieldExps?.toArray() ?? [];
+    return this.fieldSelections.length > 0 &&
+      this.fieldSelections[0].type === EducationType.Basic &&
+      this.fieldSelections.every(selection =>
+        selection.field !== undefined &&
+        this.EducationFields[selection.type].includes(selection.field)
+      ) &&
+      fieldExperiences.length === this.fieldSelections.length &&
+      fieldExperiences.every(experience => experience.isComplete);
+  }
+
   get isComplete(): boolean {
-    const check = this.exp?.isComplete && this.rle?.isComplete && this.firstFieldExp?.isComplete && (this.nextEdu?.nativeElement.value !== 'Complete' ? this.secondFieldExp.isComplete : true);
-    if(this.changeAffState === 'off') return check;
+    const check = !!(this.exp?.isComplete && this.rle?.isComplete && this.selectedFieldsComplete);
+    if (this.changeAffState === 'off') return check;
     return (this.newaff?.isComplete ?? false) && check;
   }
 
-  get exAff() : AffiliationInfo[] {
+  get exAff(): AffiliationInfo[] {
     return this.affiliation ? [this.affiliation] : [];
   }
 
   get experience(): Experience[] {
-    return [...this.exp.experience, ...(this.firstFieldExp?.experience ?? []), ...(this.secondFieldExp?.experience ?? []), ...this.rle.experience];
-  }
-
-  get Requirments(): Requirement[] {
     return [
-      ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
-      ...EnumMap(EducationType)
-      .filter((edu: EducationType) => this.educationIndex[edu] !== undefined)
-      .map((edu: EducationType) => { return { index: this.educationIndex[edu]!, edu: edu }})
-      .map(value => this.EducationFields[value.edu][value.index]?.Prereq)
-      .filter((req): req is Requirement => !!req),
-      ...(this.changeAffState === 'on' ? this.newaff?.requirments ?? [] : [])
-    ].map(requirement =>
-      resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill)!);
+      ...(this.exp?.experience ?? []),
+      ...(this.fieldExps?.toArray().flatMap(fieldExp => fieldExp.experience) ?? []),
+      ...(this.rle?.experience ?? [])
+    ];
   }
 
-  get currentBackground(): EducationInfo | undefined {
-    return this.currentBackgroundIndex !== undefined ? this.backgrounds[this.currentBackgroundIndex] : undefined;
+  get Reqs(): Requirement[] {
+    return resolveAffReqs([
+      ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
+      ...this.fieldSelections.flatMap(selection => {
+        const requirement = this.selectedField(selection)?.Prereq;
+        return requirement ? [requirement] : [];
+      }),
+      ...(this.changeAffState === 'on' ? this.newaff?.reqs ?? [] : [])
+    ], this.currentAffiliation.Protocol.Subskill);
+  }
+
+  get currentBackgroundReq(): Requirement | undefined {
+    return this.currentBackground?.Prereq
+      ? resolveAffReq(
+        this.currentBackground.Prereq,
+        this.currentAffiliation.Protocol.Subskill
+      )
+      : undefined;
   }
 
   get currentAffiliation(): AffiliationInfo {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
 
-  private FixExp(exp: Experience): Experience {
-    return resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill);
-  }
-
-  private _fixedBkgExp: Experience[] = [];
+  private _fixedBackgroundExperience: Experience[] = [];
   set fixedBackgroundExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedBkgExp = values.map(exp => this.FixExp(exp));
-    this.ref.detectChanges();  
+    this.ref.markForCheck();
+    this._fixedBackgroundExperience = resolveAffExperiencePlaceholders(
+      values,
+      this.currentAffiliation.Protocol.Subskill
+    );
+    this.ref.detectChanges();
   }
   get fixedBackgroundExperience(): Experience[] {
-    return this._fixedBkgExp;
+    return this._fixedBackgroundExperience;
   }
 
-  private _fixedBasicExp: Experience[] = [];
-  set fixedBasicExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedBasicExp = values.map(exp => this.FixExp(exp));
-    this.ref.detectChanges();  
-  }
-  get fixedBasicExperience(): Experience[] {
-    return this._fixedBasicExp;
-  }
-
-  private _fixedAdvExp: Experience[] = [];
-  set fixedAdvExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedAdvExp = values.map(exp => this.FixExp(exp));
-    this.ref.detectChanges();  
-  }
-  get fixedAdvExperience(): Experience[] {
-    return this._fixedAdvExp;
-  }
-
-  private _fixedSpecExp: Experience[] = [];
-  set fixedSpecExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedSpecExp = values.map(exp => this.FixExp(exp));
-    this.ref.detectChanges();  
-  }
-  get fixedSpecExperience(): Experience[] {
-    return this._fixedSpecExp;
-  }
-
-  private _cache: { [year:number]: EducationInfo[] } = {};
+  private _cache: { [year: number]: EducationInfo[] } = {};
   get backgrounds(): EducationInfo[] {
-    if(isNaN(this.currentStartingYear)) return [];
-    if(this.currentStartingYear === undefined) return [];
-    const backgrounds = this.currentStartingYear in this._cache
-      ? this._cache[this.currentStartingYear]
-      : (this._cache[this.currentStartingYear] = this.educationService.At(this.currentStartingYear));
-    return backgrounds.filter(background =>
-      matchesAffiliationRequirement(
-        background.Prereq,
-        this.affiliation.Name,
-        this.affiliation.IsClanner === true
+    if (!Number.isFinite(this.currentStartingYear)) return [];
+    const year = this.currentStartingYear;
+    const available = year in this._cache
+      ? this._cache[year]
+      : (this._cache[year] = this.educationService.At(year));
+    return available
+      .filter(background =>
+        matchesAffiliationRequirement(
+          background.Prereq,
+          this.affiliation.Name,
+          this.affiliation.IsClanner === true
+        ))
+      .filter(background => !this.previousEducation.some(previous =>
+        previous.Name === background.Name ||
+        (background.Category !== EducationCategory.Officer && previous.Category === background.Category)
       ));
   }
 
-  currentBackgroundIndex?: number;
   subscriptions: Subscription[] = [];
   newaffSubs: Subscription[] = [];
-
-  educationIndex: { [values in EducationType]?: number } = {}
-
-  private currentLanguage?: Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string };
-  get currentLanguageSubskill(): string | undefined {
-    return this.currentLanguage?.Subskill;
-  }
   changeAffState = 'off';
 
-  get subtotal():number {
-    return this.currentBackground ? this.currentBackground.Experience.reduce((a, b) => a+('Pick' in b ? b.Pick.Count : 1)*b.Quantity, 0) : 0;
+  get subtotal(): number {
+    return this.currentBackground
+      ? this.currentBackground.Experience.reduce((total, experience) =>
+        total + ('Pick' in experience ? experience.Pick.Count : 1) * experience.Quantity, 0)
+      : 0;
   }
 
   get EducationLevels(): EducationType[] {
-    if(!this.currentBackground) return [];
-    return EnumMap(EducationType).filter(edu => edu in this.currentBackground!);
+    if (!this.currentBackground) return [];
+    return EnumMap(EducationType).filter((level: EducationType) => this.currentBackground?.[level] !== undefined);
   }
 
   constructor(
     public educationService: EducationService,
-    private ref: ChangeDetectorRef) {
-
-  }
+    private ref: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.subscriptions.push(this.language.subscribe(lang => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.checkForComplete();
     }));
@@ -227,35 +222,30 @@ export class Stage3Component implements OnInit, AfterViewInit, OnDestroy {
 
   currentEndingYear!: Eternal;
   currentStartingYear!: Eternal;
-  ngAfterViewInit(): void {
 
-    this.subscriptions.push(this.exp.choice.subscribe(_ => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.exp.completed.subscribe(() => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.rle.changed.subscribe(() => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.rle.complete.subscribe(_ => {
-      this.checkForComplete();
-    }));
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes['previousEducation'] &&
+      this.currentBackground &&
+      !this.backgrounds.some(background => background.Name === this.currentBackground?.Name)
+    ) {
+      this.currentBackgroundChanged(undefined);
+    }
   }
+
   ngOnDestroy(): void {
-    [...this.subscriptions, ...this.newaffSubs].forEach(sub => sub.unsubscribe());
+    [...this.subscriptions, ...this.newaffSubs].forEach(subscription => subscription.unsubscribe());
   }
 
-  hasHideButton: boolean = false;
-  visible: boolean = true;
+  hasHideButton = false;
+  visible = true;
   toggleVisibility(newState: boolean): void {
     this.visible = newState;
   }
 
-  checkForComplete() {
-    this.ref.detectChanges();  
+  checkForComplete(): void {
+    this.ref.detectChanges();
     if (this.isComplete) {
-      //this should probaly emit all the completed info
       this.complete.emit(this.experience);
       this.affYearChanged.next(this.affYear);
       this.hasHideButton = true;
@@ -263,109 +253,106 @@ export class Stage3Component implements OnInit, AfterViewInit, OnDestroy {
       this.hasHideButton = false;
       this.changed.emit();
     }
-    this.ref.markForCheck();  
+    this.ref.markForCheck();
   }
 
-  currentBackgroundChanged(_: Event) {
-    this.backgroundChanged.emit(this.currentBackground);
-    this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-    
-    [this.lastEdu, this.nextEdu, this.basic].filter(edu => edu).forEach(edu => edu.nativeElement.selectedIndex === 0);
-    this.update(EducationType.Basic);
+  currentBackgroundChanged(background: EducationInfo | undefined): void {
+    this.currentBackground = background;
+    this.fieldSelections = background ? [{ type: EducationType.Basic }] : [];
+    this.backgroundChanged.emit(background);
+    this.fixedBackgroundExperience = background?.Experience ?? [];
+    this.affYearChanged.next(this.affYear);
+    this.checkForComplete();
   }
 
-  EduChanged(_:Event, selected: string, level: EducationType) {
-    const eduType: EducationType = EducationType[selected as keyof typeof EducationType]
+  selectedField(selection: FieldSelection): SkillField | undefined {
+    return selection.field;
+  }
 
-    this.backgroundChanged.emit(this.currentBackground);
-    const newexp = this.EducationFields[eduType][this.educationIndex[level]!].Skills
-      .map(skill => { return <Experience>{ ...skill, Quantity: 30 }});
-    switch(level) {
-      case EducationType.Basic:
-        this.fixedBasicExperience = newexp;
-        break;
-      case EducationType.Advanced:
-        this.fixedAdvExperience = newexp;
-        break;
-      case EducationType.Special:
-        this.fixedSpecExperience = newexp;
-        break
+  fieldExperience(selection: FieldSelection): Experience[] {
+    return this.selectedField(selection)?.Skills.map(skill => {
+      if ('Or' in skill) return { Or: skill.Or, Quantity: 30 };
+      if ('Pick' in skill) return { Pick: skill.Pick, Quantity: 30 };
+      return { ...skill, Quantity: 30 };
+    }) ?? [];
+  }
+
+  fieldAlreadySelected(field: SkillField, selection: FieldSelection): boolean {
+    return this.fieldSelections.some(other =>
+      other !== selection && this.selectedField(other)?.Name === field.Name
+    );
+  }
+
+  fieldSelectionChanged(): void {
+    this.affYearChanged.next(this.affYear);
+    this.checkForComplete();
+  }
+
+  canAddField(type: EducationType): boolean {
+    if (
+      !this.currentBackground ||
+      this.fieldSelections.length >= 3 ||
+      type === EducationType.Basic ||
+      this.currentBackground[type] === undefined
+    ) return false;
+    if (
+      type === EducationType.Special &&
+      !this.fieldSelections.some(selection => selection.type === EducationType.Advanced)
+    ) return false;
+    const hasUnusedField = this.EducationFields[type].some(field =>
+      !this.fieldSelections.some(selection => this.selectedField(selection)?.Name === field.Name)
+    );
+    return hasUnusedField && this.affYear + (this.currentBackground[type]?.Duration ?? 0) <= this.currentEndingYear;
+  }
+
+  addField(type: EducationType): void {
+    if (!this.canAddField(type) || !this.selectedFieldsComplete) return;
+    this.fieldSelections = [...this.fieldSelections, { type }];
+    this.affYearChanged.next(this.affYear);
+    this.ref.detectChanges();
+    this.checkForComplete();
+  }
+
+  removeField(selection: FieldSelection): void {
+    if (this.fieldSelections[0] === selection) return;
+    this.fieldSelections = this.fieldSelections.filter(field => field !== selection);
+    if (!this.fieldSelections.some(field => field.type === EducationType.Advanced)) {
+      this.fieldSelections = this.fieldSelections.filter(field => field.type !== EducationType.Special);
     }
-
-    this.checkForComplete(); 
+    this.affYearChanged.next(this.affYear);
+    this.ref.detectChanges();
+    this.checkForComplete();
   }
 
-  changeAffChanged(_: Event) {
-    switch(this.changeAffState) {
-      case 'off':
-        this.changeAffState = 'on';
-        break;
-      case 'on':
-      default:
-        this.changeAffState = 'off';
-        break;
-    }
-    this.ref.detectChanges();  
-    switch(this.changeAffState) {
-      case 'on':
-        this.newaffSubs.push(this.newaff.changed.subscribe(_ => {
-          this.checkForComplete();
-        }));
-        this.newaffSubs.push(this.newaff.complete.subscribe(() => {
-          this.affiliationChanged.emit(this.newaff.currentAffiliation);
-          this.checkForComplete();
-        }));
-        this.newaffSubs.push(this.newaff.affiliationChanged.subscribe((_) => {
-          this.checkForComplete();
-        }));
-        break;
-      case 'off':
-      default:
-        this.newaffSubs.forEach(sub => sub.unsubscribe());
-        break;
-    }
-    this.ref.markForCheck();  
+  fieldDuration(type: EducationType): number {
+    return this.currentBackground?.[type]?.Duration ?? 0;
   }
 
-  eduLvl(lvl: number | EducationType) : string {
-    return EducationType[lvl].toString();
+  fieldSubtotal(selection: FieldSelection): number {
+    return this.fieldExperience(selection).reduce((total, experience) => total + experience.Quantity, 0);
   }
 
-  asEduLvl(lvl: number ) : EducationType {
-    return lvl;
-  }
-
-  excludeEduOpt(fields: SkillField[], toExclude: SkillField): SkillField[] {
-    return fields.filter(field => field.Name !== (toExclude?.Name ?? ''));
-  }
-
-  update(host: EducationType){
-    const spec = () => {
-      this.educationIndex[EducationType.Special] = undefined;
-      this.fixedSpecExperience = [];
-    }
-    const adv = () => {
-      this.educationIndex[EducationType.Advanced] = undefined;
-      this.fixedAdvExperience = [];
-      spec();
-    }
-    const basic = () => {
-      this.educationIndex[EducationType.Basic] = undefined;
-      this.fixedBasicExperience = [];
-      adv();
+  changeAffChanged(_: Event): void {
+    this.changeAffState = this.changeAffState === 'off' ? 'on' : 'off';
+    this.ref.detectChanges();
+    if (this.changeAffState === 'on') {
+      this.newaffSubs.push(this.newaff.changed.subscribe(() => {
+        this.checkForComplete();
+      }));
+      this.newaffSubs.push(this.newaff.complete.subscribe(() => {
+        this.affiliationChanged.emit(this.newaff.currentAffiliation);
+        this.checkForComplete();
+      }));
+      this.newaffSubs.push(this.newaff.affiliationChanged.subscribe(() => {
+        this.checkForComplete();
+      }));
+    } else {
+      this.newaffSubs.forEach(subscription => subscription.unsubscribe());
     }
     this.ref.markForCheck();
-    switch(host) {
-      case EducationType.Special:
-        spec();
-        break;
-      case EducationType.Advanced:
-        adv();
-        break;
-      case EducationType.Basic:
-        basic();
-        break;
-    }
-    this.ref.detectChanges();  
+  }
+
+  eduLvl(level: EducationType): string {
+    return EducationType[level].toString();
   }
 }

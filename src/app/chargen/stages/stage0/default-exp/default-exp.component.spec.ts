@@ -53,18 +53,6 @@ describe('DefaultExpComponent', () => {
     expect(component.defaultExperience).toHaveLength(10);
   });
 
-  it('requires a positive starting level in each attribute', () => {
-    expect(component.defaultRequirment).toHaveLength(EnumMap(Attribute).length);
-    EnumMap(Attribute).forEach(attribute => {
-      expect(component.defaultRequirment).toContainEqual({
-        Kind: Statistic.Attribute,
-        Attribute: attribute,
-        Op: '>',
-        Level: 0
-      });
-    });
-  });
-
   it('renders the experience entries and citation', () => {
     const listItems = Array.from(
       fixture.nativeElement.querySelectorAll('li') as NodeListOf<HTMLLIElement>

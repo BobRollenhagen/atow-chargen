@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { Experience, Skill, Stat, Statistic, Trait } from '../common';
+import { Experience, OpenSubskills, Skill, Stat, Statistic, Trait } from '../common';
 
 @Component({
     selector: 'app-star-exp',
@@ -56,9 +56,10 @@ export class StarExpComponent {
     }
   }
 
-  get skill(): (Stat & { Kind: Statistic.Skill }) | undefined {
+  get skill(): Extract<Stat, { Kind: Statistic.Skill; Skill: OpenSubskills }> | undefined {
     if ('Or' in this.exp || 'Pick' in this.exp || 'Set' in this.exp || 'If' in this.exp) return undefined;
     if (this.exp.Kind !== Statistic.Skill) return undefined;
+    if (!this.isFreeformSubskillSkill(this.exp.Skill) || !('Subskill' in this.exp)) return undefined;
     return {...this.exp};
   }
 
@@ -76,6 +77,22 @@ export class StarExpComponent {
 
   }
 
+  private isFreeformSubskillSkill(skill: Skill): skill is OpenSubskills {
+    switch (skill) {
+      case Skill.Language:
+      case Skill.Career:
+      case Skill.Protocol:
+      case Skill.Streetwise:
+      case Skill.Survival:
+      case Skill.Art:
+      case Skill.Interest:
+      case Skill.Science:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   compulsionBlur(e: Event) {
     if ('Or' in this.exp || 'Pick' in this.exp || 'Set' in this.exp || 'If' in this.exp) return;
     if (this.exp.Kind !== Statistic.Trait) return;
@@ -89,12 +106,12 @@ export class StarExpComponent {
   }
 
   subskillBlur(e: Event) {
-    if ('Or' in this.exp || 'Pick' in this.exp || 'Set' in this.exp || 'If' in this.exp) return;
-    if (this.exp.Kind !== Statistic.Skill) return;
+    const skill = this.skill;
+    if (!skill) return;
 
     this.onBlur({
       Kind: Statistic.Skill,
-      Skill: this.exp.Skill,
+      Skill: skill.Skill,
       Subskill: this.subskill.nativeElement.value.replace(/(.+)/, 'Substring' in this.exp && this.exp.Substring instanceof RegExp ? this.exp.Substring.source : '$1'),
       Quantity: this.exp.Quantity
     })

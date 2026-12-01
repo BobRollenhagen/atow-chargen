@@ -42,19 +42,19 @@ export class BackgroundsService {
       ]}, Quantity: quantity }
     }
 
-    const bornMercenaryBratBaseRequirements: Requirement[] = [
+    const bornMercenaryBratBaseReqs: Requirement[] = [
       { Affiliation: 'Independent/Mercenary' },
       { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Op: '>=', Level: 4 },
       { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 4 },
       { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 }
     ];
-    const bornMercenaryBratEdgeRequirement: Requirement = {
+    const bornMercenaryBratEdgeReq: Requirement = {
       Kind: Statistic.Attribute, Attribute: Attribute.Edge, Op: '>=', Level: 4
     };
-    const bornMercenaryBratPrerequisites = (requiresEdge: boolean): Requirement => ({
+    const bornMercenaryBratPrereqs = (requiresEdge: boolean): Requirement => ({
       And: [
-        ...bornMercenaryBratBaseRequirements,
-        ...(requiresEdge ? [bornMercenaryBratEdgeRequirement] : [])
+        ...bornMercenaryBratBaseReqs,
+        ...(requiresEdge ? [bornMercenaryBratEdgeReq] : [])
       ]
     });
     const bornMercenaryBratExperience = (reputation: number): Experience[] => [
@@ -78,23 +78,23 @@ export class BackgroundsService {
     ];
     const bornMercenaryBrat = new Background(2398, {
       Name: 'Born Mercenary Brat',
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 245,
       Experience: bornMercenaryBratExperience(-75),
       Duration: 10,
       Citation: { Book: Book.EraReport3145, Page: 192 }
     }).update(2700, {
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 220,
       Experience: bornMercenaryBratExperience(-100),
       Citation: { Book: Book.EraReport2750, Page: 158 }
     }).update(2771, {
-      Prereq: bornMercenaryBratPrerequisites(true),
+      Prereq: bornMercenaryBratPrereqs(true),
       Cost: 245,
       Experience: bornMercenaryBratExperience(-75),
       Citation: { Book: Book.EraReport3145, Page: 192 }
     }).update(3132, {
-      Prereq: bornMercenaryBratPrerequisites(false),
+      Prereq: bornMercenaryBratPrereqs(false),
       Cost: 270,
       Experience: bornMercenaryBratExperience(-50),
       Citation: { Book: Book.ATimeOfWar, Page: 65 }
@@ -766,7 +766,7 @@ export class BackgroundsService {
       Page: page,
       Notes: ['Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites.']
     });
-    const phenotypeRequirement = (phenotype: Phenotype): Requirement => ({
+    const phenotypeReq = (phenotype: Phenotype): Requirement => ({
       Kind: Statistic.Trait,
       Trait: Trait.Phenotype,
       Phenotype: phenotype,
@@ -785,7 +785,7 @@ export class BackgroundsService {
     const truebornAerospaceOption: BackgroundOption = {
       Name: 'Aerospace',
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Aerospace),
+        phenotypeReq(Phenotype.Aerospace),
         { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 }
@@ -804,7 +804,7 @@ export class BackgroundsService {
     const truebornElementalOption: BackgroundOption = {
       Name: 'Elemental',
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Elemental),
+        phenotypeReq(Phenotype.Elemental),
         { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 5 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 3 },
@@ -820,7 +820,7 @@ export class BackgroundsService {
     const truebornAdvancedElementalOption: BackgroundOption = {
       Name: 'Elemental (Advanced)',
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.Elemental),
+        phenotypeReq(Phenotype.Elemental),
         { Or: [{ Affiliation: 'Clan Ghost Bear' }, { Affiliation: "Clan Hell's Horses" }] },
         { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 6 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 4 },
@@ -844,7 +844,7 @@ export class BackgroundsService {
     const truebornMechWarriorOption: BackgroundOption = {
       Name: 'MechWarrior',
       Prereq: { And: [
-        phenotypeRequirement(Phenotype.MechWarrior),
+        phenotypeReq(Phenotype.MechWarrior),
         { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 4 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
         { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 4 },
@@ -1030,9 +1030,9 @@ export class BackgroundsService {
         Prereq: { And: [
           { IsClanner: true },
           { Or: [
-            phenotypeRequirement(Phenotype.Aerospace),
-            phenotypeRequirement(Phenotype.Elemental),
-            phenotypeRequirement(Phenotype.MechWarrior)
+            phenotypeReq(Phenotype.Aerospace),
+            phenotypeReq(Phenotype.Elemental),
+            phenotypeReq(Phenotype.MechWarrior)
           ] },
           { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 3 },
           { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 4 },
@@ -1063,7 +1063,7 @@ export class BackgroundsService {
           {
             Name: 'Aerospace',
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 }
@@ -1082,7 +1082,7 @@ export class BackgroundsService {
           {
             Name: 'Elemental',
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Elemental),
+              phenotypeReq(Phenotype.Elemental),
               { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 5 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 3 },
@@ -1098,7 +1098,7 @@ export class BackgroundsService {
           {
             Name: 'Elemental (Advanced)',
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Elemental),
+              phenotypeReq(Phenotype.Elemental),
               { Or: [{ Affiliation: 'Clan Ghost Bear' }, { Affiliation: "Clan Hell's Horses" }] },
               { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 6 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 4 },
@@ -1122,7 +1122,7 @@ export class BackgroundsService {
           {
             Name: 'MechWarrior',
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.MechWarrior),
+              phenotypeReq(Phenotype.MechWarrior),
               { Kind: Statistic.Attribute, Attribute: Attribute.Body, Op: '>=', Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 4 },
@@ -1142,7 +1142,7 @@ export class BackgroundsService {
             Name: 'ProtoMech',
             Cost: 1500,
             Prereq: { And: [
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 },
@@ -1167,7 +1167,7 @@ export class BackgroundsService {
             Cost: 1500,
             Prereq: { And: [
               { Affiliation: 'Clan Blood Spirit' },
-              phenotypeRequirement(Phenotype.Aerospace),
+              phenotypeReq(Phenotype.Aerospace),
               { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 4 },
               { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 },

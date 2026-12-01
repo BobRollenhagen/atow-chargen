@@ -99,7 +99,7 @@
     white-space: normal;
 }
 
-.requirements {
+.reqs {
     flex: 1 0 auto;
     width: calc(100% + 20px);
     margin-inline: -10px;
@@ -130,13 +130,13 @@
     }
 }
 
-.requirement-toggle {
+.req-toggle {
     width: 100%;
     box-sizing: border-box;
     padding-inline: 10px;
 }
 
-app-requirement-display.requirement-item {
+app-requirement-display.req-item {
     display: block;
     width: 100%;
     box-sizing: border-box;
@@ -161,7 +161,7 @@ app-requirement-display.requirement-item {
         overflow: visible;
     }
 
-    .requirements {
+    .reqs {
         flex: 0 0 auto;
     }
 

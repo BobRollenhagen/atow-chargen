@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppModule } from '../../app.module';
 import { Attribute, Statistic } from '../common';
-import { RequirementDisplayComponent } from './requirement-display.component';
+import { ReqDisplayComponent } from './requirement-display.component';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-describe('RequirementDisplayComponent', () => {
-  let component: RequirementDisplayComponent;
-  let fixture: ComponentFixture<RequirementDisplayComponent>;
+describe('ReqDisplayComponent', () => {
+  let component: ReqDisplayComponent;
+  let fixture: ComponentFixture<ReqDisplayComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [AppModule] });
-    fixture = TestBed.createComponent(RequirementDisplayComponent);
+    fixture = TestBed.createComponent(ReqDisplayComponent);
     component = fixture.componentInstance;
   });
 

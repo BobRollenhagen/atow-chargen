@@ -7,8 +7,12 @@ import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
 import { BackgroundsService } from '../../../background/backgrounds.service';
-import { matchesAffiliationRequirement } from '../../../utils/requirements';
-import { resolveExperienceListSubskills, resolveExperienceSubskills, resolveRequirementSubskills } from '../../../utils/affiliation-placeholders';
+import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
+import {
+  resolveAffExperiencePlaceholders,
+  resolveAffReq,
+  resolveAffReqs
+} from '../../../utils/aff-placeholder';
 
 
 @Component({
@@ -78,17 +82,34 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
 
   get affiliationExperience(): Experience[] {
     return this.changeAffState === 'off'
-      ? resolveExperienceListSubskills(this.affiliation.Experience, this.currentAffiliation, this.currentLanguageSubskill)
+      ? this.affiliation.Experience
       : this.newaff?.experience ?? [];
   }
 
-  get Requirments(): Requirement[] {
-    return [
+  get Reqs(): Requirement[] {
+    return resolveAffReqs([
       ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
       ...(this.currengBackgroundOption?.Prereq ? [this.currengBackgroundOption.Prereq] : []),
-      ...(this.changeAffState === 'on' ? this.newaff?.requirments ?? [] : [])
-    ].map(requirement =>
-      resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill)!);
+      ...(this.changeAffState === 'on' ? this.newaff?.reqs ?? [] : [])
+    ], this.currentAffiliation.Protocol.Subskill);
+  }
+
+  get currentBackgroundReq(): Requirement | undefined {
+    return this.currentBackground?.Prereq
+      ? resolveAffReq(
+        this.currentBackground.Prereq,
+        this.currentAffiliation.Protocol.Subskill
+      )
+      : undefined;
+  }
+
+  get currentBackgroundOptionReq(): Requirement | undefined {
+    return this.currengBackgroundOption?.Prereq
+      ? resolveAffReq(
+        this.currengBackgroundOption.Prereq,
+        this.currentAffiliation.Protocol.Subskill
+      )
+      : undefined;
   }
 
   currentBackgroundIndex?: number;
@@ -131,15 +152,6 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   get currentAffiliation(): AffiliationInfo {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
-  private currentLanguage?: Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string };
-  get currentLanguageSubskill(): string | undefined {
-    return this.currentLanguage?.Subskill;
-  }
-
-  private FixExp(exp: Experience): Experience {
-    return resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill);
-  }
-
   get subtotal():number {
     return this.currentBackground ? this.currentBackground.Experience.reduce((a, b) => a+('Pick' in b ? b.Pick.Count : 1)*b.Quantity, 0) : 0;
   }
@@ -151,8 +163,11 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
 
   private _fixedOptExp: Experience[] = [];
   set fixedOptionExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedOptExp = values.map(exp => this.FixExp(exp));
+    this.ref.markForCheck();
+    this._fixedOptExp = resolveAffExperiencePlaceholders(
+      values,
+      this.currentAffiliation.Protocol.Subskill
+    );
     this.ref.detectChanges();  
   }
   get fixedOptionExperience(): Experience[] {
@@ -161,8 +176,11 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
 
   private _fixedBkgExp: Experience[] = [];
   set fixedBackgroundExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedBkgExp = values.map(exp => this.FixExp(exp));
+    this.ref.markForCheck();
+    this._fixedBkgExp = resolveAffExperiencePlaceholders(
+      values,
+      this.currentAffiliation.Protocol.Subskill
+    );
     this.ref.detectChanges();  
   }
   get fixedBackgroundExperience(): Experience[] {
@@ -225,8 +243,7 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   }
 
   ngOnInit(): void {
-    this.subscriptions.push(this.language.subscribe(lang => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
       this.checkForComplete();

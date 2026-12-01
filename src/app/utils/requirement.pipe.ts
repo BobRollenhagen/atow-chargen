@@ -1,14 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { EducationType } from '../education/education';
 import { Requirement } from './common';
-import { requirementGroupLabel } from './requirements';
+import { requirementGroupLabel } from './reqs/requirements';
 import { StatPipe } from './stat.pipe';
 
 @Pipe({
   name: 'requirement',
   standalone: false
 })
-export class RequirementPipe implements PipeTransform {
+export class ReqPipe implements PipeTransform {
   private readonly statPipe = new StatPipe();
 
   transform(requirement: Requirement, part?: 'label' | 'operator'): string {
@@ -34,6 +34,12 @@ export class RequirementPipe implements PipeTransform {
         .join('\n');
       return `${requirementGroupLabel(requirement)}\n${options}`;
     }
+    if ('If' in requirement) {
+      const condition = requirement.If.map(value => this.transform(value)).join(' and ');
+      const outcome = requirement.Then.map(value => this.transform(value)).join(' and ');
+      const alternative = requirement.Else?.map(value => this.transform(value)).join(' and ');
+      return `If ${condition}, then ${outcome}${alternative ? `; otherwise ${alternative}` : ''}`;
+    }
     if ('Stage' in requirement) return `Stage ${requirement.Stage}: ${requirement.Name}`;
     if ('Field' in requirement) {
       if (typeof requirement.Field === 'string') return `Field: ${requirement.Field}`;
@@ -42,6 +48,8 @@ export class RequirementPipe implements PipeTransform {
       return `${level} field${count}`;
     }
     if ('Affiliation' in requirement) return `Affiliation: ${requirement.Affiliation}`;
+    if ('Subaffiliation' in requirement) return `Sub-affiliation: ${requirement.Subaffiliation}`;
+    if ('Residence' in requirement) return `Resident of ${requirement.Residence}`;
     if ('IsClanner' in requirement) {
       return requirement.IsClanner ? 'Requires a Clan affiliation' : 'Requires a non-Clan affiliation';
     }

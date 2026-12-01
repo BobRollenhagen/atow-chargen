@@ -7,8 +7,12 @@ import { Archtype, Book, Citation, Eternal, Experience, Requirement, Skill, Stat
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
-import { matchesAffiliationRequirement } from '../../../utils/requirements';
-import { resolveExperienceListSubskills, resolveExperienceSubskills, resolveRequirementSubskills } from '../../../utils/affiliation-placeholders';
+import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
+import {
+  resolveAffExperiencePlaceholders,
+  resolveAffReq,
+  resolveAffReqs
+} from '../../../utils/aff-placeholder';
 
 @Component({
     selector: 'app-stage1',
@@ -66,21 +70,27 @@ export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get affiliationExperience(): Experience[] {
-    return this.changeAffState === 'off'
-      ? resolveExperienceListSubskills(this.startingAffiliation.Experience, this.currentAffiliation, this.currentLanguageSubskill)
-      : this.newaff.experience
+    return this.changeAffState === 'off' ? this.startingAffiliation.Experience : this.newaff.experience
   }
 
-  get requirments(): Requirement[] {
-    return [
+  get reqs(): Requirement[] {
+    return resolveAffReqs([
       ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
-      ...this.affiliationRequirments
-    ].map(requirement =>
-      resolveRequirementSubskills(requirement, this.currentAffiliation, this.currentLanguageSubskill)!);
+      ...this.affReqs
+    ], this.currentAffiliation.Protocol.Subskill);
   }
 
-  get affiliationRequirments(): Requirement[] {
-    return this.changeAffState === 'off' ? [] : this.newaff.requirments;
+  get currentBackgroundReq(): Requirement | undefined {
+    return this.currentBackground?.Prereq
+      ? resolveAffReq(
+        this.currentBackground.Prereq,
+        this.currentAffiliation.Protocol.Subskill
+      )
+      : undefined;
+  }
+
+  get affReqs(): Requirement[] {
+    return this.changeAffState === 'off' ? [] : this.newaff.reqs;
   }
 
   get exAff() : AffiliationInfo[] {
@@ -104,9 +114,11 @@ export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
 
   private _fixedBkgExp: Experience[] = [];
   set fixedBackgroundExperience(values: Experience[]) {
-    this.ref.markForCheck();  
-    this._fixedBkgExp = values.map(exp =>
-      resolveExperienceSubskills(exp, this.currentAffiliation, this.currentLanguageSubskill));
+    this.ref.markForCheck();
+    this._fixedBkgExp = resolveAffExperiencePlaceholders(
+      values,
+      this.currentAffiliation.Protocol.Subskill
+    );
     this.ref.detectChanges();  
   }
   get fixedBackgroundExperience(): Experience[] {
@@ -150,11 +162,6 @@ export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
     }));
   }
 
-  private currentLanguage?: Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string };
-  get currentLanguageSubskill(): string | undefined {
-    return this.currentLanguage?.Subskill;
-  }
-
   ngAfterViewInit(): void {
     this.subscriptions.push(this.exp.choice.subscribe(_ => {
       this.checkForComplete();
@@ -168,8 +175,7 @@ export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(this.rle.complete.subscribe(_ => {
       this.checkForComplete();
     }));
-    this.subscriptions.push(this.language.subscribe(lang => {
-      this.currentLanguage = lang;
+    this.subscriptions.push(this.language.subscribe(() => {
       this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
       this.checkForComplete();
     }));

@@ -1,16 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReplaySubject } from 'rxjs';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { Stage3Component } from './stage3.component';
 import { AppModule } from '../../../app.module';
-import { ReplaySubject } from 'rxjs';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
+import { EducationCategory, EducationType } from '../../../education/education';
 import { EducationInfo, EducationService } from '../../../education/education.service';
-import { EducationType } from '../../../education/education';
 import { SkillField } from '../../../education/field';
 import { RngService } from '../../../utils/rng.service';
-import { Archtype, Attribute, Book, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
-
-import { beforeEach, describe, expect, it } from 'vitest';
+import { Archtype, Attribute, Book, Eternal, Experience, Requirement, Skill, Statistic, Trait } from '../../../utils/common';
 
 describe('Stage3Component', () => {
   let component: Stage3Component;
@@ -22,6 +21,8 @@ describe('Stage3Component', () => {
   let education: EducationInfo;
   let basicField: SkillField;
   let secondBasicField: SkillField;
+  let advancedField: SkillField;
+  let specialField: SkillField;
 
   const select = (selector: string, index: number) => {
     const element = fixture.nativeElement.querySelector(selector) as HTMLSelectElement;
@@ -31,16 +32,17 @@ describe('Stage3Component', () => {
   };
 
   const selectBackground = () => select('#bkg', 1);
+  const selectBasicField = () => select('#field-0', 1);
 
   beforeEach(() => {
     const citation = { Book: Book.ATimeOfWar, Page: 1 as const };
-    const backgroundRequirement: Requirement = {
+    const backgroundReq: Requirement = {
       Kind: Statistic.Attribute,
       Attribute: Attribute.Strength,
       Op: '>=',
       Level: 3
     };
-    const fieldRequirement: Requirement = {
+    const fieldReq: Requirement = {
       Kind: Statistic.Skill,
       Skill: Skill.Acting,
       Op: '>=',
@@ -48,18 +50,18 @@ describe('Stage3Component', () => {
     };
     basicField = {
       Name: 'Basic field A',
-      Prereq: fieldRequirement,
+      Prereq: fieldReq,
       Skills: [{ Kind: Statistic.Skill, Skill: Skill.Acting }]
     };
     secondBasicField = {
       Name: 'Basic field B',
       Skills: [{ Kind: Statistic.Skill, Skill: Skill.Artillery }]
     };
-    const advancedField: SkillField = {
+    advancedField = {
       Name: 'Advanced field',
       Skills: [{ Kind: Statistic.Skill, Skill: Skill.Administration }]
     };
-    const specialField: SkillField = {
+    specialField = {
       Name: 'Special field',
       Skills: [{ Kind: Statistic.Skill, Skill: Skill.Archery }]
     };
@@ -79,6 +81,7 @@ describe('Stage3Component', () => {
     };
     education = {
       Name: 'Test education',
+      Category: EducationCategory.Civilian,
       Cost: 100,
       Experience: [
         { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 10 },
@@ -86,7 +89,7 @@ describe('Stage3Component', () => {
         { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Quantity: 15 },
         { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '!', Quantity: 20 }
       ],
-      Prereq: backgroundRequirement,
+      Prereq: backgroundReq,
       Citation: citation,
       [EducationType.Basic]: { Duration: 2, Options: [basicField, secondBasicField] },
       [EducationType.Advanced]: { Duration: 3, Options: [advancedField] },
@@ -111,29 +114,25 @@ describe('Stage3Component', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('creates and loads education backgrounds for the initialized starting year', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('loads education backgrounds for the initialized starting year', () => {
     expect(component.currentStartingYear).toBe(3050);
     expect(component.currentEndingYear).toBe(3060);
     expect(component.backgrounds).toEqual([education]);
   });
 
-  it('filters education backgrounds and fields by the current affiliation', () => {
+  it('filters education backgrounds and fields by the current aff', () => {
     const clanField: SkillField = {
       Name: 'Clan field',
       Prereq: { IsClanner: true },
       Skills: [{ Kind: Statistic.Skill, Skill: Skill.Administration }]
     };
-    education[EducationType.Basic]!.Options.push(clanField);
+    education[EducationType.Basic]?.Options.push(clanField);
 
     selectBackground();
     expect(component.EducationFields[EducationType.Basic]).not.toContain(clanField);
 
     affiliation.IsClanner = true;
-
     expect(component.EducationFields[EducationType.Basic]).toContain(clanField);
 
     education.Prereq = { IsClanner: true };
@@ -143,29 +142,42 @@ describe('Stage3Component', () => {
     expect(component.backgrounds).toEqual([]);
   });
 
-  it('updates the selected education, subtotal, and backgroundChanged output', () => {
+  it('excludes previously used school categories but not Officer Training', () => {
+    component.previousEducation = [{ ...education, Name: 'Earlier civilian school' }];
+    expect(component.backgrounds).toEqual([]);
+
+    education.Category = EducationCategory.Officer;
+    expect(component.backgrounds).toEqual([education]);
+
+    component.previousEducation = [{ ...education, Name: 'Earlier officer school' }];
+    expect(component.backgrounds).toEqual([education]);
+    component.previousEducation = [{ ...education }];
+    expect(component.backgrounds).toEqual([]);
+  });
+
+  it('keeps unmet numeric prerequisites informational and reports them', () => {
     let changedEducation: EducationInfo | undefined;
     component.backgroundChanged.subscribe(value => changedEducation = value);
-
     selectBackground();
 
     expect(component.currentBackground).toBe(education);
     expect(component.subtotal).toBe(55);
-    expect(component.EducationFields[EducationType.Basic]).toEqual([basicField, secondBasicField]);
     expect(changedEducation).toBe(education);
+    expect(component.Reqs).toEqual([education.Prereq]);
   });
 
-  it('allocates 30 experience per selected field skill and reports its prerequisite', () => {
+  it('allocates 30 experience per selected field skill and reports its prerequisite first', () => {
     selectBackground();
-    select('#lvl-1', 1);
+    selectBasicField();
+    const selection = component.fieldSelections[0];
 
-    expect(component.fixedBasicExperience).toEqual([
+    expect(component.fieldExperience(selection)).toEqual([
       { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 30 }
     ]);
-    expect(component.Requirments).toEqual([education.Prereq, basicField.Prereq]);
-    expect(component.selectedFieldRequirement(EducationType.Basic, EducationType.Basic)).toEqual(basicField.Prereq);
-    expect(component.excludeEduOpt(component.EducationFields[EducationType.Basic], basicField))
-      .toEqual([secondBasicField]);
+    expect(component.Reqs).toEqual([education.Prereq, basicField.Prereq]);
+    expect(component.selectedFieldReq(selection)).toEqual(basicField.Prereq);
+    expect(component.fieldAlreadySelected(basicField, selection)).toBe(false);
+    expect(component.fieldAlreadySelected(basicField, { type: EducationType.Basic })).toBe(true);
 
     const requirementElements = fixture.nativeElement.querySelectorAll('.requirement-display:not(.nested)') as NodeListOf<HTMLElement>;
     const experienceElements = fixture.nativeElement.querySelectorAll('app-exp') as NodeListOf<HTMLElement>;
@@ -173,58 +185,42 @@ describe('Stage3Component', () => {
     expect(requirementElements[1].compareDocumentPosition(experienceElements[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('clears dependent education selections and allocations when an earlier level changes', () => {
+  it('allows Advanced and then Special fields, includes third-field XP, and counts all field durations', () => {
     selectBackground();
-    component.educationIndex = {
-      [EducationType.Basic]: 0,
-      [EducationType.Advanced]: 0,
-      [EducationType.Special]: 0
-    };
-    component.fixedBasicExperience = [{ Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 30 }];
-    component.fixedAdvExperience = [{ Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 30 }];
-    component.fixedSpecExperience = [{ Kind: Statistic.Skill, Skill: Skill.Archery, Quantity: 30 }];
-
-    component.update(EducationType.Advanced);
-
-    expect(component.educationIndex[EducationType.Basic]).toBe(0);
-    expect(component.educationIndex[EducationType.Advanced]).toBeUndefined();
-    expect(component.educationIndex[EducationType.Special]).toBeUndefined();
-    expect(component.fixedAdvExperience).toEqual([]);
-    expect(component.fixedSpecExperience).toEqual([]);
-
-    component.educationIndex[EducationType.Advanced] = 0;
-    component.educationIndex[EducationType.Special] = 0;
-    component.update(EducationType.Basic);
-
-    expect(component.educationIndex[EducationType.Basic]).toBeUndefined();
-    expect(component.educationIndex[EducationType.Advanced]).toBeUndefined();
-    expect(component.educationIndex[EducationType.Special]).toBeUndefined();
-    expect(component.fixedBasicExperience).toEqual([]);
-    expect(component.fixedAdvExperience).toEqual([]);
-    expect(component.fixedSpecExperience).toEqual([]);
-  });
-
-  it('calculates affiliation year from selected education durations', () => {
-    selectBackground();
-    select('#lvl-1', 1);
-
     expect(component.affYear).toBe(3052);
-    select('#nextEdu', 2);
+    expect(component.canAddField(EducationType.Special)).toBe(false);
+
+    selectBasicField();
+    expect(component.canAddField(EducationType.Advanced)).toBe(true);
+    component.addField(EducationType.Advanced);
+    fixture.detectChanges();
+    select('#field-1', 1);
+
     expect(component.affYear).toBe(3055);
+    expect(component.canAddField(EducationType.Special)).toBe(true);
+    component.addField(EducationType.Special);
+    fixture.detectChanges();
+    select('#field-2', 1);
+
+    expect(component.fieldSelections).toHaveLength(3);
+    expect(component.affYear).toBe(3056);
+    expect(component.experience).toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.Archery,
+      Quantity: 30
+    });
   });
 
-  it('disables next education options that would exceed the ending year', () => {
+  it('does not allow a field when its duration exceeds the ending year', () => {
     endingYear.next(3053 as Eternal);
     fixture.detectChanges();
     selectBackground();
-    select('#lvl-1', 1);
+    selectBasicField();
 
-    const advancedOption = (fixture.nativeElement.querySelector('#nextEdu') as HTMLSelectElement).options[2];
-    expect(advancedOption.textContent?.trim()).toBe('Advanced');
-    expect(advancedOption.disabled).toBe(true);
+    expect(component.canAddField(EducationType.Advanced)).toBe(false);
   });
 
-  it('resolves protocol and language placeholders from the affiliation and language inputs', () => {
+  it('resolves subselection placeholders to the current aff', () => {
     selectBackground();
 
     expect(component.fixedBackgroundExperience).toContainEqual({
@@ -236,7 +232,7 @@ describe('Stage3Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: '!',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
 
@@ -251,24 +247,19 @@ describe('Stage3Component', () => {
     expect(component.fixedBackgroundExperience).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
-      Subskill: 'Russian',
+      Subskill: 'Starting protocol',
       Quantity: 20
     });
   });
 
-  it('requires the required fields, life event, and new affiliation when enabled', () => {
-    component.exp = { isComplete: true } as never;
-    component.rle = { isComplete: true } as never;
-    component.firstFieldExp = { isComplete: true } as never;
-    component.nextEdu = { nativeElement: { value: 'Complete' } } as never;
+  it('requires all selected fields, the life event, and a new affiliation when enabled', () => {
+    selectBackground();
+    selectBasicField();
+    component.exp = { isComplete: true, experience: [] } as never;
+    component.rle = { isComplete: true, experience: [] } as never;
 
     expect(component.isComplete).toBe(true);
 
-    component.nextEdu = { nativeElement: { value: 'Advanced' } } as never;
-    component.secondFieldExp = { isComplete: false } as never;
-    expect(component.isComplete).toBe(false);
-
-    component.secondFieldExp = { isComplete: true } as never;
     component.changeAffState = 'on';
     component.newaff = { isComplete: false } as never;
     expect(component.isComplete).toBe(false);
