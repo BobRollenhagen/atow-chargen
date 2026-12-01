@@ -8,6 +8,7 @@ import { BackgroundInfo, BackgroundOption } from '../../../background/background
 import { BackgroundsService } from '../../../background/backgrounds.service';
 import { RngService } from '../../../utils/rng.service';
 import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic, Trait } from '../../../utils/common';
+import { EducationType } from '../../../education/education';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -151,6 +152,73 @@ describe('Stage4Component', () => {
     ]);
   });
 
+  it('filters regional branches using Inner Sphere and Periphery affiliation flags', () => {
+    background.Options?.push(
+      {
+        Name: 'Inner Sphere branch',
+        Prereq: { IsInner: true },
+        Experience: [],
+        Citation: { Book: Book.ATimeOfWar, Page: 1 }
+      },
+      {
+        Name: 'Periphery branch',
+        Prereq: { IsPerifphery: true },
+        Experience: [],
+        Citation: { Book: Book.ATimeOfWar, Page: 1 }
+      }
+    );
+    component.currentBackgroundIndex = 0;
+    affiliation.IsInner = true;
+    affiliation.IsPeriphery = false;
+
+    expect(component.currentBackgroundOptions.map(option => option.Name)).toEqual([
+      'Option A',
+      'Option B',
+      'Inner Sphere branch'
+    ]);
+
+    affiliation.IsInner = false;
+    affiliation.IsPeriphery = true;
+
+    expect(component.currentBackgroundOptions.map(option => option.Name)).toEqual([
+      'Option A',
+      'Option B',
+      'Periphery branch'
+    ]);
+  });
+
+  it('filters backgrounds by earlier stage modules and education fields', () => {
+    const universityBackground: BackgroundInfo = {
+      ...alternateBackground,
+      Name: 'University prerequisite',
+      Prereq: { Stage: 3, Name: 'University' }
+    };
+    const policeBackground: BackgroundInfo = {
+      ...alternateBackground,
+      Name: 'Police field prerequisite',
+      Prereq: { Field: 'Police Officer' }
+    };
+    component.availableBackgrounds = [background, universityBackground, policeBackground];
+    component.selectedBackgrounds = { 1: ['Slave'], 2: ['Farm'], 3: [], 4: [] };
+    component.selectedFields = [];
+
+    expect(component.backgrounds.map(option => option.Name)).toEqual(['Test background']);
+
+    component.selectedBackgrounds = {
+      1: ['Slave'],
+      2: ['Farm'],
+      3: ['University'],
+      4: []
+    };
+    component.selectedFields = [{ Level: EducationType.Basic, Name: 'Police Officer' }];
+
+    expect(component.backgrounds.map(option => option.Name)).toEqual([
+      'Test background',
+      'University prerequisite',
+      'Police field prerequisite'
+    ]);
+  });
+
   it('updates the selected background, subtotal, and backgroundChanged output', () => {
     let changedBackground: BackgroundInfo | undefined;
     component.backgroundChanged.subscribe(value => changedBackground = value);
@@ -209,16 +277,16 @@ describe('Stage4Component', () => {
     expect(component.fixedOptionExperience).toEqual([]);
   });
 
-  it('disables backgrounds that exceed the ending year and computes the affiliation year', () => {
+  it('allows backgrounds to exceed the ending year and computes the affiliation year', () => {
     endingYear.next(3053 as Eternal);
     fixture.detectChanges();
 
     const backgroundSelect = fixture.nativeElement.querySelector('#bkg') as HTMLSelectElement;
-    expect(backgroundSelect.options[1].disabled).toBe(true);
+    expect(backgroundSelect.options[1].disabled).toBe(false);
     expect(backgroundSelect.options[2].disabled).toBe(false);
 
-    selectBackground(2);
-    expect(component.affYear).toBe(3052);
+    selectBackground(1);
+    expect(component.affYear).toBe(3054);
   });
 
   it('resolves background and option subselection placeholders to the affiliation', () => {

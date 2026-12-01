@@ -1448,7 +1448,7 @@ export class BackgroundsService {
           { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 20 },
           { Kind: Statistic.Skill, Skill: Skill.Appraisal, Quantity: 20 },
           { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 15 },
-          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 25 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 35 },
           { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '!', Quantity: 20 },
           { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 25 },
           { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 20 },
@@ -1983,7 +1983,10 @@ export class BackgroundsService {
       Name: 'Postgraduate Studies',
       Cost: 700,
       Duration: 4,
-      Prereq: { Stage: 3, Name: 'University' },
+      Prereq: { And: [
+        { Stage: 3, Name: 'University' },
+        { Not: { Affiliation: 'Minor Periphery' } }
+      ] },
       Experience: [
         attributeXP(Attribute.Intelligence, 50),
         attributeXP(Attribute.Willpower, -50),
@@ -2050,6 +2053,44 @@ export class BackgroundsService {
       Citation: stage4Citation(79, ['The 125 XP ProtoMech Warrior Field allotment is represented as five generic 25 XP Skill picks.'])
     });
 
+    const scientistChoices: BackgroundOption[] = [
+      {
+        Name: 'Fast Learner',
+        Experience: [traitXP(Trait.FastLearner, 75)],
+        Citation: stage4Citation(79)
+      },
+      {
+        Name: 'Combat Paralysis',
+        Experience: [traitXP(Trait.CombatParalysis, -75)],
+        Citation: stage4Citation(79)
+      }
+    ];
+    const scientistSpecialtyChoices: BackgroundOption[] = [
+      {
+        Name: 'Natural Aptitude: Interest',
+        Experience: [{
+          Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Interest, Quantity: 75
+        }],
+        Citation: stage4Citation(79)
+      },
+      {
+        Name: 'Natural Aptitude: Science',
+        Experience: [{
+          Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Science, Quantity: 75
+        }],
+        Citation: stage4Citation(79)
+      },
+      {
+        Name: 'Dark Secret',
+        Experience: [traitXP(Trait.DarkSecret, -75)],
+        Citation: stage4Citation(79)
+      }
+    ];
+    const scientistOptions = scientistChoices.flatMap(choice => scientistSpecialtyChoices.map(specialty => ({
+      Name: `${choice.Name} / ${specialty.Name}`,
+      Experience: [...choice.Experience, ...specialty.Experience],
+      Citation: stage4Citation(79)
+    })));
     const scientistCasteService = new Background(2784, {
       Name: 'Scientist Caste Service',
       Cost: 1200,
@@ -2059,15 +2100,6 @@ export class BackgroundsService {
         attributeXP(Attribute.Intelligence, 75),
         attributeXP(Attribute.Willpower, 50),
         attributeXP(Attribute.Body, -75),
-        { Or: [
-          { Kind: Statistic.Trait, Trait: Trait.FastLearner },
-          { Kind: Statistic.Trait, Trait: Trait.CombatParalysis }
-        ], Quantity: 75 },
-        { Or: [
-          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Interest },
-          { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Science },
-          { Kind: Statistic.Trait, Trait: Trait.DarkSecret }
-        ], Quantity: 75 },
         { Kind: Statistic.Skill, Skill: Skill.Acting, Quantity: 50 },
         { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 75 },
         { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Scientist', Quantity: 100 },
@@ -2086,6 +2118,7 @@ export class BackgroundsService {
         { Kind: Statistic.Skill, Skill: Skill.Training, Quantity: 85 },
         flexibleXP(50)
       ],
+      Options: scientistOptions,
       Citation: stage4Citation(79)
     });
 
@@ -2294,6 +2327,78 @@ export class BackgroundsService {
       .update(3100, { Duration: 5 })
       .update(3132, { Duration: 3 });
 
+    const starLeagueDome = new Background(2571, {
+      Name: 'Star League Department of Mega-Engineering (DOME)',
+      Cost: 900,
+      Duration: 4,
+      Prereq: { And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 7 },
+        { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Level: 3 },
+        { Field: 'Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist' },
+        {
+          Or: [
+            { Affiliation: 'Terran Hegemony' },
+            { And: [
+              { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Op: '>=', Level: 1 },
+              { Field: 'Natural Aptitude in one of the eligible Fields' }
+            ] }
+          ]
+        }
+      ] },
+      Experience: [
+        attributeXP(Attribute.Strength, -75),
+        attributeXP(Attribute.Body, -75),
+        attributeXP(Attribute.Reflexes, 50),
+        attributeXP(Attribute.Intelligence, 100),
+        attributeXP(Attribute.Willpower, 50),
+        attributeXP(Attribute.Edge, 50),
+        traitXP(Trait.Connections, 125),
+        traitXP(Trait.Equipped, 100),
+        { Or: [
+          { Kind: Statistic.Trait, Trait: Trait.ExceptionalAttribute, Attribute: Attribute.Intelligence },
+          { Kind: Statistic.Trait, Trait: Trait.ExceptionalAttribute, Attribute: Attribute.Willpower }
+        ], Quantity: 75 },
+        traitXP(Trait.GTolerance, 50),
+        traitXP(Trait.Introvert, -50),
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Engineer', Quantity: 30 },
+        { Or: EnumMap(Communications).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Communications, Subskill })), Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'Any Academic', Quantity: 60 },
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General, Quantity: 20 },
+        { Or: EnumMap(Navigation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill })), Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Perception, Quantity: 20 },
+        { Or: EnumMap(Piloting).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Piloting, Subskill })), Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Science, Subskill: '*', Quantity: 50 },
+        { Kind: Statistic.Skill, Skill: Skill.SensorOperations, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*', Quantity: 25 },
+        { Or: EnumMap(Technician).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Technician, Subskill })), Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations, Quantity: 50 },
+        flexibleXP(125)
+      ]
+    }).disable(2781);
+
+    const policeTraitChoices: BackgroundOption[] = [
+      {
+        Name: 'Attractive and Fit',
+        Experience: [traitXP(Trait.Attractive, 50), traitXP(Trait.Fit, 50)],
+        Citation: stage4Citation(80)
+      },
+      {
+        Name: 'Attractive and Dependent',
+        Experience: [traitXP(Trait.Attractive, 50), traitXP(Trait.Dependent, -50)],
+        Citation: stage4Citation(80)
+      },
+      {
+        Name: 'Handicap and Fit',
+        Experience: [traitXP(Trait.Handicap, -50), traitXP(Trait.Fit, 50)],
+        Citation: stage4Citation(80)
+      },
+      {
+        Name: 'Handicap and Dependent',
+        Experience: [traitXP(Trait.Handicap, -50), traitXP(Trait.Dependent, -50)],
+        Citation: stage4Citation(80)
+      }
+    ];
     const serveAndProtect = new Background(2398, {
       Name: 'To Serve and Protect',
       Cost: 900,
@@ -2309,14 +2414,6 @@ export class BackgroundsService {
         attributeXP(Attribute.Willpower, 100),
         traitXP(Trait.Connections, 50),
         traitXP(Trait.Enemy, -75),
-        { Or: [
-          { Kind: Statistic.Trait, Trait: Trait.Attractive },
-          { Kind: Statistic.Trait, Trait: Trait.Handicap }
-        ], Quantity: 50 },
-        { Or: [
-          { Kind: Statistic.Trait, Trait: Trait.Fit },
-          { Kind: Statistic.Trait, Trait: Trait.Dependent }
-        ], Quantity: 50 },
         { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 25 },
         { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 35 },
         { Kind: Statistic.Skill, Skill: Skill.Cryptography, Quantity: 15 },
@@ -2336,6 +2433,7 @@ export class BackgroundsService {
         anySkills(4, 25),
         flexibleXP(50)
       ],
+      Options: policeTraitChoices,
       Citation: stage4Citation(80, ['The four 25 XP Skills from Police/Police Tactical/Detective Fields are represented as generic Skill picks.'])
     });
 
@@ -2384,12 +2482,74 @@ export class BackgroundsService {
       solarisGames,
       thinkTank,
       tourOfDuty,
+      starLeagueDome,
       serveAndProtect,
       travel
     );
 
     const backgroundAt = (name: string, year: number): Background | undefined =>
       this.Backgrounds[4].find(background => background.At((year - 2398) as Eternal)?.Name === name);
+    const merchant = backgroundAt('Merchant', 2398);
+    if (!merchant) throw new Error('Missing Stage 4 background: Merchant');
+    const standardMerchantInfo = merchant.At(0 as Eternal);
+    if (!standardMerchantInfo) throw new Error('Missing Stage 4 data for Merchant');
+    const diamondSharkOption: BackgroundOption = {
+      Name: 'Diamond Shark Warrior-Merchant',
+      Prereq: { And: [
+        { IsClanner: true },
+        { Affiliation: 'Clan Diamond Shark' },
+        { Field: 'Warrior or Merchant Caste' },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.TDS, Op: '>', Level: 0 } }
+      ] },
+      Cost: 1000,
+      Experience: [
+        attributeXP(Attribute.Willpower, 75),
+        attributeXP(Attribute.Charisma, 25),
+        traitXP(Trait.Enemy, -150),
+        traitXP(Trait.GTolerance, 50),
+        traitXP(Trait.Reputation, -35),
+        traitXP(Trait.Wealth, 25),
+        { Kind: Statistic.Skill, Skill: Skill.Administration, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Merchant', Quantity: 20 },
+        { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.Conventional, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Computers, Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Quantity: 25 },
+        { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: '*', Quantity: 25 },
+        { Or: EnumMap(Navigation).map<Stat>(Subskill => ({ Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill })), Quantity: 15 },
+        { Kind: Statistic.Skill, Skill: Skill.Negotiation, Quantity: 20 },
+        anySkills(6, 35)
+      ],
+      Citation: stage4Citation(78, ['Field-limited Skill choices are represented as generic Skill picks.'])
+    };
+    const seaFoxOption: BackgroundOption = {
+      ...diamondSharkOption,
+      Name: 'Sea Fox Warrior-Merchant',
+      Prereq: { And: [
+        { IsClanner: true },
+        { Or: [
+          { Affiliation: 'Clan Sea Fox' },
+          { Affiliation: 'Sea Fox' }
+        ] },
+        { Field: 'Warrior or Merchant Caste' },
+        { Not: { Kind: Statistic.Trait, Trait: Trait.TDS, Op: '>', Level: 0 } }
+      ] }
+    };
+    merchant.disable(2400).enable(2571, standardMerchantInfo);
+    merchant.update(2784, {
+      Options: [...(standardMerchantInfo.Options ?? []), diamondSharkOption]
+    });
+    merchant.update(2800, {
+      Prereq: { Affiliation: 'Clan Diamond Shark' },
+      Options: [diamondSharkOption]
+    });
+    merchant.update(2951, {
+      Prereq: standardMerchantInfo.Prereq,
+      Options: [...(standardMerchantInfo.Options ?? []), diamondSharkOption]
+    });
+    merchant.update(2985, {
+      Options: [...(standardMerchantInfo.Options ?? []), seaFoxOption]
+    });
+
     const unavailableDuringGoldenCentury = [
       'Agitator',
       'Combat Correspondent',

@@ -18,8 +18,9 @@
         <label for="bkg"><h3>Background</h3></label>
         <select title="background" name="background" id="bkg" [(ngModel)]="currentBackgroundIndex" (change)="currentBackgroundChanged($event)">
           <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
+          <!-- TODO: Re-enable duration limits once Stage 4 overrun handling is finalized. -->
           @for (bkg of backgrounds; track bkg.Name) {
-            <option class="opt" [ngValue]="backgrounds.indexOf(bkg)" [disabled]="(currentStartingYear + bkg.Duration) > currentEndingYear">{{ bkg.Name }}</option>
+            <option class="opt" [ngValue]="backgrounds.indexOf(bkg)">{{ bkg.Name }}</option>
           }
         </select>
       </form>

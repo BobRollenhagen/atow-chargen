@@ -1,4 +1,10 @@
+import { EducationType } from '../../education/education';
 import { Attribute, Requirement, Skill, Stage, Statistic, Trait } from '../common';
+
+export type SelectedEducationField = {
+  Level: EducationType,
+  Name: string
+};
 
 type RequirementBound = {
   key: string,
@@ -277,14 +283,28 @@ export function matchesAffiliationRequirement(
 
 export function matchesBackgroundRequirement(
   requirement: Requirement | undefined,
-  selectedBackgrounds: Partial<Record<Stage, string>>
+  selectedBackgrounds: Partial<Record<Stage, string | readonly string[]>>,
+  selectedFields?: readonly SelectedEducationField[]
 ): boolean {
   if (!requirement) return true;
 
   const evaluate = (current: Requirement): boolean | undefined => {
     if ('Stage' in current) {
       const selectedBackground = selectedBackgrounds[current.Stage];
-      return selectedBackground === undefined ? undefined : selectedBackground === current.Name;
+      return selectedBackground === undefined
+        ? undefined
+        : (Array.isArray(selectedBackground)
+          ? selectedBackground.includes(current.Name)
+          : selectedBackground === current.Name);
+    }
+    if ('Field' in current) {
+      if (selectedFields === undefined) return undefined;
+      if (typeof current.Field === 'string') {
+        return selectedFields.some(field => field.Name === current.Field);
+      }
+      const fieldRequirement = current.Field;
+      const count = fieldRequirement.Count ?? 1;
+      return selectedFields.filter(field => field.Level === fieldRequirement.Level).length >= count;
     }
     if ('Not' in current) {
       const result = evaluate(current.Not);

@@ -87,7 +87,7 @@ describe('Stage2Component', () => {
     expect(component.backgrounds).toEqual([background]);
   });
 
-  it('offers the child-labor checkbox after the background select and loads the Stage 4 Civilian Job', () => {
+  it('offers all available Stage 4 backgrounds when child labor is selected', () => {
     affiliation.ChildLabor = true;
     fixture.detectChanges();
 
@@ -116,13 +116,16 @@ describe('Stage2Component', () => {
     ]);
     expect(fixture.nativeElement.querySelector('h1')?.textContent.trim())
       .toBe('Stage 2 - Late Childhood: Child Labor');
-    expect(component.childLaborBackgrounds.map(option => option.Name)).toEqual(['Civilian Job']);
-    expect(component.childLaborStage?.backgrounds.map(option => option.Name)).toEqual(['Civilian Job']);
+    const childLaborBackgroundNames = component.childLaborBackgrounds.map(option => option.Name);
+    expect(childLaborBackgroundNames).toContain('Civilian Job');
+    expect(childLaborBackgroundNames.length).toBeGreaterThan(1);
+    expect(component.childLaborStage?.backgrounds.map(option => option.Name)).toEqual(childLaborBackgroundNames);
     expect(fixture.nativeElement.querySelector('app-stage4 h1')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-stage4 p')).toBeNull();
     const childLaborBackground = fixture.nativeElement.querySelector('app-stage4 select') as HTMLSelectElement;
     const childLaborToggle = fixture.nativeElement.querySelector('app-stage4 #childLabor') as HTMLInputElement;
     expect(childLaborBackground).toBeTruthy();
+    expect(childLaborBackground.options.length).toBeGreaterThan(2);
     expect(childLaborBackground.compareDocumentPosition(childLaborToggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     component.childLaborStage!.currentBackgroundIndex = 0;

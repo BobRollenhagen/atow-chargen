@@ -38,7 +38,7 @@
     <div class="main column">
       @if (progress[2]) {
         <span>
-          @if ((LatestStage3Or4 ?? stageTwo).affYear < vitals.startingYear) {
+          @if (canAddRealLifeStage) {
             <input type="button" title="AddStage3" [value]="'Add Stage 3'" [disabled]="RealLife.length === 0 ? false : !LatestStage3Or4?.isComplete" (click)="addRealLife($event, 3)"/>
             <input type="button" title="AddStage4" [value]="'Add Stage 4'" [disabled]="RealLife.length === 0 ? false : !LatestStage3Or4?.isComplete" (click)="addRealLife($event, 4)"/>
           }
@@ -68,7 +68,9 @@
                     [archtype]="vitals.currentArchtype"
                     [hidden]="!progress[2]"
                     [affiliation]="rl.aff"
-                    [language]="CurrentLanguage" />
+                    [language]="CurrentLanguage"
+                    [selectedBackgrounds]="previousBackgroundsFor(rl)"
+                    [selectedFields]="previousFieldsFor(rl)" />
                 }
               </div>
             }

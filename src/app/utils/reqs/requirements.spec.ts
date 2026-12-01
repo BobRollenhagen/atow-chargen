@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Attribute, Requirement, Skill, Statistic, Trait } from '../common';
 import { matchesAffiliationRequirement, matchesBackgroundRequirement, requirementsForDisplay } from './requirements';
+import { EducationType } from '../../education/education';
 
 describe('requirementsForDisplay', () => {
   it('hides weaker matching bounds without removing tracked requirements', () => {
@@ -188,6 +189,13 @@ describe('matchesAffiliationRequirement', () => {
     expect(matchesAffiliationRequirement({ IsPerifphery: true }, 'Draconis Combine', false, true, false)).toBe(false);
     expect(matchesAffiliationRequirement({ IsInner: true }, 'Draconis Combine', false)).toBe(true);
   });
+
+  it('can exclude a named affiliation for module prerequisites', () => {
+    const requirement: Requirement = { Not: { Affiliation: 'Minor Periphery' } };
+
+    expect(matchesAffiliationRequirement(requirement, 'Minor Periphery', false)).toBe(false);
+    expect(matchesAffiliationRequirement(requirement, 'Outworlds Alliance', false)).toBe(true);
+  });
 });
 
 describe('matchesBackgroundRequirement', () => {
@@ -226,5 +234,29 @@ describe('matchesBackgroundRequirement', () => {
       2: 'Preparatory School',
       3: 'Other'
     })).toBe(false);
+  });
+
+  it('matches selected background history and education fields', () => {
+    expect(matchesBackgroundRequirement(
+      { Stage: 3, Name: 'University' },
+      { 3: [] }
+    )).toBe(false);
+    expect(matchesBackgroundRequirement(
+      { Stage: 3, Name: 'University' },
+      { 3: ['University', 'Officer Candidate School'] }
+    )).toBe(true);
+    expect(matchesBackgroundRequirement(
+      { Field: 'Police Officer' },
+      {},
+      [{ Level: EducationType.Basic, Name: 'Police Officer' }]
+    )).toBe(true);
+    expect(matchesBackgroundRequirement(
+      { Field: { Level: EducationType.Advanced, Count: 2 } },
+      {},
+      [
+        { Level: EducationType.Advanced, Name: 'Analysis' },
+        { Level: EducationType.Basic, Name: 'Police Officer' }
+      ]
+    )).toBe(false);
   });
 });

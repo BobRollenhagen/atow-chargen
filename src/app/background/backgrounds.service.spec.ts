@@ -21,6 +21,130 @@ describe('BackgroundsService', () => {
     expect(service.At(3055, 1).length).toBeGreaterThan(0);
   });
 
+  it('includes the remaining standard Stage 4 modules', () => {
+    const names = service.At(3060, 4).map(background => background.Name);
+
+    expect(names).toEqual(expect.arrayContaining([
+      'Clan Watch Operative',
+      'Clan Warrior Washout',
+      'Cloister Training',
+      'ComStar/Word of Blake Service',
+      'Dark Caste',
+      'Goliath Scorpion Seeker',
+      'Postgraduate Studies',
+      'ProtoMech Pilot Training',
+      'Scientist Caste Service',
+      'Solaris Insider',
+      'Solaris VII Games',
+      'Think Tank',
+      'Tour of Duty',
+      'To Serve and Protect',
+      'Travel'
+    ]));
+  });
+
+  it('applies Stage 4 availability rules for the Age of War and Golden Century', () => {
+    const ageOfWarNames = service.At(2500, 4).map(background => background.Name);
+    const goldenCenturyNames = service.At(2800, 4).map(background => background.Name);
+    const cloisterBeforeAvailability = service.At(2830, 4).find(background => background.Name === 'Cloister Training');
+    const cloisterAfterAvailability = service.At(2831, 4).find(background => background.Name === 'Cloister Training');
+    const goliathBeforeAvailability = service.At(2850, 4).find(background => background.Name === 'Goliath Scorpion Seeker');
+    const goliathAfterAvailability = service.At(2851, 4).find(background => background.Name === 'Goliath Scorpion Seeker');
+    const afterGoldenCenturyNames = service.At(2951, 4).map(background => background.Name);
+    const merchantInAgeOfWar = service.At(2500, 4).find(background => background.Name === 'Merchant');
+    const merchantInGoldenCentury = service.At(2800, 4).find(background => background.Name === 'Merchant');
+    const merchantAfterGoldenCentury = service.At(2951, 4).find(background => background.Name === 'Merchant');
+    const merchantAfterSeaFoxRenaming = service.At(2985, 4).find(background => background.Name === 'Merchant');
+
+    expect(ageOfWarNames).not.toContain('Clan Watch Operative');
+    expect(merchantInAgeOfWar).toBeUndefined();
+    expect(goldenCenturyNames).not.toContain('Agitator');
+    expect(goldenCenturyNames).not.toContain('Solaris Insider');
+    expect(goldenCenturyNames).not.toContain('Travel');
+    expect(merchantInGoldenCentury?.Prereq).toEqual({ Affiliation: 'Clan Diamond Shark' });
+    expect(merchantInGoldenCentury?.Options?.map(option => option.Name)).toEqual([
+      'Diamond Shark Warrior-Merchant'
+    ]);
+    expect(merchantAfterGoldenCentury?.Options?.map(option => option.Name)).toContain('Diamond Shark Warrior-Merchant');
+    expect(merchantAfterSeaFoxRenaming?.Options?.map(option => option.Name)).toContain('Sea Fox Warrior-Merchant');
+    expect(cloisterBeforeAvailability).toBeUndefined();
+    expect(cloisterAfterAvailability).toBeDefined();
+    expect(goliathBeforeAvailability).toBeUndefined();
+    expect(goliathAfterAvailability).toBeDefined();
+    expect(afterGoldenCenturyNames).toContain('Agitator');
+    expect(afterGoldenCenturyNames).toContain('Travel');
+  });
+
+  it('applies Star League and Dark Age Tour of Duty variations', () => {
+    const tour = (year: number) => service.At(year, 4).find(background => background.Name === 'Tour of Duty');
+    const starLeague = tour(2571);
+    const standardAfterStarLeague = tour(2781);
+    const darkAgeBeforeCutoff = tour(3131);
+    const standardFrom3132 = tour(3132);
+
+    expect(starLeague?.Options?.find(option => option.Name === 'Clan Tour')?.Experience)
+      .toContainEqual({ Kind: Statistic.Trait, Trait: Trait.Rank, Quantity: 50 });
+    expect(standardAfterStarLeague?.Options?.find(option => option.Name === 'Clan Tour')?.Experience)
+      .toContainEqual({ Kind: Statistic.Trait, Trait: Trait.Bloodname, Quantity: 50 });
+    expect(darkAgeBeforeCutoff?.Duration).toBe(5);
+    expect(standardFrom3132?.Duration).toBe(3);
+  });
+
+  it('adds the Star League DOME module only during the Star League era', () => {
+    const dome = (year: number) => service.At(year, 4)
+      .find(background => background.Name === 'Star League Department of Mega-Engineering (DOME)');
+
+    expect(dome(2570)).toBeUndefined();
+    expect(dome(2571)?.Cost).toBe(900);
+    expect(dome(2780)?.Duration).toBe(4);
+    expect(dome(2781)).toBeUndefined();
+  });
+
+  it('applies Dark Age Stage 4 restrictions and ComStar service changes', () => {
+    const goliath = service.At(3101, 4).find(background => background.Name === 'Goliath Scorpion Seeker');
+    const unavailableComStarService = service.At(3101, 4).find(background => background.Name === 'ComStar/Word of Blake Service');
+    const comstar = service.At(3102, 4).find(background => background.Name === 'ComStar Service');
+    const cloister = service.At(3102, 4).find(background => background.Name === 'Cloister Training');
+
+    expect(goliath).toBeUndefined();
+    expect(unavailableComStarService).toBeUndefined();
+    expect(comstar?.Options).toEqual([]);
+    expect(comstar?.Experience).toContainEqual({
+      Kind: Statistic.Trait,
+      Trait: Trait.InForLife,
+      Quantity: -175
+    });
+    expect(cloister?.Cost).toBe(600);
+    expect(cloister?.Experience).toContainEqual({
+      Kind: Statistic.Trait,
+      Trait: Trait.Reputation,
+      Quantity: -100
+    });
+  });
+
+  it('models opposite-sign Stage 4 trait choices without inverting negative traits', () => {
+    const scientistService = service.At(3055, 4)
+      .find(background => background.Name === 'Scientist Caste Service');
+    const handicapDependent = service.At(3055, 4)
+      .find(background => background.Name === 'To Serve and Protect')
+      ?.Options?.find(option => option.Name === 'Handicap and Dependent');
+    const postgraduate = service.At(3055, 4)
+      .find(background => background.Name === 'Postgraduate Studies');
+
+    expect(scientistService?.Options).toHaveLength(6);
+    expect(scientistService?.Options?.find(option => option.Name.includes('Combat Paralysis'))?.Experience)
+      .toContainEqual({ Kind: Statistic.Trait, Trait: Trait.CombatParalysis, Quantity: -75 });
+    expect(handicapDependent?.Experience).toEqual([
+      { Kind: Statistic.Trait, Trait: Trait.Handicap, Quantity: -50 },
+      { Kind: Statistic.Trait, Trait: Trait.Dependent, Quantity: -50 }
+    ]);
+    expect(postgraduate?.Prereq).toMatchObject({
+      And: expect.arrayContaining([
+        { Not: { Affiliation: 'Minor Periphery' } }
+      ])
+    });
+  });
+
   it('provides the available trait choices for Fugitives', () => {
     const fugitives = service.At(3055, 1).find(background => background.Name === 'Fugitives');
 

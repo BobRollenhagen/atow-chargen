@@ -383,6 +383,22 @@ describe('CharacterComponent', () => {
     expect(component.LatestStage3Or4).toBe(stageThree);
   });
 
+  it('prevents adding a stage that would start after the character start year', () => {
+    const affiliation = { Name: 'Affiliation A' };
+    component.vitals = { startingYear: 3076 } as never;
+    component.stageTwo = {
+      affYear: 3077 as Eternal,
+      affYearChanged: of(3077 as Eternal),
+      currentAffiliation: affiliation
+    } as never;
+
+    expect(component.canAddRealLifeStage).toBe(false);
+    expect(() => component.addRealLife(new Event('click'), 4)).toThrow(
+      'Cannot add a real-life stage when the previous stage ends at or after the character start year.'
+    );
+    expect(component.RealLife).toHaveLength(0);
+  });
+
   it('forwards the stage 0 language selection', () => {
     const language = {
       Kind: Statistic.Skill,

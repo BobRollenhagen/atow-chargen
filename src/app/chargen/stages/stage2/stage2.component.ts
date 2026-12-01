@@ -153,7 +153,6 @@ export class Stage2Component implements OnInit, AfterViewInit, OnDestroy {
   get childLaborBackgrounds(): BackgroundInfo[] {
     if (!this.childLaborSelected || !Number.isFinite(this.currentStartingYear)) return [];
     return this.backgroundServices.At(this.currentStartingYear, 4)
-      .filter(background => background.Name === 'Civilian Job')
       .filter(background =>
         matchesAffiliationRequirement(
           background.Prereq,

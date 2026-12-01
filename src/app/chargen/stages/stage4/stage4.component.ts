@@ -1,13 +1,13 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
 import { BackgroundInfo, BackgroundOption } from '../../../background/background';
-import { Archtype, Book, Citation, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
+import { Archtype, Book, Citation, Eternal, Experience, Requirement, Skill, Stage, Statistic } from '../../../utils/common';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
 import { BackgroundsService } from '../../../background/backgrounds.service';
-import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
+import { matchesAffiliationRequirement, matchesBackgroundRequirement, SelectedEducationField } from '../../../utils/reqs/requirements';
 import {
   resolveAffExperiencePlaceholders,
   resolveAffReq,
@@ -30,6 +30,8 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>
   @Input() availableBackgrounds?: BackgroundInfo[];
+  @Input() selectedBackgrounds?: Partial<Record<Stage, readonly string[]>>;
+  @Input() selectedFields?: readonly SelectedEducationField[];
   @Input() embedded = false;
 
   private _affYearOverride?: Eternal;
@@ -159,7 +161,13 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
         this.affiliation.IsClanner === true,
         this.affiliation.IsInner,
         this.affiliation.IsPeriphery
-      ));
+      ))
+      .filter(background =>
+        matchesBackgroundRequirement(
+          background.Prereq,
+          this.selectedBackgrounds ?? {},
+          this.selectedFields
+        ));
   }
 
   get currentAffiliation(): AffiliationInfo {

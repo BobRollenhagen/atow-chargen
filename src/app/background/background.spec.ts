@@ -41,6 +41,13 @@ describe('Background', () => {
     });
   });
 
+  it('updates stage duration at an effective year', () => {
+    const background = new Background(2398, info).update(2400, { Duration: 5 });
+
+    expect(background.At(1 as Eternal)?.Duration).toBe(10);
+    expect(background.At(2 as Eternal)?.Duration).toBe(5);
+  });
+
   it('can be disabled and later enabled again', () => {
     const background = new Background(2398, info)
       .disable(2400)

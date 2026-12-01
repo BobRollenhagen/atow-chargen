@@ -8,6 +8,7 @@ import { VitalsComponent } from "./vitals/vitals.component";
 import { Stage2Component } from "../stages/stage2/stage2.component";
 import { Stage3Component } from "../stages/stage3/stage3.component";
 import { Stage4Component } from "../stages/stage4/stage4.component";
+import { EducationType } from "../../education/education";
 import { EducationInfo } from "../../education/education.service";
 import { AffiliationInfo } from "../../affiliation/affiliation";
 import { BackgroundInfo } from "../../background/background";
@@ -70,6 +71,13 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       default:
         return undefined
     }
+  }
+
+  get canAddRealLifeStage(): boolean {
+    const previousStage = this.LatestStage3Or4 ?? this.stageTwo;
+    const startingYear = this.vitals?.startingYear;
+    return !!previousStage &&
+      (startingYear === undefined || previousStage.affYear < startingYear);
   }
 
   get stageTwoBackgrounds(): BackgroundInfo[] {
@@ -1020,6 +1028,10 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
     if (!previousStage) {
       throw new Error('Cannot add a real-life stage before completing Stage 2 or the child-labor module.');
     }
+    const startingYear = this.vitals?.startingYear;
+    if (startingYear !== undefined && previousStage.affYear >= startingYear) {
+      throw new Error('Cannot add a real-life stage when the previous stage ends at or after the character start year.');
+    }
 
     this.RealLife.unshift({
       stage: stage,
@@ -1042,6 +1054,47 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
         previous.stage === 3 && previous.education ? [previous.education] : []
       );
     return stage.previousEducationCache;
+  }
+
+  previousBackgroundsFor(stage: (typeof this.RealLife)[number]): Partial<Record<Stage, string[]>> {
+    const index = this.RealLife.indexOf(stage);
+    const backgrounds: Partial<Record<Stage, string[]>> = {
+      1: this.stageOne?.currentBackground ? [this.stageOne.currentBackground.Name] : [],
+      2: this.stageTwo?.currentBackground ? [this.stageTwo.currentBackground.Name] : [],
+      3: [],
+      4: []
+    };
+
+    this.RealLife.slice(index + 1).forEach((previous, offset) => {
+      const realLifeIndex = index + offset + 1;
+      if (previous.stage === 3) {
+        const componentIndex = this.RealLife.slice(0, realLifeIndex + 1)
+          .filter(entry => entry.stage === 3).length - 1;
+        const education = previous.education ?? this.stageThree?.toArray()[componentIndex]?.currentBackground;
+        if (education) backgrounds[3]?.push(education.Name);
+      } else {
+        const componentIndex = this.RealLife.slice(0, realLifeIndex + 1)
+          .filter(entry => entry.stage === 4).length - 1;
+        const background = this.stageFour?.toArray()[componentIndex]?.currentBackground;
+        if (background) backgrounds[4]?.push(background.Name);
+      }
+    });
+
+    return backgrounds;
+  }
+
+  previousFieldsFor(stage: (typeof this.RealLife)[number]): { Level: EducationType, Name: string }[] {
+    const index = this.RealLife.indexOf(stage);
+    return this.RealLife.slice(index + 1).flatMap((previous, offset) => {
+      if (previous.stage !== 3) return [];
+      const realLifeIndex = index + offset + 1;
+      const componentIndex = this.RealLife.slice(0, realLifeIndex + 1)
+        .filter(entry => entry.stage === 3).length - 1;
+      return (this.stageThree?.toArray()[componentIndex]?.fieldSelections ?? [])
+        .flatMap(selection => selection.field
+          ? [{ Level: selection.type, Name: selection.field.Name }]
+          : []);
+    });
   }
 
   onEducationBackgroundChanged(
