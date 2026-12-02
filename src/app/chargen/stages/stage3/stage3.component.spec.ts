@@ -122,6 +122,31 @@ describe('Stage3Component', () => {
     expect(component.backgrounds).toEqual([education]);
   });
 
+  it('preserves the selected background and fields when the starting year refreshes their data', () => {
+    const refreshedField = { ...basicField };
+    const refreshedEducation = {
+      ...education,
+      [EducationType.Basic]: {
+        Duration: 2,
+        Options: [refreshedField, secondBasicField]
+      }
+    };
+    component.educationService.At = () => [refreshedEducation];
+    let emittedBackground: EducationInfo | undefined;
+    component.backgroundChanged.subscribe(background => emittedBackground = background);
+
+    selectBackground();
+    selectBasicField();
+    startingYear.next(3051 as Eternal);
+    fixture.detectChanges();
+
+    expect(component.currentBackground).toBe(refreshedEducation);
+    expect(component.fieldSelections[0].field).toBe(refreshedField);
+    expect((fixture.nativeElement.querySelector('#bkg') as HTMLSelectElement).selectedIndex).toBe(1);
+    expect((fixture.nativeElement.querySelector('#field-0') as HTMLSelectElement).selectedIndex).toBe(1);
+    expect(emittedBackground).toBe(refreshedEducation);
+  });
+
   it('filters education backgrounds and fields by the current aff', () => {
     const clanField: SkillField = {
       Name: 'Clan field',
@@ -197,6 +222,29 @@ describe('Stage3Component', () => {
     expect(requirementElements[1].compareDocumentPosition(experienceElements[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('resolves Protocol and Streetwise field placeholders to the affiliation protocol', () => {
+    const field: SkillField = {
+      Name: 'Affiliation skills',
+      Skills: [
+        { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' },
+        { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!' }
+      ]
+    };
+    education[EducationType.Basic]!.Options = [field];
+
+    selectBackground();
+    selectBasicField();
+
+    expect(component.fieldExperience(component.fieldSelections[0])).toEqual([
+      { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Starting protocol', Quantity: 30 },
+      { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: 'Starting protocol', Quantity: 30 }
+    ]);
+    expect(field.Skills).toEqual([
+      { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' },
+      { Kind: Statistic.Skill, Skill: Skill.Streetwise, Subskill: '!' }
+    ]);
+  });
+
   it('allows Advanced and then Special fields, includes third-field XP, and counts all field durations', () => {
     selectBackground();
     expect(component.affYear).toBe(3052);
@@ -223,13 +271,37 @@ describe('Stage3Component', () => {
     });
   });
 
-  it('does not allow a field when its duration exceeds the ending year', () => {
+  it('allows a school that fits but disables an advanced field that would exceed the ending year', () => {
     endingYear.next(3053 as Eternal);
     fixture.detectChanges();
+
+    const schoolOption = fixture.nativeElement.querySelector('#bkg option.opt') as HTMLOptionElement;
+    expect(schoolOption.disabled).toBe(false);
+
     selectBackground();
     selectBasicField();
 
     expect(component.canAddField(EducationType.Advanced)).toBe(false);
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    const advancedButton = buttons.find(button => button.textContent?.includes('Add Advanced Field'));
+    expect(advancedButton).toBeDefined();
+    expect(advancedButton?.disabled).toBe(true);
+  });
+
+  it('disables field choices and completion if the ending year moves before the selected fields finish', () => {
+    selectBackground();
+    selectBasicField();
+    component.addField(EducationType.Advanced);
+    fixture.detectChanges();
+    select('#field-1', 1);
+    expect(component.affYear).toBe(3055);
+
+    endingYear.next(3054 as Eternal);
+    fixture.detectChanges();
+
+    expect(component.selectedFieldsComplete).toBe(false);
+    const advancedFieldOption = fixture.nativeElement.querySelector('#field-1 option:not([hidden])') as HTMLOptionElement;
+    expect(advancedFieldOption.disabled).toBe(true);
   });
 
   it('resolves subselection placeholders to the current aff', () => {

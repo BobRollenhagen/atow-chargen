@@ -51,7 +51,8 @@
               [(ngModel)]="selection.field" (ngModelChange)="fieldSelectionChanged()">
               <option hidden [ngValue]="undefined"> -- select an option -- </option>
               @for (field of EducationFields[selection.type]; track field.Name) {
-                <option [ngValue]="field" [disabled]="fieldAlreadySelected(field, selection)">
+                <option [ngValue]="field"
+                  [disabled]="fieldAlreadySelected(field, selection) || fieldExceedsEndingYear()">
                   {{ field.Name }}
                 </option>
               }
@@ -72,11 +73,11 @@
 
       @if (selectedFieldsComplete && fieldSelections.length < 3) {
         <p>You may add up to three Fields from this school.</p>
-        @if (canAddField(Advanced)) {
-          <button type="button" (click)="addField(Advanced)">Add Advanced Field</button>
+        @if (canOfferField(Advanced)) {
+          <button type="button" [disabled]="!canAddField(Advanced)" (click)="addField(Advanced)">Add Advanced Field</button>
         }
-        @if (canAddField(Special)) {
-          <button type="button" (click)="addField(Special)">Add Special Field</button>
+        @if (canOfferField(Special)) {
+          <button type="button" [disabled]="!canAddField(Special)" (click)="addField(Special)">Add Special Field</button>
         }
       }
     </div>

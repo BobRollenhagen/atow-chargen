@@ -106,7 +106,8 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
 
   get selectedFieldsComplete(): boolean {
     const fieldExperiences = this.fieldExps?.toArray() ?? [];
-    return this.fieldSelections.length > 0 &&
+    return this.affYear <= this.currentEndingYear &&
+      this.fieldSelections.length > 0 &&
       this.fieldSelections[0].type === EducationType.Basic &&
       this.fieldSelections.every(selection =>
         selection.field !== undefined &&
@@ -220,14 +221,13 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
     this.subscriptions.push(this.endingYear.subscribe(year => {
       this.currentEndingYear = year;
       this.affYearChanged.next(this.affYear);
-      this.ref.detectChanges();
-      this.ref.markForCheck();
+      this.checkForComplete();
     }));
     this.subscriptions.push(this.startingYear.subscribe(year => {
       this.currentStartingYear = year;
+      this.refreshBackgroundForStartingYear();
       this.affYearChanged.next(this.affYear);
-      this.ref.detectChanges();
-      this.ref.markForCheck();
+      this.checkForComplete();
     }));
   }
 
@@ -276,16 +276,40 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
     this.checkForComplete();
   }
 
+  private refreshBackgroundForStartingYear(): void {
+    if (!this.currentBackground) return;
+
+    const background = this.backgrounds.find(candidate => candidate.Name === this.currentBackground?.Name);
+    if (!background) {
+      this.currentBackgroundChanged(undefined);
+      return;
+    }
+
+    this.currentBackground = background;
+    this.fieldSelections = this.fieldSelections.map(({ type, field }) => ({
+      type,
+      field: field
+        ? this.EducationFields[type].find(candidate => candidate.Name === field.Name)
+        : undefined
+    }));
+    this.fixedBackgroundExperience = background.Experience;
+    this.backgroundChanged.emit(background);
+  }
+
   selectedField(selection: FieldSelection): SkillField | undefined {
     return selection.field;
   }
 
   fieldExperience(selection: FieldSelection): Experience[] {
-    return this.selectedField(selection)?.Skills.map(skill => {
+    const experience = this.selectedField(selection)?.Skills.map(skill => {
       if ('Or' in skill) return { Or: skill.Or, Quantity: 30 };
       if ('Pick' in skill) return { Pick: skill.Pick, Quantity: 30 };
       return { ...skill, Quantity: 30 };
     }) ?? [];
+    return resolveAffExperiencePlaceholders(
+      experience,
+      this.currentAffiliation.Protocol.Subskill
+    );
   }
 
   fieldAlreadySelected(field: SkillField, selection: FieldSelection): boolean {
@@ -300,6 +324,11 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
   }
 
   canAddField(type: EducationType): boolean {
+    return this.canOfferField(type) &&
+      this.affYear + (this.currentBackground?.[type]?.Duration ?? 0) <= this.currentEndingYear;
+  }
+
+  canOfferField(type: EducationType): boolean {
     if (
       !this.currentBackground ||
       this.fieldSelections.length >= 3 ||
@@ -313,7 +342,11 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
     const hasUnusedField = this.EducationFields[type].some(field =>
       !this.fieldSelections.some(selection => this.selectedField(selection)?.Name === field.Name)
     );
-    return hasUnusedField && this.affYear + (this.currentBackground[type]?.Duration ?? 0) <= this.currentEndingYear;
+    return hasUnusedField;
+  }
+
+  fieldExceedsEndingYear(): boolean {
+    return this.affYear > this.currentEndingYear;
   }
 
   addField(type: EducationType): void {

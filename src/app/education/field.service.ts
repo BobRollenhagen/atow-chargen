@@ -321,11 +321,12 @@ export class FieldService {
       }), new Field(2398, { Name: 'Scientist',
         Prereq: { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 4 },
         Skills: [
-          { Kind: Statistic.Skill, Skill: Skill.Acting },
-          { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Politician' },
-          { Kind: Statistic.Skill, Skill: Skill.Leadership },
-          { Kind: Statistic.Skill, Skill: Skill.Negotiation },
-          { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' }],
+          { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Scientist' },
+          { Kind: Statistic.Skill, Skill: Skill.Computers },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' },
+          { Kind: Statistic.Skill, Skill: Skill.Investigation },
+          { Kind: Statistic.Skill, Skill: Skill.Perception },
+          { Kind: Statistic.Skill, Skill: Skill.Science, Subskill: '*' }],
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 83 }
