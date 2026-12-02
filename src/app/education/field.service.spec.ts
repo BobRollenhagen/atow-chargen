@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { FieldService } from './field.service';
 import { Field, SkillField } from './field';
-import { Attribute, Book, Piloting, Skill, Statistic, ThrownWeapons } from '../utils/common';
+import { Attribute, Book, Communications, Driving, MedTech, Piloting, Skill, Statistic, Surgery, ThrownWeapons } from '../utils/common';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -72,6 +72,70 @@ describe('FieldService', () => {
           { Kind: Statistic.Skill, Skill: Skill.ThrownWeapons, Subskill: ThrownWeapons.Spear }
         ]
       }
+    });
+  });
+
+  it('matches Civilian field names and attribute requirements to the rules', () => {
+    const fields = new Map(service.At(3050).map(field => [field.Name, field]));
+
+    expect(fields.has('Anthropologist')).toBe(true);
+    expect(fields.get('General Studies')?.Prereq).toEqual({
+      And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 3 },
+        { AnySkill: { Level: 1 } }
+      ]
+    });
+    expect(fields.get('Journalist')?.Prereq).toEqual({
+      And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 3 },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op: '>=', Level: 4 },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op: '>=', Level: 4 }
+      ]
+    });
+    expect(fields.get('Manager')?.Prereq).toEqual({
+      And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 5 },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op: '>=', Level: 5 }
+      ]
+    });
+    expect(fields.get('Pilot - Aircraft (Civilian)')?.Prereq).toEqual({
+      And: [
+        { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op: '>=', Level: 3 },
+        { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op: '>=', Level: 3 }
+      ]
+    });
+  });
+
+  it('matches the civilian skill options to the rules', () => {
+    const fields = new Map(service.At(3050).map(field => [field.Name, field]));
+
+    expect(fields.get('HPG Technician')?.Skills).toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.Communications,
+      Subskill: Communications.HyperpuseGenerator
+    });
+    expect(fields.get('Doctor')?.Skills).toContainEqual({
+      Or: [
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General },
+        { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.Veterinary }
+      ]
+    });
+    expect(fields.get('Doctor')?.Skills).toContainEqual({
+      Or: [
+        { Kind: Statistic.Skill, Skill: Skill.Surgery, Subskill: Surgery.General },
+        { Kind: Statistic.Skill, Skill: Skill.Surgery, Subskill: Surgery.Veterinary }
+      ]
+    });
+    expect(fields.get('Planetary Surveyor')?.Skills).toContainEqual({
+      Or: [
+        { Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Ground },
+        { Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Rail },
+        { Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Sea }
+      ]
+    });
+    expect(fields.get('Technician - Civilian')?.Skills).not.toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.ZeroGOperations
     });
   });
 });

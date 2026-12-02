@@ -113,6 +113,8 @@ describe('EducationService', () => {
     const officerCandidateSchool = schools.find(school => school.Name === 'Officer Candidate School');
 
     expect(university?.Category).toBe(EducationCategory.Civilian);
+    expect(university?.[EducationType.Advanced]?.Options.map(field => field.Name))
+      .toContain('Anthropologist');
     expect(university?.Experience.find(experience =>
       'Kind' in experience &&
       experience.Kind === Statistic.Attribute &&

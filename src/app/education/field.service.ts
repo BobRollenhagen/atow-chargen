@@ -21,7 +21,7 @@ export class FieldService {
   Fields: Field[] = [];
   constructor() { 
     this.Fields.push(
-      new Field(2398, { Name: 'Anthropology',
+      new Field(2398, { Name: 'Anthropologist',
         Prereq: { And: [{ Field: 'General Studies' }, 
                         { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 4 }]},
         Skills: [
@@ -79,9 +79,13 @@ export class FieldService {
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Administration },
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Doctor' },
-          { Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: MedTech.General },
+          { Or: [MedTech.General, MedTech.Veterinary].map<SkillType>(sub => ({
+            Kind: Statistic.Skill, Skill: Skill.MedTech, Subskill: sub
+          })) },
           { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' },
-          { Kind: Statistic.Skill, Skill: Skill.Surgery, Subskill: Surgery.General } ],
+          { Or: [Surgery.General, Surgery.Veterinary].map<SkillType>(sub => ({
+            Kind: Statistic.Skill, Skill: Skill.Surgery, Subskill: sub
+          })) } ],
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 82,
@@ -103,7 +107,10 @@ export class FieldService {
           Page: 82,
           Notes: ['Removed subskill Nuclear for Technician so it is not duplicated.']}
       }), new Field(2398, { Name: 'General Studies',
-        Prereq: { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 3 },
+        Prereq: { And: [
+          { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 3 },
+          //TODO: this isnt quite right, but I don't have a better way to represent it yet.
+        ] },
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: '*' },
           { Kind: Statistic.Skill, Skill: Skill.Computers },
@@ -112,8 +119,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' } ],
         Citation: {
           Book: Book.ATimeOfWar,
-          Page: 82,
-          Notes: ['Ignored part that reads "at least one other Skill related to those shown below" because is was unclear.']}
+          Page: 82}
       }), new Field(2398, { Name: 'HPG Technician',
         Prereq: { And:[
           { Or: [
@@ -123,7 +129,7 @@ export class FieldService {
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Administration },
           { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.Conventional },
-          { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.BlackBox },
+          { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.HyperpuseGenerator },
           { Kind: Statistic.Skill, Skill: Skill.Computers },
           { Kind: Statistic.Skill, Skill: Skill.Cryptography } ],
         Citation: {
@@ -131,7 +137,7 @@ export class FieldService {
           Page: 82 }
       }), new Field(2398, { Name: 'Journalist',
         Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 3 },
-                        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op:'>=', Level: 3 },
+                        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op:'>=', Level: 4 },
                         { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Op:'>=', Level: 4 }]},
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Acting },
@@ -159,9 +165,8 @@ export class FieldService {
           Book: Book.ATimeOfWar,
           Page: 82 }
       }), new Field(2398, { Name: 'Manager',
-        Prereq: { And: [{ Field: 'General Studies'},
-                        { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 3 },
-                        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op:'>=', Level: 3 }]},
+        Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 5 },
+                        { Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op:'>=', Level: 5 }]},
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Administration },
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Management' },
@@ -171,8 +176,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Training }],
         Citation: {
           Book: Book.ATimeOfWar,
-          Page: 82,
-          Notes: ['Reduced Intelligence requirment to 3 from 5.', 'Reduced Charisma requirment to 3 from 5.']}
+          Page: 82}
       }), new Field(2398, { Name: 'Medical Assistant',
         Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op:'>=', Level: 3 },
                         { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 4 }]},
@@ -231,7 +235,7 @@ export class FieldService {
           Notes: ['Removed subskill Aeronautics for Technician so it is not duplicated.']}
       }), new Field(2398, { Name: 'Pilot - Aircraft (Civilian)',
         Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Op:'>=', Level: 3 },
-                        { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op:'>=', Level: 4 }]},
+                        { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes, Op:'>=', Level: 3 }]},
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Aircraft Pilot' },
           { Kind: Statistic.Skill, Skill: Skill.Communications, Subskill: Communications.Conventional },
@@ -297,15 +301,15 @@ export class FieldService {
                         { Field: 'Scientist' }]},
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Appraisal },
-          { Or: [{ Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Ground },
-                 { Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: Driving.Sea }]},
+          { Or: drivingValues.map<SkillType>(sub => ({
+            Kind: Statistic.Skill, Skill: Skill.Driving, Subskill: sub
+          })) },
           { Kind: Statistic.Skill, Skill: Skill.Navigation, Subskill: Navigation.Ground },
           { Kind: Statistic.Skill, Skill: Skill.Survival, Subskill: '*' },
           { Kind: Statistic.Skill, Skill: Skill.Tracking, Subskill: Tracking.Wilds }],
         Citation: {
           Book: Book.ATimeOfWar,
-          Page: 83,
-          Notes: ['Excluded subskill Rail for Driving skill choice.']}
+          Page: 83}
       }), new Field(2398, { Name: 'Politician',
         Prereq: { And: [{ Kind: Statistic.Attribute, Attribute: Attribute.Charisma, Op:'>=', Level: 4 },
                         { Field: 'Manager' }]},
@@ -348,8 +352,7 @@ export class FieldService {
           { Kind: Statistic.Skill, Skill: Skill.Appraisal },
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: 'Technician' },
           ...[Technician.Electronics, Technician.Mechanical, Technician.Nuclear].map<SkillType>(sub => { return {
-            Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: sub }}),
-            { Kind: Statistic.Skill, Skill: Skill.ZeroGOperations }],
+            Kind: Statistic.Skill, Skill: Skill.Technician, Subskill: sub }})],
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 83 }
