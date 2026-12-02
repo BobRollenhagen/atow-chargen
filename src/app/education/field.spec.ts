@@ -1,14 +1,26 @@
-import { Field } from './field';
-import { Attribute, Book, Eternal, Skill, Statistic } from '../utils/common';
+import { Field, SkillField } from './field';
+import { Attribute, Book, Eternal, Piloting, Skill, Statistic } from '../utils/common';
 
 import { describe, expect, it } from 'vitest';
 
 describe('Field', () => {
-  const fieldInfo = {
+  const fieldInfo: SkillField = {
     Name: 'Pilot',
-    Skills: [{ Kind: Statistic.Skill, Skill: Skill.Piloting }],
-    Prereq: { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 3 } as const,
-    Citation: { Book: Book.ATimeOfWar, Page: 70 as const }
+    Skills: [{
+      Kind: Statistic.Skill,
+      Skill: Skill.Piloting,
+      Subskill: Piloting.Aerospace
+    }],
+    Prereq: {
+      Kind: Statistic.Attribute,
+      Attribute: Attribute.Intelligence,
+      Op: '>=',
+      Level: 3
+    },
+    Citation: {
+      Book: Book.ATimeOfWar,
+      Page: 70
+    }
   };
 
   it('should create an instance', () => {
