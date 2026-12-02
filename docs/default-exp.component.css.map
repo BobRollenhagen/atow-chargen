@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/chargen/stages/stage0/default-exp/default-exp.component.scss"],
+  "sourcesContent": [":host {\r\n  display: block;\r\n}\r\n\r\nh4 {\r\n  margin: 0.5rem 0 0.25rem;\r\n}\r\n\r\nul {\r\n  margin: 0;\r\n  padding-left: 1.25rem;\r\n}"],
+  "mappings": ";AAAA;AACE,WAAA;;AAGF;AACE,UAAA,OAAA,EAAA;;AAGF;AACE,UAAA;AACA,gBAAA;;",
+  "names": []
+}

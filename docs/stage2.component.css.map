@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/chargen/stages/stage2/stage2.component.scss"],
+  "sourcesContent": [".background-selection-row {\r\n  display: flex;\r\n  align-items: center;\r\n  flex-wrap: wrap;\r\n  gap: 0.75rem;\r\n}\r\n\r\n.background-selection-row > span.incomplete {\r\n  padding: 0.25rem 0.4rem;\r\n}"],
+  "mappings": ";AAAA,CAAA;AACE,WAAA;AACA,eAAA;AACA,aAAA;AACA,OAAA;;AAGF,CAPA,yBAOA,EAAA,IAAA,CAAA;AACE,WAAA,QAAA;;",
+  "names": []
+}
