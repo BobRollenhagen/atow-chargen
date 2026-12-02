@@ -84,7 +84,7 @@
 
   @if (currentBackground) {
     <div>
-      <app-random-life-event #rle [stage]="3"
+      <app-random-life-event #rle [stage]="3" [suggestedModifiers]="lifeEventModifiers"
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
   }

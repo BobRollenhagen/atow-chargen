@@ -1,5 +1,26 @@
 <h3>Random Life Event</h3>
-<span>The current roll is {{ currentRoll }}.  You have re-rolled {{ rerollCount }} times.</span>
+<p>Unmodified roll: {{ currentRoll }}. You have re-rolled {{ rerollCount }} times.</p>
+<div class="modifier-group">
+  <span>Suggested modifiers:</span>
+  @if (suggestedModifiers.length > 0) {
+    <ul class="modifier-list">
+      @for (modifier of suggestedModifiers; track modifier.label) {
+        <li>{{ modifier.label }} ({{ modifierSign(modifier.value) }}{{ modifier.value }})</li>
+      }
+    </ul>
+  } @else {
+    <ul class="modifier-list"><li>None apply.</li></ul>
+  }
+</div>
+<div>
+  <label>
+    Apply suggested modifiers?
+    <input type="checkbox" name="applySuggestedModifiers"
+      [checked]="applySuggestedModifiers" [disabled]="acceptance"
+      (change)="applySuggestedModifiers = !applySuggestedModifiers" />
+  </label>
+  <p>Final modified roll: {{ finalRoll }}.</p>
+</div>
 <h4>Outcome: {{ outcome.Severity }}</h4>
 <div>
   At this stage you have {{ outcome.Experience[stage] >= 0 ? "+" : "" }}{{ outcome.Experience[stage] }} EXP to allocate.

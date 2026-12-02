@@ -151,9 +151,9 @@ describe('CharacterComponent', () => {
       Name: 'Updated earlier school'
     };
     component.RealLife = [
-      { stage: 3, index: 1, year: of(3052 as Eternal), aff: affiliation, education: { ...earlierSchool, Name: 'Later school' } },
-      { stage: 4, index: 0, year: of(3051 as Eternal), aff: affiliation },
-      { stage: 3, index: -1, year: of(3050 as Eternal), aff: affiliation, education: earlierSchool }
+      { stage: 3, index: 1, year: of(3052 as Eternal), startingYear: 3052 as Eternal, aff: affiliation, education: { ...earlierSchool, Name: 'Later school' } },
+      { stage: 4, index: 0, year: of(3051 as Eternal), startingYear: 3051 as Eternal, aff: affiliation },
+      { stage: 3, index: -1, year: of(3050 as Eternal), startingYear: 3050 as Eternal, aff: affiliation, education: earlierSchool }
     ];
     const latestStage = component.RealLife[0];
 
@@ -301,6 +301,52 @@ describe('CharacterComponent', () => {
     expect(component.TotalExp).toBe(25);
   });
 
+  it('builds life-event modifier context from selected modules and life-event XP', () => {
+    component.stageOne = {
+      currentBackground: { Name: 'Farm' },
+      rle: { experience: [{ Quantity: 25 }] }
+    } as never;
+    component.stageTwo = {
+      currentBackground: { Name: 'Military School' },
+      rle: { experience: [] }
+    } as never;
+    const stageThree = {
+      currentBackground: { Name: 'Military Academy', Category: EducationCategory.Military },
+      rle: { experience: [] }
+    };
+    const stageFour = {
+      currentBackground: { Name: 'Civilian Job' },
+      currengBackgroundOption: { Name: 'ComStar Service' },
+      rle: { experience: [] }
+    };
+    component.stageThree = {
+      toArray: () => [stageThree],
+      map: <T>(callback: (stage: typeof stageThree) => T) => [stageThree].map(callback)
+    } as never;
+    component.stageFour = {
+      toArray: () => [stageFour],
+      map: <T>(callback: (stage: typeof stageFour) => T) => [stageFour].map(callback)
+    } as never;
+    component.RealLife = [
+      { stage: 3, index: 0, year: of(0 as Eternal), startingYear: 0 as Eternal, aff: {} as AffiliationInfo },
+      { stage: 4, index: 1, year: of(0 as Eternal), startingYear: 0 as Eternal, aff: {} as AffiliationInfo }
+    ];
+    vi.spyOn(component, 'TotalExp', 'get').mockReturnValue(5000);
+
+    expect(component.lifeEventModifierContext).toEqual({
+      Modules: [
+        { Name: 'Farm' },
+        { Name: 'Military School' },
+        { Name: 'Military Academy', Category: EducationCategory.Military },
+        { Name: 'Civilian Job' },
+        { Name: 'ComStar Service' }
+      ],
+      Stages: [3, 4],
+      TotalExperience: 5000,
+      LifeEventExperience: 25
+    });
+  });
+
   it('retains the selected phenotype in character experience despite its zero XP value', () => {
     const phenotype: Experience = {
       Kind: Statistic.Trait,
@@ -380,14 +426,17 @@ describe('CharacterComponent', () => {
   it('adds real-life stages newest-first and removes only the latest', () => {
     const affiliation = { Name: 'Affiliation A' };
     const stageTwo = {
+      affYear: 3000 as Eternal,
       affYearChanged: of(3000 as Eternal),
       currentAffiliation: affiliation
     };
     const stageThree = {
+      affYear: 3010 as Eternal,
       affYearChanged: of(3010 as Eternal),
       currentAffiliation: affiliation
     };
     const stageFour = {
+      affYear: 3020 as Eternal,
       affYearChanged: of(3020 as Eternal),
       currentAffiliation: affiliation
     };
@@ -402,6 +451,7 @@ describe('CharacterComponent', () => {
     } as never;
 
     expect(component.RealLife.map(stage => stage.stage)).toEqual([4, 3]);
+    expect(component.RealLife.map(stage => stage.startingYear)).toEqual([3010, 3000]);
     expect(component.LatestStage3Or4).toBe(stageFour);
 
     component.removeRealLife(new Event('click'));

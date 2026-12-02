@@ -14,6 +14,11 @@ import { AffiliationInfo } from "../../affiliation/affiliation";
 import { BackgroundInfo } from "../../background/background";
 import { BackgroundsService } from "../../background/backgrounds.service";
 import { matchesAffiliationRequirement, matchesBackgroundRequirement, requirementsForDisplay } from "../../utils/reqs/requirements";
+import {
+  LifeEventModifierContext,
+  LifeEventModifierModule,
+  LifeEventModifiersService
+} from "../stages/random-life-event/life-event-modifiers.service";
 
 @Component({
     selector: 'app-character',
@@ -119,12 +124,40 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
   private subscriptions: Subscription[] = [];
   constructor(
     private ref: ChangeDetectorRef,
-    private backgroundsService: BackgroundsService
+    private backgroundsService: BackgroundsService,
+    public readonly lifeEventModifiersService: LifeEventModifiersService
   ) {}
 
   get TotalExp(): number {
     const ret = [...this.Experience].reduce((a, b) => a + b.Quantity, 0);
     return ret;
+  }
+
+  get lifeEventModifierContext(): LifeEventModifierContext {
+    const modules: LifeEventModifierModule[] = [
+      ...(this.stageOne?.currentBackground ? [{ Name: this.stageOne.currentBackground.Name }] : []),
+      ...(this.stageTwo?.currentBackground ? [{ Name: this.stageTwo.currentBackground.Name }] : []),
+      ...(this.stageThree?.toArray().flatMap(stage => stage.currentBackground ? [{
+        Name: stage.currentBackground.Name,
+        Category: stage.currentBackground.Category
+      }] : []) ?? []),
+      ...(this.stageFour?.toArray().flatMap(stage => [
+        ...(stage.currentBackground ? [{ Name: stage.currentBackground.Name }] : []),
+        ...(stage.currengBackgroundOption ? [{ Name: stage.currengBackgroundOption.Name }] : [])
+      ]) ?? [])
+    ];
+    const lifeEventExperience = [
+      this.stageOne?.rle?.experience ?? [],
+      this.stageTwo?.rle?.experience ?? [],
+      ...(this.stageThree?.map(stage => stage.rle?.experience ?? []) ?? []),
+      ...(this.stageFour?.map(stage => stage.rle?.experience ?? []) ?? [])
+    ].flat().reduce((total, experience) => total + experience.Quantity, 0);
+    return {
+      Modules: modules,
+      Stages: this.RealLife.map(({ stage }) => stage),
+      TotalExperience: this.TotalExp,
+      LifeEventExperience: lifeEventExperience
+    };
   }
 
   //This is a bit of a monster, maybe it needs to be refactored
@@ -1028,20 +1061,21 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   RealLife: {
-    stage: Omit<Stage, 0 | 1 | 2>
+    stage: Exclude<Stage, 0 | 1 | 2>
     index: number,
     year: Observable<Eternal>,
+    startingYear: Eternal,
     aff: AffiliationInfo,
     education?: EducationInfo,
     previousEducationCache?: EducationInfo[]
   }[] = []
-  addRealLife(e: Event, stage: Omit<Stage, 0 | 1 | 2>) {
+  addRealLife(e: Event, stage: Exclude<Stage, 0 | 1 | 2>) {
     const previousStage = this.LatestStage3Or4 ?? this.stageTwo;
     if (!previousStage) {
       throw new Error('Cannot add a real-life stage before completing Stage 2 or the child-labor module.');
     }
-    const startingYear = this.vitals?.startingYear;
-    if (startingYear !== undefined && previousStage.affYear >= startingYear) {
+    const characterStartingYear = this.vitals?.startingYear;
+    if (characterStartingYear !== undefined && previousStage.affYear >= characterStartingYear) {
       throw new Error('Cannot add a real-life stage when the previous stage ends at or after the character start year.');
     }
 
@@ -1049,6 +1083,7 @@ export class CharacterComponent implements OnInit, OnDestroy, AfterViewInit {
       stage: stage,
       index: (this.RealLife.length) + 0,
       year: previousStage.affYearChanged,
+      startingYear: previousStage.affYear,
       aff: { ...previousStage.currentAffiliation }
     });
   }

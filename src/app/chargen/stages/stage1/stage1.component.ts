@@ -7,6 +7,7 @@ import { Archtype, Book, Citation, Eternal, Experience, Requirement, Skill, Stat
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
+import { SuggestedModifier } from '../random-life-event/life-event-modifiers.service';
 import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
 import {
   resolveAffExperiencePlaceholders,
@@ -23,6 +24,7 @@ import {
 })
 export class Stage1Component implements OnInit, AfterViewInit, OnDestroy {
   @Input() hidden: boolean = false;
+  @Input() lifeEventModifiers: SuggestedModifier[] = [];
   @Input({ required: true }) startingYear!: Observable<Eternal>;
   @Input({ required: true }) archtype!: Archtype | undefined;
   @Input({ required: true }) startingAffiliation!: AffiliationInfo;

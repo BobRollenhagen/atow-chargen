@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { Stage, Range, Book, Citation, Attribute, EnumMap, Skill, Stat, Statistic, Trait, Experience } from '../../../utils/common';
 import { RngService } from '../../../utils/rng.service';
 import { SetExpComponent } from '../../../utils/set-exp/set-exp.component';
+import { SuggestedModifier } from './life-event-modifiers.service';
 
 @Component({
     selector: 'app-random-life-event',
@@ -13,6 +14,7 @@ import { SetExpComponent } from '../../../utils/set-exp/set-exp.component';
 })
 export class RandomLifeEventComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) stage!: Exclude<Stage, 0>;
+  @Input() suggestedModifiers: SuggestedModifier[] = [];
 
   @ViewChildren(SetExpComponent) setExp!: QueryList<SetExpComponent>;
 
@@ -22,7 +24,21 @@ export class RandomLifeEventComponent implements OnInit, AfterViewInit, OnDestro
   currentRoll!: Range<2, 13>;
   rerollCount: number = 0;
   acceptance = false;
-  modifiers: number = 0;
+  applySuggestedModifiers = true;
+  private acceptedModifiers: SuggestedModifier[] = [];
+
+  get appliedModifiers(): SuggestedModifier[] {
+    if (this.acceptance) return this.acceptedModifiers;
+    return this.applySuggestedModifiers ? this.suggestedModifiers : [];
+  }
+
+  get modifierTotal(): number {
+    return this.appliedModifiers.reduce((total, modifier) => total + modifier.value, 0);
+  }
+
+  get finalRoll(): Range<2, 13> {
+    return Math.min(Math.max(this.currentRoll + this.modifierTotal, 2), 12) as Range<2, 13>;
+  }
 
   citation: Citation = {
     Book: Book.ATimeOfWarCompanion,
@@ -48,9 +64,7 @@ export class RandomLifeEventComponent implements OnInit, AfterViewInit, OnDestro
     Experience: { [stage in Exclude<Stage, 0>]: number },
     Denominator?:  2 | 3
   } {
-    const effectiveRoll: Range<2, 13> = Math.min(Math.max(this.currentRoll + this.modifiers, 2), 12) as Range<2, 13>;
-
-    switch(effectiveRoll) {
+    switch(this.finalRoll) {
       case 2:
         return {
           Severity: 'Catastrophic!',
@@ -210,6 +224,9 @@ export class RandomLifeEventComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   acceptRoll(_:Event) {
+    if (!this.acceptance) {
+      this.acceptedModifiers = this.applySuggestedModifiers ? [...this.suggestedModifiers] : [];
+    }
     this.acceptance = !this.acceptance
     this.ref.detectChanges();
     if(this.isComplete) this.complete.emit(this.experience);
@@ -218,6 +235,10 @@ export class RandomLifeEventComponent implements OnInit, AfterViewInit, OnDestro
 
   round(numerator: number, denominator: number): number {
     return Math.ceil(numerator / denominator);
+  }
+
+  modifierSign(value: number): string {
+    return value > 0 ? '+' : '';
   }
 }
 

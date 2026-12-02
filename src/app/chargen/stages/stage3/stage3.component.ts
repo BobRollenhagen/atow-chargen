@@ -4,6 +4,7 @@ import { Archtype, Book, Citation, EnumMap, Eternal, Experience, Requirement, Sk
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
+import { SuggestedModifier } from '../random-life-event/life-event-modifiers.service';
 import { EducationCategory, EducationType } from '../../../education/education';
 import { EducationInfo, EducationService } from '../../../education/education.service';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
@@ -28,6 +29,7 @@ type FieldSelection = {
     standalone: false
 })
 export class Stage3Component implements OnInit, OnChanges, OnDestroy {
+  @Input() lifeEventModifiers: SuggestedModifier[] = [];
   @Input({ required: true }) startingYear!: Observable<Eternal>;
   @Input({ required: true }) endingYear!: Observable<Eternal>;
   @Input({ required: true }) archtype!: Archtype | undefined;

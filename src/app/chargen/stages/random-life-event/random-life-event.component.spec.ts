@@ -32,6 +32,15 @@ describe('RandomLifeEventComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('applies suggested modifiers by default', () => {
+    component.suggestedModifiers = [{ label: 'Test bonus', value: 1 }];
+    fixture.detectChanges();
+
+    expect(component.applySuggestedModifiers).toBe(true);
+    expect((fixture.nativeElement.querySelector('[name="applySuggestedModifiers"]') as HTMLInputElement).checked).toBe(true);
+    expect(component.modifierTotal).toBe(1);
+  });
+
   it('returns the mundane outcome for a roll of seven', () => {
     component.currentRoll = 7;
 
@@ -55,14 +64,32 @@ describe('RandomLifeEventComponent', () => {
     });
   });
 
-  it('clamps modified rolls to the supported outcome range', () => {
+  it('clamps applied suggested modifiers to the supported outcome range', () => {
     component.currentRoll = 2;
-    component.modifiers = -10;
+    component.suggestedModifiers = [{ label: 'Test penalty', value: -10 }];
+    component.applySuggestedModifiers = true;
     expect(component.outcome.Severity).toBe('Catastrophic!');
 
     component.currentRoll = 12;
-    component.modifiers = 10;
+    component.suggestedModifiers = [{ label: 'Test bonus', value: 10 }];
     expect(component.outcome.Severity).toBe('Blessed!');
+  });
+
+  it('shows the unmodified roll, suggested modifier list, and final modified roll', () => {
+    component.currentRoll = 5;
+    component.suggestedModifiers = [
+      { label: 'Privileged Life', value: 1 },
+      { label: 'Great House or Inner Sphere Clan', value: 1 }
+    ];
+    fixture.detectChanges();
+
+    expect(component.finalRoll).toBe(7);
+    expect(component.outcome.Severity).toBe('Mundane');
+    expect(fixture.nativeElement.textContent).toContain('Unmodified roll: 5');
+    expect(fixture.nativeElement.querySelector('.modifier-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.modifier-group .modifier-list li')).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).not.toContain('Applied modifiers:');
+    expect(fixture.nativeElement.textContent).toContain('Final modified roll: 7');
   });
 
   it('rerolls using two dice and increments the reroll count', () => {

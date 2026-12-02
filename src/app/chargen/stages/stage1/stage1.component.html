@@ -28,7 +28,8 @@
     <app-exp [values]="fixedBackgroundExperience" #exp />
 
     <app-random-life-event #rle
-      [stage]="1"/>
+      [stage]="1"
+      [suggestedModifiers]="lifeEventModifiers"/>
     </div>
 
     @if (currentBackground) {
