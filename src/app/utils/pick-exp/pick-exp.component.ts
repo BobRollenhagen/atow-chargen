@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { Attribute, Acrobatics, AnimalHandling, Communications, Driving, EnumMap, Experience, Gunnery, MedTech, Navigation, Piloting, Prestidigitation, SecuritySystem, Skill, Stat, Statistic, Surgery, Tactics, Technician, ThrownWeapons, Tracking, Trait } from '../common';
 import { StatPipe } from '../stat.pipe';
 import { Subscription } from 'rxjs';
@@ -25,6 +25,7 @@ export class PickExpComponent implements OnInit, OnDestroy, AfterViewInit {
 
   @ViewChildren(StarExpComponent) starChoices!: QueryList<StarExpComponent>;
   @ViewChildren(OrExpComponent) orChoices!: QueryList<OrExpComponent>;
+  @ViewChild('pickerChoices') firstPicker?: OrExpComponent;
 
   readonly labelArgs: {
     value: string,

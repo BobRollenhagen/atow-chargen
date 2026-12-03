@@ -19,7 +19,16 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('picker') picker!: PickExpComponent;
   @ViewChild('speciality') speciality!: ElementRef<HTMLInputElement>;
   @ViewChild('counter') counter!: ElementRef<HTMLInputElement>;
-  @ViewChild('recSetExp') recSetExp?: SetExpComponent;
+  private recursiveAllocation?: SetExpComponent;
+  get recSetExp(): SetExpComponent | undefined {
+    return this.recursiveAllocation;
+  }
+
+  @ViewChild('recSetExp') set recSetExp(allocation: SetExpComponent | undefined) {
+    this.recsub?.unsubscribe();
+    this.recursiveAllocation = allocation;
+    this.recsub = allocation?.choice.subscribe(values => this.choice.emit(values));
+  }
 
   @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
 
@@ -29,8 +38,16 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get nextDisabledOptions(): number[] {
-    const pickers = (this.picker.pickedOption[0] ? [this.picker.options.map(opt => JSON.stringify(opt)).indexOf(JSON.stringify(this.picker.pickedOption[0]))] : []).filter(i => i >= 0);
-    return [...new Set([...this.disabledOptionIndexes, ...pickers])];
+    const selectedIndex = this.picker?.isDirectFreeformOption
+      ? this.options.findIndex((_, index) => !this.disabledOptionIndexes.includes(index))
+      : (this.picker?.firstPicker?.selectedIndex ?? 0) - 1;
+    if (selectedIndex < 0) return this.disabledOptionIndexes;
+    return [...new Set([...this.disabledOptionIndexes, selectedIndex])];
+  }
+
+  get hasRemainingOptions(): boolean {
+    const disabled = this.nextDisabledOptions;
+    return this.options.some((_, index) => !disabled.includes(index));
   }
 
   set properLimit(value: number) {
@@ -46,14 +63,6 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
     this._quantity = clamp(value, this.min, this.max);
     this.ref.detectChanges();
     this.ref.markForCheck();
-
-    if(this.recSetExp) {
-      this.recsub?.unsubscribe();
-      this.recsub = undefined;
-      this.recsub = this.recSetExp.choice.subscribe(values => {
-        this.choice.emit(values);
-      });
-    }
   }
 
   get min(): number {
@@ -115,12 +124,13 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit(): void {
     this.subscriptions.push(
       this.picker.choice.subscribe(changes => {
-        const value = this.hasLimit(changes.add[0]);
-        if(value) {
-          this.properLimit = value.Limit;
+        const limit = this.hasLimit(changes.add[0])?.Limit;
+        if (limit !== undefined || this.properLimit !== this.limit) {
+          this.properLimit = limit ?? this.limit;
           this.quantityChanged();
+        } else {
+          this.onChange();
         }
-        this.onChange();
       }),
       this.picker.completed.subscribe(() => {
         this.ref.detectChanges();
@@ -151,8 +161,6 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
       const diff = this.limit - this.total;
       if(this.recSetExp) {
         this.recSetExp.quantity += diff
-      } else {
-        this.quantity += diff;
       }
     }
     this.ref.detectChanges();
@@ -162,13 +170,13 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private previous: Experience[] = [];
   onChange() {
+    this.ref.detectChanges();
     if(this.isComplete) this.choice.emit({
       add: this.experience,
       remove: this.previous
     });
 
     this.previous = this.experience.map(exp => { return { ...exp, Quantity: -exp.Quantity }})
-    this.ref.detectChanges();
     this.ref.markForCheck();
   }
 
@@ -177,8 +185,8 @@ export class SetExpComponent implements OnInit, OnDestroy, AfterViewInit {
     return undefined;
   }
 
-  hasLimit(stat: Experience & { Limit?: number }): (Experience & Record<'Limit', number>) | undefined {
-    return stat.Limit !== undefined ? { ...stat, Limit: stat.Limit } : undefined
+  hasLimit(stat: (Experience & { Limit?: number }) | undefined): (Experience & Record<'Limit', number>) | undefined {
+    return stat?.Limit !== undefined ? { ...stat, Limit: stat.Limit } : undefined
   }
 
   handleSpeciality(skill: (Experience & { Kind: Statistic.Skill }), speciality:string ): (Experience & { Kind: Statistic.Skill }) {

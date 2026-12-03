@@ -26,11 +26,18 @@
 
 <ng-template #rec>
   @if (remaining !== 0) {
-    <app-set-exp #recSetExp
-      [limit]="remaining"
-      [options]="options"
-      [enlist]="enlist"
-      [disabledOptionIndexes]="nextDisabledOptions" />
+    @if (hasRemainingOptions) {
+      <!-- A change to the available options invalidates selections in the child. -->
+      @for (disabled of [nextDisabledOptions]; track disabled.join(',')) {
+        <app-set-exp #recSetExp
+          [limit]="remaining"
+          [options]="options"
+          [enlist]="enlist"
+          [disabledOptionIndexes]="disabled" />
+      }
+    } @else {
+      <span role="status">No eligible options for the remaining {{ remaining }} EXP.</span>
+    }
   }
 </ng-template>
 

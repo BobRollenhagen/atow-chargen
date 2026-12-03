@@ -97,7 +97,7 @@ describe('SetExpComponent', () => {
     expect(changes).toEqual([{ add: [selectedExperience], remove: [] }]);
   });
 
-  it('honors a selected option limit and leaves the remainder to recursive allocation', () => {
+  it('shows unspent EXP without offering another row when the only option reaches its limit', () => {
     fixture.destroy();
     fixture = TestBed.createComponent(SetExpComponent);
     component = fixture.componentInstance;
@@ -114,6 +114,41 @@ describe('SetExpComponent', () => {
     expect(component.quantity).toBe(3);
     expect(component.remaining).toBe(2);
     expect((fixture.nativeElement.querySelector('#quantity') as HTMLInputElement).max).toBe('3');
+    expect(fixture.nativeElement.querySelectorAll('select[title="or"]')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('remaining 2 EXP');
+    expect(component.isComplete).toBe(false);
+  });
+
+  it('updates the available choices when an earlier selection changes', () => {
+    fixture.destroy();
+    fixture = TestBed.createComponent(SetExpComponent);
+    component = fixture.componentInstance;
+    component.limit = 5;
+    component.options = [
+      { Kind: Statistic.Skill, Skill: Skill.Acting, Limit: 3 },
+      { Kind: Statistic.Attribute, Attribute: Attribute.Body }
+    ];
+    fixture.detectChanges();
+
+    const selects = () => fixture.nativeElement.querySelectorAll('select[title="or"]') as NodeListOf<HTMLSelectElement>;
+    const select = (row: number, option: number) => {
+      const picker = selects()[row];
+      picker.selectedIndex = option;
+      picker.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+
+    select(0, 1);
+    expect(selects()[1].options[1].disabled).toBe(true);
+    select(1, 2);
+    expect(component.isComplete).toBe(true);
+
+    select(0, 2);
+    expect(selects()[1].options[1].disabled).toBe(false);
+    expect(selects()[1].options[2].disabled).toBe(true);
+    expect(component.isComplete).toBe(false);
+    select(1, 1);
+    expect(component.isComplete).toBe(true);
   });
 
   it('applies and clears a skill specialty', () => {
