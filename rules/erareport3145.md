@@ -225,7 +225,6 @@ None
 | --- | --- |
 | **Attributes** | - WIL (+25 XP) |
 | **Traits** | - Compulsion/Distrust of Draconis Combine (+50 XP)<br>- Equipped (-50 XP) |
-
 | **Skills** | - Protocol/Draconis Combine (+10 XP)<br>- Martial Arts (+10 XP) |
 
 #### Sub-Affiliations
