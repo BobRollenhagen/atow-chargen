@@ -1,0 +1,40 @@
+name: Build PR preview
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-preview-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'aerollen/atow-chargen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install dependencies with npm 11
+        run: npm exec --yes --package=npm@11.21.3 -- npm ci
+      - name: Build Angular for the preview URL
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: npm run ng -- build --configuration production --base-href "/pr-${PR_NUMBER}/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview
+          path: dist/atow-chargen/browser/
+          if-no-files-found: error
+          retention-days: 3

@@ -1,0 +1,12 @@
+{
+  "name": "atow-preview-publisher",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/yauzl": "3.4.0"
+  }
+}

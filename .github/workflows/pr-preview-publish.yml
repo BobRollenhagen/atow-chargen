@@ -1,0 +1,45 @@
+name: Publish PR preview
+
+on:
+  workflow_run:
+    workflows: [Build PR preview]
+    types: [completed]
+  pull_request_target:
+    branches: [master]
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'aerollen/atow-chargen' &&
+      (github.event_name == 'pull_request_target' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: pr-preview-publish
+      queue: max
+    environment: pr-previews
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install publisher dependencies
+        working-directory: .github/scripts
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Update the preview site and pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_PUBLISH_TOKEN: ${{ secrets.PREVIEW_PUBLISH_TOKEN }}
+        run: node .github/scripts/publish-pr-preview.ts
