@@ -6719,3 +6719,498 @@ Other vehicle types cannot be purchased as Superheavy units.
 | 10 | TIT-N10M Grd. Titan [100] | CGR-3K Charger [80] | LGB-12C Longbow [85] | BNC-3S Banshee [95] | MR-V2 Cerberus [95] | GUN-1ERD Gunslinger [85] | PPR-5S Salamander [80] | TIT-N10M Grd. Titan [100] | BKW-7R Black Watch [85] | CGR-1A5 Charger [80] | CP-11-H Cyclops [90] | CGR-1L Charger [80] | Masakari [85]\* | Phoenix Hawk IIC [80] |
 | 11 | CP-11-A Cyclops [90] | SD1-O Sunder [90]\* | BNC-5S Banshee [95] | VKG-2F Viking [85] | LGB-7Q Longbow [85] | FNR-5 Fafnir [100] | STK-5M Stalker [85] | ALB-3U Albatross [95] | TIT-N11M Grd. Titan [100] | AS7-D Atlas [100] | GOL-1H Goliath [80] | LGB-7Q Longbow [85] | Gladiator [95]\* | Kingfisher [90]\* |
 | 12 | Y-H9G Yu Huang [90] | AKU-1X Akuma [90] | SGT-8R Sagittaire [95] | AWS-8Q Awesome [80] | GRN-D04 Grd. Crusader II [80] | BNC-8S Banshee [95] | TDK-7X Thunder Hawk [100] | C-SRP-O Seraph [85]\* | MAD-4S Marauder II [100] | Y-H9G Yu Huang [90] | AS7-D Atlas [100] | BNC-5S Banshee [95] | Mad Cat Mk. II [90] | Gladiator [95]\* |
+
+---
+#### Mutation
+
+**Trait Type [TP Score]:** Variable, Multiple [-5 to +3 TP]
+
+A Mutation represents a genetic abnormality, adaptation, or enhancement resulting from environmental exposure, contamination, genetic damage, or deliberate modification.
+
+- Mutation may be used to model conditions not covered by existing Traits.
+- Effects should be agreed upon between the player and gamemaster.
+- Visible or unusual mutations may justify a negative Reputation Trait.
+- Clan societies generally exclude mutated individuals from their breeding programs.
+- Mutations may alter medical treatment requirements at the gamemaster's discretion.
+
+##### Mutation Guidelines
+
+| TP Value | Severity |
+| --- | --- |
+| +1 to +3 | Beneficial mutation |
+| 0 | Cosmetic or negligible effect |
+| -1 to -2 | Minor mutation |
+| -3 to -4 | Significant mutation |
+| -5 | Severe mutation |
+
+##### Design Rules
+
+- Positive mutations should not provide benefits greater than their TP value.
+- Negative mutations may provide minor benefits but must remain net detrimental.
+- More severe mutations should be rarer and less likely to be hereditary.
+- Existing Traits may be used as benchmarks when creating custom mutations.
+
+##### Mutation Examples Table
+
+| Trait TP | Sample Mutation | Sample Gameplay Effects |
+| --- | --- | --- |
+| +3 | Freakish Strength | +2 STR and Exceptional Attribute (STR); gains Unattractive due to unnatural musculature |
+| +2 | Exceptional Immune System | Heals at twice the normal rate and suffers half the normal effects of disease |
+| +1 | Exotic Appearance | Unusual but attractive skin, hair, or eye coloration; +1 CHA |
+| -1 | Excess Facial Hair | -1 CHA |
+| -2 | Serious Disfigurement | Misshapen skull; -3 CHA |
+| -3 | Functional Tail and Mobile Ears | Most helmets and legwear require modification; gains Good Hearing and/or +1 to avoid Knockdown; suffers -3 CHA when the tail is visible (-1 if only the ears are noticed) |
+| -4 | Atmosphere-Specific Lungs | Breathes naturally only in one atmosphere; all other atmospheres are treated as a 3S/5C atmospheric toxin |
+| -5 | Vestigial Head | -4 CHA; secondary head is non-functional but provides additional sensory input; +1 Perception |
+
+---
+#### Wealth
+
+**Trait Type [TP Score]:** Flexible, Multiple [-1 to +10 TP]
+
+The Wealth Trait determines a character's starting cash and overall purchasing power.
+
+- Wealth is Identity-Based.
+- Characters with Alternate IDs must assign each Wealth Trait to a specific identity.
+- A character may possess only one Wealth Trait per identity.
+- Unspent starting cash carries over into play.
+- Wealth does not determine equipment availability, salary, or recurring income.
+
+##### Wealth Checks
+
+A Wealth Check is used when making discretionary purchases.
+
+1. Determine the expense category:
+   - Major
+   - Moderate
+   - Minor
+   - Trivial
+
+2. Apply the appropriate modifier:
+   - Major: -6
+   - Moderate: -4
+   - Minor: -2
+   - Trivial: +0
+
+3. Make a Wealth Check.
+
+Results:
+
+- **Success:** The purchase is affordable.
+- **Failure:** The purchase cannot be afforded at this time.
+- **Fumble:** Wealth decreases by 1 TP (minimum -1).
+- **MoS 6+:** Wealth increases by 1 TP (maximum +10).
+
+##### Monthly Spending Limits
+
+Per month, a character may make:
+
+- 1 Major expenditure
+- Wealth TP Moderate expenditures
+- Wealth TP × 3 Minor expenditures
+- Up to 30 Trivial expenditures
+
+Trivial expenditures cannot be used to acquire equipment.
+
+##### Extreme Expenditures
+
+A character may make one Extreme Expenditure equal to:
+
+```text
+Major Limit × WIL
+```
+
+Afterward:
+
+- Wealth immediately decreases by 1 TP.
+- Only Trivial expenditures may be made for the remainder of the month.
+
+##### Extra Income
+
+Characters with Extra Income:
+
+- Add the Extra Income value to the Major Expenditure limit.
+- Add the Extra Income level to Wealth Checks.
+- Include this increase when calculating Extreme Expenditures.
+
+##### Payment Plans
+
+For purchases exceeding available spending limits:
+
+- Determine the highest available expenditure category.
+- Divide the purchase into monthly payments.
+- The first payment requires a successful Wealth Check.
+- Subsequent payments consume the appropriate monthly expenditures automatically.
+
+##### Wealth Check - Discretionary Spending Table
+
+| Wealth Level | Major (-6) | Moderate (-4) | Minor (-2) | Trivial (+0) |
+| ---: | ---: | ---: | ---: | ---: |
+| -1 | 21 | 9 | 4 | 1 |
+| 0 | 200 | 80 | 33 | 8 |
+| 1 | 469 | 188 | 75 | 19 |
+| 2 | 875 | 350 | 138 | 34 |
+| 3 | 1,625 | 600 | 250 | 63 |
+| 4 | 3,750 | 1,500 | 563 | 141 |
+| 5 | 6,875 | 2,750 | 1,100 | 250 |
+| 6 | 12,500 | 5,000 | 1,750 | 437 |
+| 7 | 28,125 | 11,250 | 3,750 | 937 |
+| 8 | 50,000 | 20,000 | 6,250 | 1,563 |
+| 9 | 87,125 | 35,000 | 10,000 | 2,500 |
+| 10 | 150,000 | 60,000 | 15,000 | 3,750 |
+
+---
+
+## Skills Overview
+
+Skills represent learned abilities available to all characters. Each Skill lists:
+
+- A linked Attribute used when making Skill Checks.
+- A Target Number (TN).
+- A Complexity Rating (C).
+
+These values determine how difficult the Skill is to learn and use during play.
+
+The complete list of Skills, Linked Attributes, Target Numbers, and Complexity Ratings is provided in the Master Skills List Table.
+
+### Using Skills
+
+Skill Checks are resolved using the rules presented in Basic Game Play.
+
+Players will frequently be required to use Skills to overcome obstacles, gather information, operate equipment, influence others, and perform specialized tasks.
+
+The Skill descriptions that follow expand upon the major Skills available in *A Time of War*, explaining:
+
+- What each Skill represents.
+- When a Skill may be used.
+- Typical applications and limitations.
+- Common modifiers and special considerations.
+- Related Specializations where applicable.
+
+When multiple Skills could reasonably apply to the same situation, the gamemaster determines the most appropriate Skill or may allow the player to choose between suitable alternatives.
+
+### When to Use a Skill
+
+A Skill Check is required only when a trained action has a meaningful chance of failure or significant consequences for failure.
+
+- Routine tasks generally do not require Skill Checks.
+- Familiar or everyday uses of a Skill may succeed automatically.
+- The gamemaster determines when a Skill Check is necessary.
+- Skill Checks should be reserved for situations involving risk, difficulty, uncertainty, or danger.
+
+#### Guidelines
+
+- **No Check Required:** Opening an unlocked door, speaking a native language, or performing other routine actions.
+- **Automatic Success:** Tasks that fall well within a character's training and experience and carry no meaningful risk.
+- **Check Required:** Actions performed under pressure, in hazardous conditions, or where failure would have meaningful consequences.
+
+### Choosing the Right Skill
+
+The gamemaster determines which Skill is most appropriate for a given action.
+
+- Most situations have an obvious Skill that best matches the task being attempted.
+- Players may propose alternative Skills if they can reasonably explain how those Skills apply.
+- The gamemaster has final authority over which Skill is used.
+- Creativity and unusual problem-solving should be encouraged when supported by the circumstances.
+
+##### Guidelines
+
+- Use the Skill that most directly reflects the training required for the task.
+- Alternative Skills may be permitted when they represent a legitimate approach to the problem.
+- Different Skills may achieve similar results through different methods.
+- The chosen Skill should reflect what the character is actually doing, not merely the desired outcome.
+
+### Linked Attributes
+
+Each Skill is linked to one or more Attributes that reflect the natural abilities supporting its use.
+
+- Basic Skills (SB or CB) use one Linked Attribute.
+- Advanced Skills (SA or CA) use two Linked Attributes.
+- Linked Attributes are listed with each Skill.
+- High Attribute values may provide positive modifiers to Skill Checks.
+- Low Attribute values may impose penalties to Skill Checks.
+
+Linked Attributes represent the physical, mental, or social aptitudes that influence a character's effectiveness when using a Skill.
+
+### Target Numbers
+
+The Target Number (TN) is the first component of a Skill's TN/C Rating.
+
+- The TN represents the base difficulty of using the Skill.
+- It assumes no modifiers from Skill Level, Linked Attributes, equipment, or situational factors.
+- Every use of a Skill begins with its listed TN.
+- Additional modifiers are then applied as appropriate.
+
+A lower TN indicates a Skill that is easier to use, while a higher TN indicates a Skill that is inherently more difficult.
+
+### Complexity Rating
+
+A Skill's Complexity Rating is the second component of its TN/C Rating.
+
+Complexity is expressed as a two-letter code:
+
+- **S** = Simple Action
+- **C** = Complex Action
+- **B** = Basic Training
+- **A** = Advanced Training
+
+##### Action Rating
+
+Action Rating determines how much time, concentration, and effort a Skill requires during use.
+
+- **Simple (SB or SA):** Can be performed quickly and with minimal concentration.
+- **Complex (CB or CA):** Requires greater time, effort, or concentration.
+
+##### Training Rating
+
+Training Rating reflects how difficult a Skill is to learn and master.
+
+- **Basic (SB or CB):** Requires relatively little formal training.
+- **Advanced (SA or CA):** Requires extensive study, training, or experience.
+
+##### Complexity Codes
+
+| Code | Meaning |
+| --- | --- |
+| SB | Simple Action, Basic Training |
+| SA | Simple Action, Advanced Training |
+| CB | Complex Action, Basic Training |
+| CA | Complex Action, Advanced Training |
+
+### Subskills
+
+Some Skills are divided into specialized subskills that represent distinct disciplines within a broader area of expertise.
+
+- A character must select a subskill when acquiring a Skill with subskills.
+- Each subskill is treated as a separate Skill for recording and advancement purposes.
+- A character may possess multiple subskills of the same parent Skill.
+- Each subskill has its own TN and Record Sheet entry.
+- Available subskills are listed in the Skill's description.
+
+##### Skill Notation
+
+Subskills are listed after the parent Skill, separated by a slash.  Each represents a distinct subskill of the parent Skill.
+
+### Specialties
+
+A Specialty represents focused expertise within a Skill.  Specialties are written in parentheses after the Skill name and any subskill.
+
+- Specialties are player-defined and subject to gamemaster approval.
+- Unlike subskills, specialties are not predefined in the rules.
+- A Specialty provides a bonus when using the Skill within its area of expertise.
+- Attempts to use the Skill outside the Specialty's focus suffer a penalty.
+- A Specialty does not create a separate Skill and is always attached to an existing Skill or subskill.
+
+### Tiered Skills
+
+Tiered Skills use different Linked Attributes and TN/C Ratings as the character's proficiency increases.
+
+- At Skill Level 0-3, a Tiered Skill uses its basic rating.
+- At Skill Level 4+, the Skill uses its advanced rating.
+- Although listed twice on the Master Skills List, both ratings belong to the same Skill.
+- Improvement beyond Level 3 represents formal training, refined techniques, or specialized study.
+
+##### Tiered Skills
+
+The following Skills are Tiered Skills:
+
+- Art
+- Computers
+- Interest
+- Martial Arts
+- Melee Weapons
+- Prestidigitation
+
+##### Basic vs. Advanced Tiers
+
+| Skill Level | Tier |
+| --- | --- |
+| 0-3 | Basic |
+| 4+ | Advanced |
+
+##### Examples
+
+At lower Skill Levels, a Tiered Skill represents rudimentary knowledge or self-taught ability:
+
+- Informal artistic talent
+- Street fighting
+- Improvised weapon use
+- General computer familiarity
+
+At Skill Level 4 and above, the Skill reflects advanced training and formal techniques:
+
+- Professional artistic methods
+- Structured martial arts training
+- Fencing and advanced weapon forms
+- Specialized computer expertise
+
+## Skills
+
+---
+### Acrobatics
+
+**Subskills:** Free-Fall, Gymnastics
+
+The Acrobatics Skill covers balance, agility, coordination, and controlled movement in difficult or hazardous situations.
+
+Common modifiers may include:
+
+- Gravity
+- Weather
+- Encumbrance
+- Terrain difficulty
+- Distance traveled
+
+#### Free-Fall
+
+Covers:
+
+- Jumping
+- Gliding
+- Unpowered flight
+- Personal jump pack operation
+
+A successful Check results in a controlled landing.
+
+A failed Check results in a crash, with consequences based on the MoF.
+
+#### Gymnastics
+
+Covers:
+
+- Balance
+- Agility
+- Tumbling
+- Difficult movement
+- Obstacle negotiation
+- Short jumps
+- Avoiding falls
+
+A successful Check may:
+
+- Reduce movement costs through difficult terrain by **1 MP per point of MoS** (minimum 1 MP per meter moved).
+- Avoid damage from falls up to a height equal to the Skill Level in meters.
+
+A failed Check may result in:
+
+- Lost movement
+- Stumbles
+- Falls
+- Injury
+
+---
+### Acting
+
+**Subskills:** None
+
+The Acting Skill covers performance, deception, persuasion, misdirection, and the ability to convincingly portray a role or persona.
+
+Common modifiers may include:
+
+- Appropriate attire
+- Props or disguises
+- Audience disposition
+- Environmental conditions
+- Prior familiarity with the character
+
+Skeptical or suspicious targets may require an Opposed Check.
+
+#### Specialties
+
+Acting has no subskills but commonly supports specialties such as:
+
+- Deception
+- Fast Talk
+- Intimidation
+- Performance
+- Seduction
+
+---
+### Animal Handling
+
+**Subskills:** Herding, Riding, Training
+
+The Animal Handling Skill governs the ability to control, influence, interpret, and care for animals.
+
+Common modifiers may include:
+
+- Animal temperament
+- Emotional state
+- Physical condition
+- Handler demeanor
+- Environmental distractions
+
+Characters may also select specialties focused on specific species or classes of animals.
+
+#### Herding
+
+Covers:
+
+- Animal husbandry
+- Breeding
+- Diets
+- Life cycles
+- Habitats
+- Behavioral management
+
+Successful Checks help ensure animals remain healthy, controlled, and productive.
+
+#### Riding
+
+Covers:
+
+- Mounted movement
+- Riding technique
+- Reading animal behavior
+- Maintaining control while mounted
+
+Checks are typically required when attempting difficult maneuvers or performing other actions while riding.
+
+#### Training
+
+Covers:
+
+- Taming
+- Obedience training
+- Mount training
+- Behavioral conditioning
+
+Checks are typically made at the end of a training session.
+
+- Success indicates meaningful progress.
+- Failure indicates the training did not take hold.
+
+---
+### Appraisal
+
+**Subskills:** None
+
+The Appraisal Skill is used to determine the authenticity, rarity, condition, and market value of an object.
+
+- Most commonly used for items with subjective, historical, artistic, or collector value.
+- Often complements an appropriate Interest Skill.
+- Formal education, apprenticeship, or specialized knowledge is frequently required.
+- May be used to identify forgeries, reproductions, or unusually valuable items.
+
+#### Common Uses
+
+- Estimating value
+- Authenticating artifacts
+- Identifying forgeries
+- Assessing rarity
+- Evaluating collectibles, artwork, and historical objects
+- Understanding relevant markets and buyers
+
+#### Limitations
+
+Appraisal is best suited to items whose value depends on expertise rather than manufacturing cost.
+
+For practical or technical items, the appropriate Technician Skill is generally more useful for determining value, condition, and function.
+
+Examples include:
+
+- Electronics
+- Machinery
+- Tools
+- Weapons
+- Advanced technology

@@ -299,23 +299,46 @@ export type OpenSubskills =
     | Skill.Art
     | Skill.Interest
     | Skill.Science
+    | never
+
+export type ClosedSubskills = 
+    | Skill.Acrobatics
+    | Skill.AnimalHandling
+    | Skill.Communications
+    | Skill.Driving
+    | Skill.Gunnery
+    | Skill.MedTech
+    | Skill.Navigation
+    | Skill.Piloting
+    | Skill.Prestidigitation
+    | Skill.SecuritySystem
+    | Skill.Surgery
+    | Skill.Tactics
+    | Skill.Technician
+    | Skill.ThrownWeapons
+    | Skill.Tracking
+    | never
+
+export type ClosedSubskill<subskill extends ClosedSubskills>
+    = subskill extends Skill.Acrobatics ? Acrobatics
+    : subskill extends Skill.AnimalHandling ? AnimalHandling
+    : subskill extends Skill.Communications ? Communications
+    : subskill extends Skill.Driving ? Driving
+    : subskill extends Skill.Gunnery ? Gunnery
+    : subskill extends Skill.MedTech ? MedTech
+    : subskill extends Skill.Navigation ? Navigation
+    : subskill extends Skill.Piloting ? Piloting
+    : subskill extends Skill.Prestidigitation ? Prestidigitation
+    : subskill extends Skill.SecuritySystem ? SecuritySystem
+    : subskill extends Skill.Surgery ? Surgery
+    : subskill extends Skill.Tactics ? Tactics
+    : subskill extends Skill.Technician ? Technician
+    : subskill extends Skill.ThrownWeapons ? ThrownWeapons
+    : subskill extends Skill.Tracking ? Tracking
+    : never
 
 type _Skill<S extends Skill> = __Skill<S> &
-    ( S extends Skill.Acrobatics ? Record<'Subskill', Acrobatics>
-    : S extends Skill.AnimalHandling ? Record<'Subskill', AnimalHandling>
-    : S extends Skill.Communications ? Record<'Subskill', Communications>
-    : S extends Skill.Driving ? Record<'Subskill', Driving>
-    : S extends Skill.Gunnery ? Record<'Subskill', Gunnery>
-    : S extends Skill.MedTech ? Record<'Subskill', MedTech>
-    : S extends Skill.Navigation ? Record<'Subskill', Navigation>
-    : S extends Skill.Piloting ? Record<'Subskill', Piloting>
-    : S extends Skill.Prestidigitation ? Record<'Subskill', Prestidigitation>
-    : S extends Skill.SecuritySystem ? Record<'Subskill', SecuritySystem>
-    : S extends Skill.Surgery ? Record<'Subskill', Surgery>
-    : S extends Skill.Tactics ? Record<'Subskill', Tactics>
-    : S extends Skill.Technician ? Record<'Subskill', Technician>
-    : S extends Skill.ThrownWeapons ? Record<'Subskill', ThrownWeapons>
-    : S extends Skill.Tracking ? Record<'Subskill', Tracking>
+    ( S extends ClosedSubskills ? Record<'Subskill', ClosedSubskill<S>>
     : S extends OpenSubskills ? (Record<'Subskill', string | RegExp>)
     : __Skill<S>) 
 
