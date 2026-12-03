@@ -1,6 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --preview-yellow: #ffff00;
+    --preview-pink: #ff1493;
+    --preview-orange: #ff7800;
+    --preview-blue: #8deaff;
+    --preview-lime: #baff00;
+    --preview-purple: #7800ff;
+}
+
 html {
     scrollbar-width: none;
+    min-height: 100%;
+    background: repeating-linear-gradient(
+        125deg,
+        var(--preview-pink) 0 48px,
+        var(--preview-yellow) 48px 96px,
+        var(--preview-orange) 96px 144px,
+        var(--preview-blue) 144px 192px,
+        var(--preview-lime) 192px 240px,
+        var(--preview-purple) 240px 288px
+    );
 }
 
 html::-webkit-scrollbar {
@@ -8,7 +26,85 @@ html::-webkit-scrollbar {
 }
 
 * {
-    font-family: sans-serif;
+    font-family: 'Comic Sans MS', 'Trebuchet MS', cursive;
+}
+
+app-root .underconstruction {
+    padding: 1rem;
+    background: repeating-linear-gradient(
+        -25deg,
+        var(--preview-yellow) 0 24px,
+        var(--preview-pink) 24px 48px
+    );
+    border: 12px ridge var(--preview-orange);
+    box-shadow: 0 0 0 6px var(--preview-blue);
+}
+
+app-character .leftside {
+    background: repeating-linear-gradient(
+        35deg,
+        var(--preview-orange) 0 20px,
+        var(--preview-lime) 20px 40px
+    );
+    outline: 5px dashed var(--preview-purple);
+}
+
+app-character .main {
+    background: repeating-conic-gradient(
+        var(--preview-blue) 0% 25%,
+        var(--preview-pink) 0% 50%
+    ) 0 0 / 84px 84px;
+    padding: 0.75rem;
+    border: 9px dotted var(--preview-yellow);
+}
+
+app-character .reqs {
+    background: var(--preview-pink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    background: var(--preview-orange);
+    color: var(--preview-purple);
+    text-shadow: 2px 2px var(--preview-yellow);
+    outline: 3px dashed var(--preview-lime);
+}
+
+label,
+.stage-timeline,
+.river-exp-row {
+    background: var(--preview-yellow);
+    color: #bd005b;
+}
+
+.river-exp-list > li:nth-child(odd),
+.experience-item:nth-child(odd) {
+    background: var(--preview-blue);
+}
+
+.river-exp-list > li:nth-child(even),
+.experience-item:nth-child(even) {
+    background: var(--preview-lime);
+}
+
+button,
+input,
+select,
+input::file-selector-button {
+    background: var(--preview-blue);
+    color: var(--preview-purple);
+    border: 4px outset var(--preview-pink);
+    accent-color: var(--preview-orange);
+}
+
+button,
+input[type='button'],
+input::file-selector-button {
+    background: var(--preview-pink);
+    color: var(--preview-yellow);
+    border-color: var(--preview-lime);
 }
 
 .stage-timeline p:last-child {
@@ -25,10 +121,10 @@ label {
 }
 
 .incomplete {
-    background-color: darkgray !important;
+    background-color: var(--preview-orange) !important;
 
     & * {
-        background-color: darkgray !important;
+        background-color: var(--preview-orange) !important;
     }
 }
 
