@@ -7214,3 +7214,2103 @@ Examples include:
 - Tools
 - Weapons
 - Advanced technology
+
+---
+### Archery
+
+**Subskills:** None
+
+The Archery Skill covers the use of bows, crossbows, and other projectile weapons that launch arrows or bolts using stored mechanical force.
+
+Archery is used to make attacks with such weapons in personal combat.
+
+Though Archery has no subskills, characters may specialize in particular weapon types, such as:
+
+- Hand-drawn bows
+- Crossbows
+
+---
+### Art
+
+**Subskills:** Dance, Drawing, Music, Painting, Poetry, Sculpture, Songwriting, Writing, and other artistic media
+
+The Art Skill represents training and talent in the creation or performance of artistic works.
+
+Art Skill Checks are typically made upon completion of a work or performance.
+
+Common modifiers may include:
+
+- Complexity of the work
+- Quality of tools and supplies
+- Difficulty of the medium
+- Time constraints
+- Rushed work
+
+- Success indicates the work was executed well.
+- Failure indicates the work did not meet expectations.
+
+#### Tiered Skill
+
+Art is a Tiered Skill.
+
+- Levels 0–3 represent hobbyists, amateurs, and basic professional training.
+- Level 4+ represents advanced mastery capable of producing exceptional works and masterpieces.
+
+---
+### Artillery
+
+**Subskills:** None
+
+The Artillery Skill covers the operation of artillery weapons and indirect-fire systems.
+
+Covers:
+
+- Artillery firing
+- Indirect-fire attacks
+- Artillery spotting
+- Fire correction
+- Target designation
+
+This Skill applies to artillery systems ranging from tube artillery and mortars to missile artillery systems.
+
+Artillery is used by:
+
+- Vehicle-mounted artillery crews
+- BattleMech-mounted artillery crews
+- Towed artillery crews
+- Infantry operating artillery support weapons
+
+---
+### Career
+
+**Subskills:** Specific professions (Accountant, Cook, Doctor, Soldier, etc.)
+
+The Career Skill represents the routine knowledge, procedures, and administrative duties associated with a particular profession.
+
+Covers:
+
+- Standard job duties
+- Professional procedures
+- Record keeping
+- Reporting
+- Occupational knowledge
+
+Career Skill Checks are only used for professional tasks not covered by another Skill.
+
+- If another Skill applies, that Skill must be used instead.
+- A lower-rated applicable Skill takes precedence over Career.
+- The gamemaster determines whether a task uses Career, another Skill, or an Attribute Check.
+
+#### Specialization
+
+Each Career Skill applies to a specific profession and must be selected separately.
+
+---
+### Climbing
+
+**Subskills:** None
+
+The Climbing Skill covers scaling surfaces and descending heights without the use of stairs, ladders, or similar structures.
+
+Covers:
+
+- Rock climbing
+- Tree climbing
+- Building climbing
+- Rappelling
+- Ascending large vehicles and BattleMechs
+- Use of climbing equipment
+
+Possessing this Skill allows a character to use Climbing movement in personal combat as a Simple Action.
+
+Common modifiers may include:
+
+- Surface difficulty
+- Carried weight
+- Weather conditions
+- Availability of climbing gear
+
+- Success allows the character to climb the surface.
+- Failure typically results in a fall.
+- A low MoF may indicate a slip or loss of progress rather than a complete fall.
+
+---
+### Communications
+
+**Subskills:** Black Box, Conventional EM, Hyperpulse Generator
+
+The Communications Skill covers the operation and use of organized communication systems.
+
+Covers:
+
+- Signal transmission and reception
+- Establishing communications links
+- Monitoring communications traffic
+- Signal triangulation
+- Communications interception
+- Electronic jamming
+- Network operation
+
+This Skill does not cover:
+
+- Message decryption
+- Computer intrusion or hacking
+- Communications equipment repair
+
+Common modifiers may include:
+
+- Equipment quality
+- Signal interference
+- Environmental conditions
+- Active jamming
+
+Some situations may require Opposed Communications Checks.
+
+#### Black Box
+
+Covers:
+
+- Operation of Black Box communication devices
+- Faster-than-light text communication
+- Black Box network procedures
+
+Formal training in this subskill is rare.
+
+#### Conventional EM
+
+Covers:
+
+- Radio communications
+- Personal communicators
+- Satellite communications
+- C3 networks
+- Wired networks
+- LOS laser communications
+- Microwave communications
+
+#### Hyperpulse Generator
+
+Covers:
+
+- HPG operation
+- Hyperpulse message transmission
+- HPG network procedures
+- Interstellar communications
+
+This subskill is used to operate the HPG networks employed for interstellar communication.
+
+---
+### Computers
+
+**Subskills:** None
+
+The Computers Skill covers advanced computer operation, data access, software creation, and system manipulation beyond basic user functions.
+
+Covers:
+
+- Data retrieval
+- Computer-based research
+- Network navigation
+- Accessing secured systems
+- Software diagnostics
+- Programming
+- Software modification
+- Computer security bypass
+
+Common modifiers may include:
+
+- Outdated software
+- Corrupted data
+- System incompatibilities
+- Security measures
+- Encryption and access restrictions
+
+#### Tiered Skill
+
+Computers is a Tiered Skill.
+
+Levels 0–3 focus on computer operation, including:
+
+- Data access
+- Research
+- Network use
+- System management
+- Troubleshooting
+
+Levels 4+ focus on advanced programming and system manipulation, including:
+
+- Software development
+- Software modification
+- Security bypass
+- Firewall intrusion
+- Hacking
+
+---
+### Cryptography
+
+**Subskills:** None
+
+The Cryptography Skill covers the encoding and decoding of information.
+
+Covers:
+
+- Message encryption
+- Message decryption
+- Cipher creation
+- Cipher analysis
+- Secure data transmission
+
+When encoding information:
+
+- Success produces a secure cipher.
+- The Margin of Success applies as a modifier to attempts to decode the message without the proper cipher.
+- Failure results in a poorly encoded message that is easier to decipher.
+
+When decoding information:
+
+- No Skill Check is required if the character possesses both the Cryptography Skill and the correct cipher.
+- Characters without the Cryptography Skill must attempt an untrained Check.
+
+Electronic cryptographic operations typically require only seconds or minutes, while manual encryption and decryption may require significantly more time.
+
+---
+### Demolitions
+
+**Subskills:** None
+
+The Demolitions Skill covers the placement, arming, use, and disarming of explosive devices.
+
+Covers:
+
+- Explosive placement
+- Charge sizing
+- Charge selection
+- Device arming
+- Device disarming
+- Controlled demolitions
+
+Skill Checks are required to arm or disarm explosive devices.
+
+Common modifiers may include:
+
+- Charge placement
+- Material quality
+- Component stability
+- Environmental conditions
+
+When arming a device:
+
+- Success arms the device properly.
+- The Margin of Success applies as a penalty to attempts to disarm the device.
+- Failure by less than 5 MoF means the device fails to arm.
+- Failure by 5+ MoF causes immediate detonation.
+
+When disarming a device:
+
+- Success safely disables the device.
+- Failure by less than 3 MoF means the device remains armed.
+- Failure by 3+ MoF causes the device to detonate.
+
+Explosive detonations resulting from failed Checks inflict maximum damage on the character handling the device.
+
+---
+### Disguise
+
+**Subskills:** None
+
+The Disguise Skill covers altering one's appearance to conceal identity or impersonate another individual.
+
+Covers:
+
+- Physical disguise
+- Identity concealment
+- Impersonation
+- Cosmetic alteration
+- Costume and prop use
+
+Common modifiers may include:
+
+- Available equipment
+- Quality of disguise materials
+- Degree of physical alteration
+- Complexity of the impersonation
+
+When creating a disguise:
+
+- Success applies the character's MoS as a penalty to Perception Checks made to detect the disguise.
+- Failure means the disguise is ineffective or obviously false.
+
+When attempting to penetrate a disguise:
+
+- A character with the Disguise Skill adds its Skill level as a bonus to the Perception Check.
+
+A successful Acting Check can improve a disguise.
+
+- If both the Disguise and Acting Checks succeed, the MoS from both Checks applies as a penalty to attempts to detect the disguise.
+
+---
+### Driving
+
+**Subskills:** Ground Vehicles, Rail Vehicles, Sea Vehicles
+
+The Driving Skill covers the operation of surface vehicles and vessels.
+
+Covers:
+
+- Vehicle operation
+- Navigation
+- Maneuvering
+- Vehicle control
+- Surface transportation
+
+Driving generally applies to vehicles operated by a primary driver, even when additional crew members are present.
+
+Common modifiers may include:
+
+- Vehicle familiarity
+- Vehicle performance characteristics
+- Environmental conditions
+- Terrain or operating conditions
+
+#### Ground Vehicles
+
+Covers:
+
+- Wheeled vehicles
+- Tracked vehicles
+- Hovercraft
+- Combat Vehicles
+- Support Vehicles
+
+#### Rail Vehicles
+
+Covers:
+
+- Conventional trains
+- Rail transport systems
+- Maglev vehicles
+
+#### Sea Vehicles
+
+Covers:
+
+- Surface vessels
+- Displacement-hull craft
+- Hydrofoils
+- Submersibles
+- Underwater vessels
+
+---
+### Escape Artist
+
+**Subskills:** None
+
+The Escape Artist Skill covers escaping restraints placed directly on the character.
+
+Covers:
+
+- Escaping handcuffs
+- Escaping ropes
+- Escaping bindings
+- Escaping straightjackets
+- Slipping restraints
+- Improvised escape techniques
+
+This Skill does not cover defeating locks, doors, cells, or other confinement systems, which are handled with the Security Systems Skill.
+
+Common modifiers may include:
+
+- Restraint quality
+- Restraint complexity
+- Available tools
+- Improvised aids
+- Environmental conditions
+- Success allows the character to escape the restraint.
+- Failure means the escape attempt is unsuccessful.
+
+The gamemaster may modify difficulty based on the quality of the restraints and the character's ingenuity.
+
+---
+### Forgery
+
+**Subskills:** None
+
+The Forgery Skill covers the creation of fraudulent documents and the reproduction of security features intended to prevent unauthorized duplication.
+
+Covers:
+
+- Document falsification
+- Signature forgery
+- Credential fabrication
+- Replication of document security features
+- Counterfeit records and identification
+
+Common modifiers may include:
+
+- Document complexity
+- Security features
+- Available equipment
+- Available reference materials
+
+When creating a forged document:
+
+- Success produces a convincing forgery.
+- The forger's MoS applies as a penalty to attempts to detect the forgery.
+- Failure produces an obvious or flawed forgery.
+
+When examining a document:
+
+- Detection attempts typically use Perception or Investigation.
+- Characters with the Forgery Skill apply its modifier when attempting to identify a forgery.
+- Characters without the Forgery Skill may suffer additional penalties at the gamemaster's discretion.
+
+---
+### Gunnery
+
+**Subskills:** Aerospace, Air Vehicle, Battlesuit, Ground Vehicle, ’Mech, ProtoMech, Sea Vehicle, Spacecraft, Turret
+
+The Gunnery Skill covers aiming and firing weapons mounted on military vehicles, BattleMechs, aerospace units, battle armor, and similar platforms.
+
+Covers:
+
+- Weapon targeting
+- Weapon firing
+- Fire control systems
+- Mounted weapon operation
+
+Gunnery is only used for mounted weapons. Handheld weapons use the appropriate combat Skill instead.
+
+#### Aerospace
+
+Covers:
+
+- Aerospace fighters
+- Small Craft
+- Satellite Support Vehicles
+
+#### Air Vehicle
+
+Covers:
+
+- Airships
+- Conventional fighters
+- VTOLs
+- WiGEs
+
+#### Battlesuit
+
+Covers:
+
+- Battle armor weapons
+- Light power armor weapons
+- Exoskeleton-mounted weapons
+
+This subskill does not apply to hand-carried weapons.
+
+#### Ground Vehicle
+
+Covers:
+
+- Wheeled vehicles
+- Tracked vehicles
+- Hover vehicles
+- Combat Vehicles
+- Support Vehicles
+
+#### ’Mech
+
+Covers:
+
+- BattleMech weapons
+- IndustrialMech weapons
+
+#### ProtoMech
+
+Covers:
+
+- ProtoMech weapons
+
+#### Sea Vehicle
+
+Covers:
+
+- Displacement-hull vessels
+- Hydrofoils
+- Submersibles
+- Naval Combat Vehicles
+- Naval Support Vehicles
+
+#### Spacecraft
+
+Covers:
+
+- DropShip weapons
+- JumpShip weapons
+- WarShip weapons
+- Space Station weapons
+
+#### Turret
+
+Covers:
+
+- Fixed defense turrets
+- Structure-mounted weapons
+- Mobile Structure weapons
+- Rail Vehicle weapons
+- Other fixed-mount weapon systems
+
+---
+### Interest
+
+**Subskills:** Any academic, cultural, recreational, or specialized field of study
+
+The Interest Skill represents specialized knowledge not covered by another Skill.
+
+Examples include:
+
+- History
+- Literature
+- Holo-Games
+- Sports Statistics
+- Popular Culture
+- Local Customs
+
+Interest Checks are only used for tasks within the character's specific field of interest.
+
+- If another Skill applies, that Skill must be used instead.
+- A lower-rated applicable Skill takes precedence over Interest.
+- The gamemaster determines whether a task uses Interest, another Skill, or an Attribute Check.
+
+#### Tiered Skill
+
+Interest is a Tiered Skill.
+
+- Levels 0–3 represent familiarity, hobbyist knowledge, or casual study.
+- Level 4+ represents advanced expertise, research, or specialist-level knowledge.
+
+#### Specialization
+
+Each Interest Skill applies to a specific subject and must be selected separately.
+
+---
+### Interrogation
+
+**Subskills:** None
+
+The Interrogation Skill covers extracting information from unwilling subjects and assessing the credibility of their responses.
+
+Covers:
+
+- Questioning prisoners
+- Coercive interviews
+- Psychological pressure
+- Resistance assessment
+- Detecting deception
+- Evaluating truthfulness
+
+Common modifiers may include:
+
+- Subject's WIL (applied as a penalty)
+- Subject's physical condition
+- Subject's fatigue level
+- Interrogation methods employed
+- Chemical aids
+- Available time
+
+When conducting an interrogation:
+
+- Success reveals one useful piece of information per point of MoS.
+- Failure provides no useful information.
+
+The accuracy of information obtained depends on the subject's knowledge and honesty, not the interrogator's skill.
+
+Failed interrogations involving force or coercion may result in injury or death to the subject.
+
+---
+### Investigation
+
+**Subskills:** None
+
+The Investigation Skill covers the collection and analysis of evidence related to crimes, mysteries, and other past events.
+
+Covers:
+
+- Evidence gathering
+- Case analysis
+- Research
+- Suspect elimination
+- Lead development
+- Information correlation
+
+This Skill focuses on physical evidence and research.
+
+This Skill does not cover interviewing witnesses or extracting information from suspects, which are handled with the Interrogation Skill.
+
+Common modifiers may include:
+
+- Amount of evidence available
+- Quality of evidence
+- Suspect countermeasures
+- Efforts to conceal evidence
+- Available resources
+
+Investigation attempts may require hours or days of work.
+
+- Success reveals significant evidence or eliminates one or more suspects.
+- Failure produces dead ends, false leads, or wasted time and resources.
+
+#### Specializations
+
+Common Investigation specializations include:
+
+- Forensics (physical evidence analysis)
+- Research (records and media analysis)
+
+---
+### Language
+
+**Subskills:** Any specific language
+
+The Language Skill represents a character's ability to speak, understand, read, and write a particular language.
+
+Each Language subskill applies to a single language and must be selected separately.
+
+Language Skill Checks are rarely required. Characters are generally assumed to understand and communicate in any language for which they possess a Skill Level.
+
+#### Skill Levels
+
+- **Level 0:** Basic spoken comprehension and communication. The character speaks with a noticeable accent.
+- **Level 1:** Basic literacy and reading comprehension.
+- **Level 2:** Functional communication with greatly reduced accent and improved vocabulary.
+- **Level 3:** Fluent speech, comprehension, reading, and writing.
+- **Level 4+:** Exceptional command of the language, including advanced vocabulary, nuance, and clear communication.
+
+A character with the Illiterate Trait may be unable to read regardless of Language Skill level.
+
+---
+### Leadership
+
+**Subskills:** None
+
+The Leadership Skill covers directing, motivating, and inspiring others to follow a character's commands.
+
+Covers:
+
+- Command presence
+- Unit leadership
+- Motivation
+- Morale management
+- Coordinating subordinates
+
+Leadership Checks are typically only required when directing NPCs to perform dangerous, questionable, or unusually difficult actions.
+
+Common modifiers may include:
+
+- Degree of personal risk
+- Severity of the command
+- Circumstances facing the followers
+- Existing morale and loyalty
+
+- Success convinces subordinates to follow the command.
+- Failure means the command is ignored, resisted, or only partially obeyed.
+
+#### Initiative Bonus
+
+Leadership may provide an Initiative bonus during personal combat when:
+
+- The character is in command of the group.
+- The character can communicate with the group.
+
+At the gamemaster's discretion, Leadership may also provide Initiative bonuses in tactical combat.
+
+---
+### Martial Arts
+
+**Subskills:** None
+
+The Martial Arts Skill covers unarmed and lightly armed hand-to-hand combat.
+
+Covers:
+
+- Unarmed attacks
+- Striking techniques
+- Kicks
+- Grappling
+- Defensive techniques
+- Close-quarters combat
+
+Martial Arts is used for personal combat involving trained unarmed fighting techniques.
+
+Characters may select specialties representing particular fighting styles, such as:
+
+- Boxing
+- Gung Fu
+- Judo
+- Karate
+- Other martial arts traditions
+
+These specialties are primarily descriptive and do not alter the core rules for using the Skill.
+
+#### Tiered Skill
+
+Martial Arts is a Tiered Skill.
+
+- Levels 0–3 represent basic training, athletic fighting ability, and street-fighting experience.
+- Level 4+ represents advanced martial arts training and mastery.
+
+Higher levels reflect greater precision, control, and combat effectiveness developed through extensive training and experience.
+
+---
+### MedTech
+
+**Subskills:** General, Veterinary
+
+The MedTech Skill covers medical diagnosis, treatment, recovery care, and field medicine.
+
+Covers:
+
+- First aid
+- Emergency treatment
+- Patient stabilization
+- Recovery care
+- Basic pharmacology
+- Clinical medical procedures
+
+MedTech can be used to stabilize injured characters, provide ongoing treatment, and oversee recovery from injuries or surgery.
+
+This Skill does not cover major surgical procedures.
+
+#### General
+
+Covers:
+
+- Human medicine
+- Injury treatment
+- Disease treatment
+- Recovery care
+- Clinical and emergency medicine
+
+#### Veterinary
+
+Covers:
+
+- Animal medicine
+- Treatment of injuries and illnesses in animals
+- Recovery care
+- Veterinary procedures
+
+Veterinary specialists should further define an area of expertise, such as:
+
+- Avians
+- Terrestrial Mammals
+- Reptiles
+- Specific alien species
+- Other animal classes
+
+---
+### Melee Weapons
+
+**Subskills:** None
+
+The Melee Weapons Skill covers the use of hand-held close-combat weapons.
+
+Covers:
+
+- Knives
+- Swords
+- Clubs
+- Maces
+- Staves
+- Whips
+- Other melee weapons
+
+Melee Weapons is used for personal combat involving hand-held melee weapons.
+
+#### Specializations
+
+Common Melee Weapons specializations include:
+
+- Blades
+- Blunt Weapons
+- Whips
+
+These specializations represent expertise with a particular class of weapon.
+
+#### Tiered Skill
+
+Melee Weapons is a Tiered Skill.
+
+- Levels 0–3 represent basic training and practical weapon use.
+- Level 4+ represents advanced weapon training and mastery.
+
+Higher levels reflect greater precision, control, and skill developed through dedicated training and experience.
+
+---
+### Navigation
+
+**Subskills:** Air, Ground, K-F Jump, Sea, Space
+
+The Navigation Skill covers determining location, plotting courses, and reaching destinations using navigational tools and available reference data.
+
+Covers:
+
+- Route planning
+- Position finding
+- Map reading
+- Course plotting
+- Wayfinding
+- Navigational instrument use
+
+Navigation Checks are typically only required when traveling through unfamiliar areas, operating in difficult conditions, or attempting to reach uncertain destinations.
+
+#### Air
+
+Covers:
+
+- Atmospheric flight navigation
+- Route planning
+- Weather avoidance
+- Emergency landing site identification
+- Air traffic navigation
+
+Uses information from navigational instruments, terrain features, celestial references, and air traffic control systems.
+
+#### Ground
+
+Covers:
+
+- Road navigation
+- Wilderness navigation
+- Overland travel
+- Terrain navigation
+- Foot travel route planning
+
+#### K-F Jump
+
+Covers:
+
+- Interstellar route planning
+- Jump point identification
+- JumpShip navigation
+- WarShip navigation
+- Pirate point navigation
+
+Uses astronomical data and shipboard computers to plot safe and efficient interstellar courses.
+
+#### Sea
+
+Covers:
+
+- Surface navigation
+- Underwater navigation
+- Maritime route planning
+- Coastal navigation
+- Open-ocean navigation
+
+Uses navigational aids ranging from simple compasses and celestial references to advanced positioning systems.
+
+#### Space
+
+Covers:
+
+- Deep-space navigation
+- Spacecraft route planning
+- Interplanetary travel
+- Orbital navigation
+- Long-range spacecraft guidance
+
+Used to guide spacecraft safely between locations within a star system.
+
+---
+### Negotiation
+
+**Subskills:** None
+
+The Negotiation Skill covers reaching agreements, securing concessions, and resolving disputes between parties.
+
+Covers:
+
+- Bargaining
+- Contract discussions
+- Political compromise
+- Legal settlements
+- Diplomatic discussions
+- Commercial transactions
+
+Negotiation Checks are typically resolved as Opposed Checks against the other party.
+
+Common modifiers may include:
+
+- Opponent's willingness to negotiate
+- Relative bargaining position
+- Available leverage
+- Stakes involved
+- Political or social circumstances
+
+When negotiating with NPCs:
+
+- Success secures concessions from the opposing party.
+- Failure means the opposing party refuses to compromise.
+- Significant failure may cause negotiations to break down entirely.
+
+For commercial negotiations:
+
+- Prices may be adjusted by up to 5% per point of net MoS.
+
+#### Specializations
+
+Common Negotiation specializations include:
+
+- Commercial
+- Legal
+- Political
+
+**Commercial:** Procurement, pricing, contracts, and business agreements.
+
+**Legal:** Litigation, settlements, plea bargains, and legal disputes.
+
+**Political:** Diplomacy, public policy, alliance building, and political compromise.
+
+---
+### Perception
+
+**Subskills:** None
+
+The Perception Skill measures a character's awareness of his surroundings and ability to notice information through his senses.
+
+Covers:
+
+- Detecting threats
+- Observing details
+- Searching areas
+- Surveillance
+- Eavesdropping
+- Reading non-verbal cues
+- Identifying unusual activity
+
+Common modifiers may include:
+
+- Darkness
+- Weather conditions
+- Obstructions
+- Atmospheric conditions
+- Sensory interference
+
+Perception Checks may be used to:
+
+- Locate hidden objects
+- Detect concealed opponents
+- Search a location
+- Monitor an area
+- Notice clues or evidence
+- Overhear conversations
+- Success reveals relevant information, threats, or details.
+- Failure means important information goes unnoticed.
+
+Perception is one of the most frequently used Skills and should be applied when a character is actively observing or scrutinizing his surroundings.
+
+---
+### Piloting
+
+**Subskills:** Aerospace, Air Vehicle, Battlesuit, ’Mech, ProtoMech, Spacecraft
+
+The Piloting Skill covers the control and maneuvering of aerospace units, BattleMechs, battle armor, and other specialized vehicles.
+
+Covers:
+
+- Vehicle control
+- Maneuvering
+- Operating flight systems
+- Vehicle recovery
+- Combat movement
+
+Ground, rail, and sea vehicles use the Driving Skill instead of Piloting.
+
+#### Aerospace
+
+Covers:
+
+- Aerospace fighters
+- Small Craft
+- Satellite Support Vehicles
+
+#### Air Vehicle
+
+Covers:
+
+- Airships
+- Conventional fighters
+- VTOLs
+- WiGEs
+
+#### Battlesuit
+
+Covers:
+
+- Battle armor
+- Light power armor
+- Exoskeletons
+
+This subskill applies to the operation of powered suits regardless of chassis configuration.
+
+#### ’Mech
+
+Covers:
+
+- BattleMechs
+- IndustrialMechs
+- Biped chassis
+- Quadruped chassis
+
+Also covers the operation of non-ranged industrial equipment and melee weapons mounted on the unit.
+
+#### ProtoMech
+
+Covers:
+
+- ProtoMech operation
+- ProtoMech maneuvering
+
+#### Spacecraft
+
+Covers:
+
+- DropShips
+- JumpShips
+- WarShips
+- Space Stations
+
+Includes spacecraft control, maneuvering, and flight system operation.
+
+---
+### Prestidigitation
+
+**Subskills:** Pick Pocket, Quickdraw, Sleight of Hand
+
+The Prestidigitation Skill covers exceptional manual dexterity, precision, and object manipulation.
+
+#### Pick Pocket
+
+Covers:
+
+- Pickpocketing
+- Concealed item theft
+- Removing carried items unnoticed
+
+Pick Pocket attempts are typically resolved as Opposed Checks against the target's Perception.
+
+- Success allows the item to be taken without detection.
+- Failure means the character is caught in the attempt.
+
+#### Quickdraw
+
+Covers:
+
+- Rapid weapon draws
+- Concealed weapon deployment
+- Surprise weapon presentation
+
+- Success grants a free action to ready a small weapon before others can react.
+- Failure means the weapon is drawn too slowly, the element of surprise is lost, or the weapon is dropped.
+
+#### Sleight of Hand
+
+Covers:
+
+- Concealing objects
+- Producing hidden objects
+- Misdirection
+- Dexterity tricks
+- Stage magic
+- Pilfering unattended items
+
+This subskill may be used for entertainment, deception, or the covert movement of small objects.
+
+#### Tiered Skill
+
+Prestidigitation is a Tiered Skill.
+
+- Levels 0–3 represent hobby-level training and practical dexterity.
+- Level 4+ represents professional-level skill and advanced manual precision.
+
+Higher levels reflect greater speed, control, and subtlety in the use of manual techniques.
+
+---
+### Protocol
+
+**Subskills:** By Affiliation
+
+The Protocol Skill covers familiarity with the customs, etiquette, bureaucracy, laws, and social expectations of a particular government, faction, or organization.
+
+Covers:
+
+- Bureaucratic procedures
+- Government protocols
+- Military customs
+- Social etiquette
+- Political formalities
+- Identifying influential individuals
+- Navigating official channels
+
+Protocol Checks may be used to:
+
+- Obtain favors through official channels
+- Gain access to influential contacts
+- Navigate bureaucratic systems
+- Avoid social or political missteps
+- Recognize important officials
+- Observe local customs and etiquette
+
+Common modifiers may include:
+
+- Character status and reputation
+- Importance of the request
+- Availability of contacts
+- Resources offered in exchange
+- Complexity of the bureaucracy
+
+- Success helps the character secure cooperation, access, or useful assistance.
+- Failure results in delays, refusals, or social and political complications.
+
+#### Affiliation Subskills
+
+Protocol is divided by faction or organization.
+
+Examples include:
+
+- Protocol/Draconis Combine
+- Protocol/Federated Suns
+- Protocol/Lyran Alliance
+- Protocol/Clan Wolf
+
+Each Protocol subskill applies only to its specific affiliation and must be learned separately.
+
+---
+### Running
+
+**Subskills:** None
+
+The Running Skill represents specialized training in speed, endurance, and efficient movement on foot.
+
+Covers:
+
+- Sprinting
+- Distance running
+- Endurance training
+- Rapid movement
+
+Running Skill Checks are rarely required during normal play.
+
+#### Movement Bonus
+
+Characters with the Running Skill add their Skill level to their Running MP in personal combat.
+
+This bonus reflects superior speed, endurance, and running technique.
+---
+### Science
+
+**Subskills:** Any major scientific field (Biology, Chemistry, Mathematics, Physics, etc.)
+
+The Science Skill represents advanced academic and practical knowledge within a specific scientific discipline.
+
+Examples include:
+
+- Biology
+- Chemistry
+- Mathematics
+- Metallurgy
+- Physics
+- Other scientific fields
+
+Science Checks are only used for tasks within the character's field of study that are not covered by another Skill.
+
+Covers:
+
+- Scientific research
+- Data analysis
+- Theoretical knowledge
+- Scientific identification
+- Laboratory work
+- Technical problem-solving
+
+- If another Skill applies, that Skill must be used instead.
+- A lower-rated applicable Skill takes precedence over Science.
+- The gamemaster determines whether a task uses Science, another Skill, or an Attribute Check.
+
+#### Specialization
+
+Each Science Skill applies to a specific scientific discipline and must be selected separately.
+
+---
+### Security Systems
+
+**Subskills:** Electronic, Mechanical
+
+The Security Systems Skill covers the analysis, bypassing, disabling, and defeat of security devices intended to prevent entry or confinement escape.
+
+Covers:
+
+- Lock bypassing
+- Lock disabling
+- Sensor defeat
+- Alarm bypassing
+- Security system analysis
+- Prison and facility security defeat
+
+This Skill is used to defeat security systems, not install them. Installation is covered by the appropriate Technician Skill.
+
+Common modifiers may include:
+
+- System complexity
+- Security quality
+- Available tools
+- Environmental conditions
+
+- Success disables, bypasses, or defeats the target security device.
+- Failure leaves the system intact, prevents access, or may trigger an alarm.
+
+#### Electronic
+
+Covers:
+
+- Electronic locks
+- Keycode systems
+- Electromagnetic locks
+- Security sensors
+- Surveillance systems
+- Electronic alarm systems
+
+Electronic Security Systems Checks may be used to disable or interfere with security devices without physically destroying them.
+
+#### Mechanical
+
+Covers:
+
+- Mechanical locks
+- Combination locks
+- Physical locking mechanisms
+- Tripwires
+- Mechanical traps
+- Other non-electronic security devices
+
+Mechanical Security Systems Checks often involve lock-picking, bypass techniques, or physically defeating the device.
+
+---
+### Sensor Operations
+
+**Subskills:** None
+
+The Sensor Operations Skill covers the use of electronic sensor systems to locate, identify, and track targets.
+
+Covers:
+
+- Sensor monitoring
+- Sensor sweeps
+- Target detection
+- Target tracking
+- Sensor interpretation
+- Electronic surveillance
+
+Common sensor systems include:
+
+- Radar
+- Infrared sensors
+- Motion detectors
+- Seismic sensors
+- Magnetic sensors
+- Specialized detection equipment
+
+Sensor Operations functions much like Perception, but relies on artificial sensors rather than the character's natural senses.
+
+Common modifiers may include:
+
+- Sensor quality
+- Operator familiarity
+- Environmental interference
+- Target characteristics
+- Specialized sensor equipment
+
+Sensor Operations Checks may be used to:
+
+- Locate hidden targets
+- Detect ambushes
+- Search for concealed hazards
+- Identify sensor contacts
+- Conduct focused sensor sweeps
+
+Advanced or specialized sensor equipment may provide bonuses to Sensor Operations Checks.
+
+---
+### Small Arms
+
+**Subskills:** None
+
+The Small Arms Skill covers the use of handheld ranged weapons not governed by the Archery, Support Weapons, or Thrown Weapons Skills.
+
+Covers:
+
+- Pistols
+- Revolvers
+- Rifles
+- Shotguns
+- Energy weapons
+- Gauss weapons
+- Gyrojets
+- Other handheld firearms
+
+Small Arms is used to make ranged attacks with qualifying handheld weapons in personal combat.
+
+#### Specializations
+
+Common Small Arms specializations include:
+
+- Slug-Throwers
+- Lasers
+- Burst Weapons
+- Shotguns
+- Gauss Weapons
+- Rifles
+- Gyrojets
+
+**Slug-Throwers:** Ballistic firearms that use conventional projectiles.
+
+**Lasers:** Handheld energy weapons.
+
+**Burst Weapons:** Weapons capable of burst fire, including submachine guns and pulse lasers.
+
+**Shotguns:** Shotguns, needlers, and similar flechette weapons.
+
+**Gauss Weapons:** Handheld magnetic projectile weapons.
+
+**Rifles:** Long-barreled firearms designed for improved range and accuracy.
+
+**Gyrojets:** Weapons that fire self-propelled miniature rockets.
+
+---
+### Stealth
+
+**Subskills:** None
+
+The Stealth Skill covers avoiding detection through concealment, camouflage, and covert movement.
+
+Covers:
+
+- Sneaking
+- Concealment
+- Camouflage
+- Shadowing
+- Infiltration
+- Hiding people or objects
+
+Common modifiers may include:
+
+- Available stealth equipment
+- Lighting conditions
+- Terrain and cover
+- Weather conditions
+- Sensor coverage
+- Observer alertness
+- Movement speed
+- Amount of movement
+
+Stealth attempts are typically resolved as Opposed Checks against:
+
+- Perception
+- Sensor Operations
+- Success allows the character, object, or group to remain undetected.
+- Failure may result in suspicion, partial detection, or complete discovery.
+
+Stealth may be used against both visual observation and technological detection systems, depending on the circumstances.
+
+---
+### Strategy
+
+**Subskills:** None
+
+The Strategy Skill covers the planning and direction of large-scale military campaigns and wars.
+
+Covers:
+
+- Campaign planning
+- Strategic analysis
+- Force deployment
+- Objective prioritization
+- Logistics planning
+- Supply chain management
+- Operational forecasting
+
+Strategy focuses on wars and campaigns, while Tactics focuses on individual battles and engagements.
+
+Common modifiers may include:
+
+- Quality of intelligence
+- Availability of communications
+- Accuracy of operational data
+- Scope of the campaign
+
+Strategy Checks may be used to:
+
+- Identify campaign objectives
+- Analyze enemy strategy
+- Locate weaknesses in operational plans
+- Predict enemy offensives
+- Evaluate strategic opportunities
+
+- Success reveals useful strategic insights, weaknesses, or opportunities.
+- Failure produces incomplete, inaccurate, or misleading conclusions.
+
+#### Specializations
+
+Common Strategy specializations include:
+
+- Planetary Strategy
+- Interstellar Strategy
+
+**Planetary Strategy:** Focuses on campaigns conducted on a single world.
+
+**Interstellar Strategy:** Focuses on multi-world campaigns, interstellar logistics, and large-scale military operations spanning multiple star systems.
+
+---
+### Streetwise
+
+**Subskills:** By Affiliation
+
+The Streetwise Skill covers familiarity with criminal, underground, and countercultural networks and organizations.
+
+Covers:
+
+- Locating underworld contacts
+- Finding illicit goods and services
+- Gathering unofficial information
+- Navigating criminal organizations
+- Contacting black-market sources
+- Identifying influential underground figures
+
+Streetwise Checks may be used to:
+
+- Obtain information unavailable through official channels
+- Establish contact with local criminals or fringe groups
+- Locate hard-to-find resources
+- Avoid dangerous social or criminal mistakes
+- Identify law enforcement infiltrators and other threats
+
+Common modifiers may include:
+
+- Familiarity with the local scene
+- Contact availability
+- Contact caution
+- Local security conditions
+- Resources offered in exchange
+- Success helps the character obtain information, contacts, resources, or access.
+- Failure results in dead ends, unwanted attention, or contact refusal.
+
+#### Affiliation Subskills
+
+Streetwise is divided by faction or organization.
+
+Examples include:
+
+- Streetwise/Federated Suns
+- Streetwise/Draconis Combine
+- Streetwise/Outworlds Alliance
+- Streetwise/Clan Jade Falcon
+
+Each Streetwise subskill applies only to its specific affiliation and must be learned separately.
+
+---
+### Support Weapons
+
+**Subskills:** None
+
+The Support Weapons Skill covers the use of heavy personal ranged weapons not governed by the Archery, Small Arms, or Thrown Weapons Skills.
+
+Covers:
+
+- Missile weapons
+- Heavy energy weapons
+- Machine guns
+- Personal autocannons
+- Flamers
+- Gauss weapons
+- Recoilless weapons
+
+Support Weapons is used to make ranged attacks with infantry support weapons and other heavy personal weapon systems.
+
+#### Specializations
+
+Common Support Weapons specializations include:
+
+- Missiles
+- Lasers
+- Burst Weapons
+- Flamers
+- Gauss Weapons
+- Recoilless Weapons
+
+**Missiles:** LRMs, SRMs, rockets, and similar missile weapons.
+
+**Lasers:** Energy-based support weapons, including particle cannons.
+
+**Burst Weapons:** Machine guns, personal autocannons, and other rapid-fire weapons.
+
+**Flamers:** Incendiary and flame-based weapon systems.
+
+**Gauss Weapons:** Magnetic projectile weapons.
+
+**Recoilless Weapons:** Direct-fire rockets, gyrojet launchers, and similar recoilless systems.
+
+---
+### Surgery
+
+**Subskills:** General, Veterinary
+
+The Surgery Skill covers invasive medical procedures used to treat severe injuries, disease, organ damage, and other serious conditions.
+
+Covers:
+
+- Trauma surgery
+- Organ repair
+- Physical reconstruction
+- Cancer treatment
+- Implant procedures
+- Major medical operations
+
+A character with the Surgery Skill may perform tasks covered by MedTech without making an untrained Skill Check.
+
+- Such MedTech tasks suffer a –2 modifier due to reduced experience with routine medical care.
+
+Common modifiers may include:
+
+- Quality of facilities
+- Available equipment
+- Severity of injuries
+- Complexity of the procedure
+- Surgeon familiarity with the procedure
+
+Surgical procedures often require hours to perform and may involve lengthy recovery periods.
+
+- Success allows the procedure to be completed successfully.
+- Failure may worsen the patient's condition, extend recovery time, or prove fatal.
+
+Surgery is generally reserved for serious injuries and medical conditions.
+
+#### General
+
+Covers:
+
+- Human surgery
+- Trauma surgery
+- Reconstructive surgery
+- Disease treatment
+- Organ repair
+
+#### Veterinary
+
+Covers:
+
+- Animal surgery
+- Veterinary trauma care
+- Veterinary reconstruction
+- Species-specific surgical procedures
+
+#### Specializations
+
+Common Surgery specializations include:
+
+- Cardiopulmonary
+- Cosmetic
+- Gastroenterologic
+- Neurological
+- Oncological
+- Transplants
+
+**Cardiopulmonary:** Heart, lung, and circulatory system procedures.
+
+**Cosmetic:** Reconstructive and plastic surgery.
+
+**Gastroenterologic:** Digestive system procedures.
+
+**Neurological:** Brain, spinal cord, and nervous system procedures.
+
+**Oncological:** Cancer treatment and tumor removal.
+
+**Transplants:** Organ replacement and cybernetic implantation procedures.
+
+---
+### Survival
+
+**Subskills:** By Environment (Arctic, Desert, Forest, Jungle, Mountain, Ocean, etc.)
+
+The Survival Skill covers living, traveling, and obtaining necessities within a specific natural environment.
+
+Covers:
+
+- Foraging
+- Finding food and water
+- Shelter construction
+- Hazard avoidance
+- Environmental navigation
+- Identifying edible and dangerous flora and fauna
+
+Survival Checks may be required during extended wilderness travel or exposure to harsh environments.
+
+- Success allows the character to remain healthy and maintain an adequate food supply.
+- Failure may result in hunger, illness, environmental injury, Fatigue, or other penalties determined by the gamemaster.
+
+Survival does not protect against all wilderness dangers. Other Skills may be required to deal with threats such as hostile animals or environmental hazards.
+
+#### Environment Subskills
+
+Survival is divided by environment type.
+
+Common examples include:
+
+- Arctic
+- Desert
+- Forest
+- Jungle
+- Mountain
+- Ocean
+- Tundra
+
+Each Survival subskill applies only to its specific environment and must be learned separately.
+
+#### Planetary Familiarity
+
+Because flora, fauna, and environmental conditions vary widely between worlds, characters should also associate each Survival Skill with a specific planet whenever possible.
+
+---
+### Swimming
+
+**Subskills:** None
+
+The Swimming Skill covers movement, survival, and maneuvering in aquatic environments.
+
+Covers:
+
+- Swimming
+- Treading water
+- Diving
+- Underwater movement
+- Aquatic survival
+- Use of diving and SCUBA equipment
+
+Characters with this Skill may use Swimming movement in personal combat as a Simple Action.
+
+Without this Skill, Swimming is treated as an untrained Skill and requires a Complex Action.
+
+Swimming Checks are typically only required for difficult aquatic tasks, such as:
+
+- Deep dives
+- Underwater navigation
+- Swimming in hazardous conditions
+- Maneuvering through confined spaces
+- Remaining underwater for extended periods
+
+Common modifiers may include:
+
+- Water conditions
+- Current strength
+- Weather conditions
+- Carried weight
+- Available swimming or diving equipment
+- Success allows the character to complete the attempted maneuver safely.
+- Failure may prevent progress, require another attempt, or place the character in danger.
+
+Swimming underwater without breathing equipment may require additional Skill Checks to avoid surfacing prematurely or beginning to drown.
+
+---
+### Tactics
+
+**Subskills:** Infantry, Land, Sea, Air, Space
+
+The Tactics Skill covers the planning, coordination, and execution of battles and combat operations at the tactical level.
+
+Covers:
+
+- Battlefield analysis
+- Combat planning
+- Force deployment
+- Threat assessment
+- Ambush detection
+- Coordinating combat units
+
+Tactics focuses on winning individual engagements and battles, while Strategy focuses on larger campaigns and wars.
+
+Common modifiers may include:
+
+- Quality of local intelligence
+- Availability of communications
+- Battlefield conditions
+- Accuracy of operational information
+
+Tactics Checks may be used to:
+
+- Identify enemy plans
+- Analyze battlefield conditions
+- Discover weaknesses in enemy deployments
+- Detect ambushes
+- Predict enemy maneuvers
+- Evaluate tactical opportunities
+
+- Success reveals useful tactical information or battlefield advantages.
+- Failure results in incomplete, inaccurate, or misleading conclusions.
+
+#### Initiative Bonus
+
+Tactics may provide a bonus to Team Initiative when:
+
+- The character is acting as the team's commander or tactical officer.
+- Reliable communications are maintained.
+- Team Initiative is being used.
+
+When these conditions are met, the character's Tactics Skill level may be added as a bonus to Team Initiative.
+
+#### Infantry
+
+Covers:
+
+- Infantry tactics
+- Mounted infantry tactics
+- Battle armor tactics
+- Small-unit ground combat
+
+#### Land
+
+Covers:
+
+- Vehicle warfare
+- BattleMech warfare
+- Combined-arms ground combat
+- Mechanized operations
+
+#### Sea
+
+Covers:
+
+- Naval warfare
+- Surface combat operations
+- Submersible warfare
+- Amphibious operations
+
+#### Air
+
+Covers:
+
+- Atmospheric air combat
+- Fighter operations
+- VTOL operations
+- Airship operations
+- Air superiority tactics
+
+#### Space
+
+Covers:
+
+- Space combat
+- Aerospace fighter operations
+- Small Craft combat
+- DropShip combat
+- Capital spacecraft engagements
+- Boarding operations
+
+---
+### Technician
+
+**Subskills:** Aeronautics, Cybernetics, Electronic, Jets, Mechanical, Myomer, Nuclear, Weapons
+
+The Technician Skill covers the repair, maintenance, design, and troubleshooting of equipment and technological systems.
+
+Covers:
+
+- Equipment repair
+- Maintenance
+- Diagnostics
+- System design
+- Component replacement
+- Technical troubleshooting
+
+When multiple Technician subskills could apply, the most appropriate subskill must always be used, even if it is lower.
+
+#### Aeronautics
+
+Covers:
+
+- Aircraft systems
+- Aerospace systems
+- Flight control systems
+- Aeronautical support systems
+
+#### Cybernetics
+
+Covers:
+
+- Prosthetic limbs
+- Artificial organs
+- Bionic implants
+- Human-machine interface systems
+
+This subskill covers the repair and maintenance of cybernetic systems.
+
+It does not cover cybernetic implantation, which requires the Surgery Skill.
+
+#### Electronic
+
+Covers:
+
+- Electronic circuits
+- Wiring
+- Power distribution systems
+- Computer hardware
+- Robotic control systems
+- Electronic components
+
+#### Jets
+
+Covers:
+
+- Jump jets
+- Thrusters
+- Maneuvering systems
+- Aerospace drive systems
+- Propulsion systems based on thrust generation
+
+#### Mechanical
+
+Covers:
+
+- Mechanical systems
+- Structural systems
+- Conventional engines
+- Vehicle components
+- Industrial machinery
+
+Heat sinks are maintained with this subskill.
+
+#### Myomer
+
+Covers:
+
+- Myomer systems
+- Actuator systems
+- BattleMech musculature
+- Artificial muscle technologies
+- Medical myomer applications
+
+#### Nuclear
+
+Covers:
+
+- Fusion engines
+- Fission reactors
+- Nuclear power systems
+- Reactor cooling systems
+- Atomic power generation equipment
+
+#### Weapons
+
+Covers:
+
+- Lasers
+- Particle cannons
+- Ballistic weapons
+- Gauss weapons
+- Missile systems
+- Military weapon systems
+
+Weapons specialists often further specialize in particular weapon classes.
+
+Melee weapons are generally covered by Technician/Mechanical rather than Technician/Weapons.
+
+---
+### Thrown Weapons
+
+**Subskills:** Blades, Blunt Weapons
+
+The Thrown Weapons Skill covers the use of hand-thrown weapons and objects.
+
+Covers:
+
+- Throwing knives
+- Throwing stars
+- Darts
+- Rocks
+- Grenades
+- Improvised thrown weapons
+- Satchel charges
+
+Thrown Weapons is used to make ranged attacks with objects designed for throwing as well as suitable improvised projectiles.
+
+#### Blades
+
+Covers:
+
+- Throwing daggers
+- Throwing knives
+- Shuriken
+- Darts
+- Other balanced throwing blades
+
+These weapons are designed for accuracy and controlled placement.
+
+#### Blunt Weapons
+
+Covers:
+
+- Rocks
+- Debris
+- Balls
+- Grenades
+- Satchel charges
+- Other non-bladed thrown weapons
+
+This subskill includes both purpose-built and improvised thrown objects.
+
+---
+### Tracking
+
+**Subskills:** Urban, Wilds
+
+The Tracking Skill covers locating and following people or animals by interpreting the signs and evidence they leave behind.
+
+Covers:
+
+- Trail following
+- Sign interpretation
+- Quarry identification
+- Estimating direction of travel
+- Estimating time since passage
+- Counter-tracking
+
+Common modifiers may include:
+
+- Target size
+- Target intelligence
+- Number of available clues
+- Terrain
+- Weather conditions
+- Environmental interference
+
+Tracking Checks may be used to:
+
+- Follow a target's trail
+- Determine direction of travel
+- Estimate how recently a target passed through an area
+- Locate a target's likely position
+- Success reveals useful information about the target's movements.
+- Failure provides little or no useful information.
+
+A character may use Tracking to conceal his own trail.
+
+- This requires a Complex Action.
+- Movement is reduced to one-third normal rates.
+- Opposing trackers suffer a penalty equal to half the character's Tracking Skill level (rounded up).
+
+#### Urban
+
+Covers:
+
+- City tracking
+- Following suspects through populated areas
+- Identifying signs of passage in developed environments
+- Gathering information from witnesses and bystanders
+
+This subskill is most commonly used to track people.
+
+#### Wilds
+
+Covers:
+
+- Wilderness tracking
+- Animal tracking
+- Trail following in natural environments
+- Environmental sign interpretation
+
+This subskill applies to all non-urban environments, including deserts, forests, jungles, mountains, and tundra.
+
+---
+### Training
+
+**Subskills:** None
+
+The Training Skill allows a character to teach Skills to others and accelerate their advancement.
+
+Covers:
+
+- Instruction
+- Mentoring
+- Skill development
+- Educational planning
+- Knowledge transfer
+
+To train a character in a Skill:
+
+- The trainer must possess the Training Skill.
+- The trainer must possess the Skill being taught.
+- The trainee must be at least one Skill level below the trainer in the Skill being taught.
+
+Training is resolved with a Training Check at the end of a training cycle.
+
+Common modifiers may include:
+
+- Trainee INT modifier
+- Training conditions
+- Available resources
+- Other situational factors
+
+When a Training Check succeeds:
+
+- The trainee gains XP toward the Skill being taught.
+- Basic Skills grant 2 XP per point of MoS.
+- Advanced Skills grant 1 XP per point of MoS.
+
+These XP are applied directly to the trained Skill.
+
+- Failure means no progress is made and the training cycle must be repeated.
+
+#### Advanced Skills
+
+Training is optional for Basic Skills.
+
+Advanced Skills require a successful Training Check before they may be advanced, even if sufficient XP has already been accumulated.
+
+#### Training Limits
+
+A trainer may teach a Skill up to the lower of:
+
+- The trainer's level in the Skill being taught
+- The trainer's Training Skill level
+
+This limit determines the highest Skill level for which the trainer can provide instruction and training XP.
+
+---
+### Zero-G Operations
+
+**Subskills:** None
+
+The Zero-G Operations Skill covers movement, combat, and general activity in microgravity and zero-gravity environments.
+
+Covers:
+
+- Zero-gravity movement
+- Microgravity operations
+- EVA activities
+- Orientation in freefall
+- Maneuvering in weightless environments
+- Zero-G combat
+
+Each level of Zero-G Operations reduces penalties for operating in low- or zero-gravity environments by 1 point, to a minimum modifier of 0.
+
+This reduction applies only to gravity-related penalties and does not affect inertia-based modifiers.
+
+#### Special Uses
+
+Zero-G Operations Checks may be used to:
+
+- Resist adverse effects of microgravity
+- Maintain control after recoil or sudden movement
+- Avoid other zero-gravity complications
+- Success allows the character to ignore the specific effect being resisted.
+- Failure means the effect is applied normally.
+
+While operating in microgravity or zero gravity, Zero-G Operations may be used in place of Acrobatics/Free-Fall.
