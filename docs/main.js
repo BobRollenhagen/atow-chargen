@@ -45390,7 +45390,8 @@ var StarExpComponent = class _StarExpComponent {
 })();
 
 // src/app/utils/pick-exp/pick-exp.component.ts
-var _c02 = (a0) => ({ $implicit: a0 });
+var _c02 = ["pickerChoices"];
+var _c12 = (a0) => ({ $implicit: a0 });
 function PickExpComponent_ng_template_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "app-star-exp", 5, 1);
@@ -45508,7 +45509,7 @@ function PickExpComponent_Conditional_2_For_1_Template(rf, ctx) {
     const i_r4 = ctx.$implicit;
     \u0275\u0275nextContext(2);
     const body_r5 = \u0275\u0275reference(1);
-    \u0275\u0275property("ngTemplateOutlet", body_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(2, _c02, i_r4));
+    \u0275\u0275property("ngTemplateOutlet", body_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(2, _c12, i_r4));
   }
 }
 function PickExpComponent_Conditional_2_Template(rf, ctx) {
@@ -45537,7 +45538,7 @@ function PickExpComponent_Conditional_3_For_1_Template(rf, ctx) {
     const body_r5 = \u0275\u0275reference(1);
     \u0275\u0275classProp("incomplete", !ctx_r1.isIndexComplete(i_r6));
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", body_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(4, _c02, i_r6));
+    \u0275\u0275property("ngTemplateOutlet", body_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(4, _c12, i_r6));
   }
 }
 function PickExpComponent_Conditional_3_Template(rf, ctx) {
@@ -45971,10 +45972,11 @@ var PickExpComponent = class _PickExpComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PickExpComponent, selectors: [["app-pick-exp"]], viewQuery: function PickExpComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(StarExpComponent, 5)(OrExpComponent, 5);
+        \u0275\u0275viewQuery(_c02, 5)(StarExpComponent, 5)(OrExpComponent, 5);
       }
       if (rf & 2) {
         let _t;
+        \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.firstPicker = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.starChoices = _t);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.orChoices = _t);
       }
@@ -45987,7 +45989,7 @@ var PickExpComponent = class _PickExpComponent {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(!ctx.enlist ? 2 : 3);
       }
-    }, dependencies: [NgTemplateOutlet, OrExpComponent, StarExpComponent], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [NgTemplateOutlet, OrExpComponent, StarExpComponent], styles: ["\n/*# sourceMappingURL=pick-exp.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -46049,7 +46051,7 @@ var PickExpComponent = class _PickExpComponent {
     </li>
   }
 }
-` }]
+`, styles: ["/* src/app/utils/pick-exp/pick-exp.component.scss */\n/*# sourceMappingURL=pick-exp.component.css.map */\n"] }]
   }], () => [{ type: ChangeDetectorRef }], { count: [{
     type: Input,
     args: [{ required: true }]
@@ -46075,6 +46077,9 @@ var PickExpComponent = class _PickExpComponent {
   }], orChoices: [{
     type: ViewChildren,
     args: [OrExpComponent]
+  }], firstPicker: [{
+    type: ViewChild,
+    args: ["pickerChoices"]
   }] });
 })();
 (() => {
@@ -46083,9 +46088,11 @@ var PickExpComponent = class _PickExpComponent {
 
 // src/app/utils/set-exp/set-exp.component.ts
 var _c03 = ["picker"];
-var _c12 = ["speciality"];
+var _c13 = ["speciality"];
 var _c2 = ["counter"];
 var _c3 = ["recSetExp"];
+var _c4 = (a0) => [a0];
+var _forTrack0 = ($index, $item) => $item.join(",");
 function SetExpComponent_ng_template_0_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
@@ -46128,18 +46135,49 @@ function SetExpComponent_ng_template_0_Template(rf, ctx) {
     \u0275\u0275property("maxLength", 4)("valueAsNumber", ctx_r2.quantity)("min", ctx_r2.min)("max", picker_r4.experience.length !== 0 && ctx_r2.hasLimit(picker_r4.experience[0]) ? ctx_r2.hasLimit(picker_r4.experience[0])?.Limit ?? ctx_r2.max : ctx_r2.max);
   }
 }
+function SetExpComponent_ng_template_2_Conditional_0_Conditional_0_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "app-set-exp", 15, 5);
+  }
+  if (rf & 2) {
+    const disabled_r5 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(4);
+    \u0275\u0275property("limit", ctx_r2.remaining)("options", ctx_r2.options)("enlist", ctx_r2.enlist)("disabledOptionIndexes", disabled_r5);
+  }
+}
+function SetExpComponent_ng_template_2_Conditional_0_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, SetExpComponent_ng_template_2_Conditional_0_Conditional_0_For_1_Template, 2, 4, "app-set-exp", 15, _forTrack0);
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275repeater(\u0275\u0275pureFunction1(0, _c4, ctx_r2.nextDisabledOptions));
+  }
+}
+function SetExpComponent_ng_template_2_Conditional_0_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 14);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1("No eligible options for the remaining ", ctx_r2.remaining, " EXP.");
+  }
+}
 function SetExpComponent_ng_template_2_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-set-exp", 14, 5);
+    \u0275\u0275conditionalCreate(0, SetExpComponent_ng_template_2_Conditional_0_Conditional_0_Template, 2, 2)(1, SetExpComponent_ng_template_2_Conditional_0_Conditional_1_Template, 2, 1, "span", 14);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("limit", ctx_r2.remaining)("options", ctx_r2.options)("enlist", ctx_r2.enlist)("disabledOptionIndexes", ctx_r2.nextDisabledOptions);
+    \u0275\u0275conditional(ctx_r2.hasRemainingOptions ? 0 : 1);
   }
 }
 function SetExpComponent_ng_template_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, SetExpComponent_ng_template_2_Conditional_0_Template, 2, 4, "app-set-exp", 14);
+    \u0275\u0275conditionalCreate(0, SetExpComponent_ng_template_2_Conditional_0_Template, 2, 1);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -46159,28 +46197,28 @@ function SetExpComponent_Conditional_4_Conditional_0_Conditional_2_ng_container_
 function SetExpComponent_Conditional_4_Conditional_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
-    \u0275\u0275template(1, SetExpComponent_Conditional_4_Conditional_0_Conditional_2_ng_container_1_Template, 1, 0, "ng-container", 15);
+    \u0275\u0275template(1, SetExpComponent_Conditional_4_Conditional_0_Conditional_2_ng_container_1_Template, 1, 0, "ng-container", 16);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     \u0275\u0275nextContext(3);
-    const rec_r5 = \u0275\u0275reference(3);
+    const rec_r6 = \u0275\u0275reference(3);
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", rec_r5);
+    \u0275\u0275property("ngTemplateOutlet", rec_r6);
   }
 }
 function SetExpComponent_Conditional_4_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
-    \u0275\u0275template(1, SetExpComponent_Conditional_4_Conditional_0_ng_container_1_Template, 1, 0, "ng-container", 15);
+    \u0275\u0275template(1, SetExpComponent_Conditional_4_Conditional_0_ng_container_1_Template, 1, 0, "ng-container", 16);
     \u0275\u0275elementEnd();
     \u0275\u0275conditionalCreate(2, SetExpComponent_Conditional_4_Conditional_0_Conditional_2_Template, 2, 1, "li");
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    const body_r6 = \u0275\u0275reference(1);
+    const body_r7 = \u0275\u0275reference(1);
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", body_r6);
+    \u0275\u0275property("ngTemplateOutlet", body_r7);
     \u0275\u0275advance();
     \u0275\u0275conditional(ctx_r2.remaining !== 0 ? 2 : -1);
   }
@@ -46206,15 +46244,15 @@ function SetExpComponent_Conditional_5_Conditional_0_ng_container_1_Template(rf,
 }
 function SetExpComponent_Conditional_5_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275template(0, SetExpComponent_Conditional_5_Conditional_0_ng_container_0_Template, 1, 0, "ng-container", 15)(1, SetExpComponent_Conditional_5_Conditional_0_ng_container_1_Template, 1, 0, "ng-container", 15);
+    \u0275\u0275template(0, SetExpComponent_Conditional_5_Conditional_0_ng_container_0_Template, 1, 0, "ng-container", 16)(1, SetExpComponent_Conditional_5_Conditional_0_ng_container_1_Template, 1, 0, "ng-container", 16);
   }
   if (rf & 2) {
     \u0275\u0275nextContext(2);
-    const body_r6 = \u0275\u0275reference(1);
-    const rec_r5 = \u0275\u0275reference(3);
-    \u0275\u0275property("ngTemplateOutlet", body_r6);
+    const body_r7 = \u0275\u0275reference(1);
+    const rec_r6 = \u0275\u0275reference(3);
+    \u0275\u0275property("ngTemplateOutlet", body_r7);
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", rec_r5);
+    \u0275\u0275property("ngTemplateOutlet", rec_r6);
   }
 }
 function SetExpComponent_Conditional_5_Template(rf, ctx) {
@@ -46227,12 +46265,26 @@ function SetExpComponent_Conditional_5_Template(rf, ctx) {
   }
 }
 var SetExpComponent = class _SetExpComponent {
+  get recSetExp() {
+    return this.recursiveAllocation;
+  }
+  set recSetExp(allocation) {
+    this.recsub?.unsubscribe();
+    this.recursiveAllocation = allocation;
+    this.recsub = allocation?.choice.subscribe((values) => this.choice.emit(values));
+  }
   get properLimit() {
     return this._propertLimit ?? this.limit;
   }
   get nextDisabledOptions() {
-    const pickers = (this.picker.pickedOption[0] ? [this.picker.options.map((opt) => JSON.stringify(opt)).indexOf(JSON.stringify(this.picker.pickedOption[0]))] : []).filter((i) => i >= 0);
-    return [.../* @__PURE__ */ new Set([...this.disabledOptionIndexes, ...pickers])];
+    const selectedIndex = this.picker?.isDirectFreeformOption ? this.options.findIndex((_, index) => !this.disabledOptionIndexes.includes(index)) : (this.picker?.firstPicker?.selectedIndex ?? 0) - 1;
+    if (selectedIndex < 0)
+      return this.disabledOptionIndexes;
+    return [.../* @__PURE__ */ new Set([...this.disabledOptionIndexes, selectedIndex])];
+  }
+  get hasRemainingOptions() {
+    const disabled = this.nextDisabledOptions;
+    return this.options.some((_, index) => !disabled.includes(index));
   }
   set properLimit(value) {
     this._propertLimit = Math.sign(this.limit) > 0 ? Math.min(this.limit, value) : Math.max(this.limit, value);
@@ -46244,13 +46296,6 @@ var SetExpComponent = class _SetExpComponent {
     this._quantity = clamp(value, this.min, this.max);
     this.ref.detectChanges();
     this.ref.markForCheck();
-    if (this.recSetExp) {
-      this.recsub?.unsubscribe();
-      this.recsub = void 0;
-      this.recsub = this.recSetExp.choice.subscribe((values) => {
-        this.choice.emit(values);
-      });
-    }
   }
   get min() {
     return Math.min(this.properLimit, Math.sign(this.properLimit));
@@ -46304,12 +46349,13 @@ var SetExpComponent = class _SetExpComponent {
   }
   ngAfterViewInit() {
     this.subscriptions.push(this.picker.choice.subscribe((changes) => {
-      const value = this.hasLimit(changes.add[0]);
-      if (value) {
-        this.properLimit = value.Limit;
+      const limit = this.hasLimit(changes.add[0])?.Limit;
+      if (limit !== void 0 || this.properLimit !== this.limit) {
+        this.properLimit = limit ?? this.limit;
         this.quantityChanged();
+      } else {
+        this.onChange();
       }
-      this.onChange();
     }), this.picker.completed.subscribe(() => {
       this.ref.detectChanges();
       this.ref.markForCheck();
@@ -46334,14 +46380,13 @@ var SetExpComponent = class _SetExpComponent {
       const diff = this.limit - this.total;
       if (this.recSetExp) {
         this.recSetExp.quantity += diff;
-      } else {
-        this.quantity += diff;
       }
     }
     this.ref.detectChanges();
     this.onChange();
   }
   onChange() {
+    this.ref.detectChanges();
     if (this.isComplete)
       this.choice.emit({
         add: this.experience,
@@ -46350,7 +46395,6 @@ var SetExpComponent = class _SetExpComponent {
     this.previous = this.experience.map((exp) => {
       return __spreadProps(__spreadValues({}, exp), { Quantity: -exp.Quantity });
     });
-    this.ref.detectChanges();
     this.ref.markForCheck();
   }
   isSkill(exp) {
@@ -46359,7 +46403,7 @@ var SetExpComponent = class _SetExpComponent {
     return void 0;
   }
   hasLimit(stat) {
-    return stat.Limit !== void 0 ? __spreadProps(__spreadValues({}, stat), { Limit: stat.Limit }) : void 0;
+    return stat?.Limit !== void 0 ? __spreadProps(__spreadValues({}, stat), { Limit: stat.Limit }) : void 0;
   }
   handleSpeciality(skill, speciality) {
     if ("Speciality" in skill) {
@@ -46390,7 +46434,7 @@ var SetExpComponent = class _SetExpComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SetExpComponent, selectors: [["app-set-exp"]], viewQuery: function SetExpComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c03, 5)(_c12, 5)(_c2, 5)(_c3, 5);
+        \u0275\u0275viewQuery(_c03, 5)(_c13, 5)(_c2, 5)(_c3, 5);
       }
       if (rf & 2) {
         let _t;
@@ -46399,7 +46443,7 @@ var SetExpComponent = class _SetExpComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.counter = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.recSetExp = _t.first);
       }
-    }, inputs: { limit: "limit", options: "options", enlist: "enlist", disabledOptionIndexes: "disabledOptionIndexes" }, outputs: { choice: "choice" }, standalone: false, decls: 6, vars: 1, consts: [["body", ""], ["rec", ""], ["picker", ""], ["counter", ""], ["speciality", ""], ["recSetExp", ""], [1, "river-exp-row"], [1, "river-exp-label"], [1, "picker", 3, "count", "options", "quantity", "showQuantity", "enlist", "disabledOptionIndexes"], ["type", "text", "title", "spec", "id", "spec", "name", "spec", "placeholder", "add speciality?", "disabled", "", 1, "speciality"], [1, "river-exp-value", "river-exp-value-with-unit"], ["type", "number", "title", "quantity", "id", "quantity", "name", "quantity", "placeholder", "0", 1, "counter", 3, "change", "maxLength", "valueAsNumber", "min", "max"], [1, "river-exp-unit"], ["type", "text", "title", "spec", "id", "spec", "name", "spec", "placeholder", "add speciality?", "disabled", "", 1, "speciality", 3, "blur"], [3, "limit", "options", "enlist", "disabledOptionIndexes"], [4, "ngTemplateOutlet"]], template: function SetExpComponent_Template(rf, ctx) {
+    }, inputs: { limit: "limit", options: "options", enlist: "enlist", disabledOptionIndexes: "disabledOptionIndexes" }, outputs: { choice: "choice" }, standalone: false, decls: 6, vars: 1, consts: [["body", ""], ["rec", ""], ["picker", ""], ["counter", ""], ["speciality", ""], ["recSetExp", ""], [1, "river-exp-row"], [1, "river-exp-label"], [1, "picker", 3, "count", "options", "quantity", "showQuantity", "enlist", "disabledOptionIndexes"], ["type", "text", "title", "spec", "id", "spec", "name", "spec", "placeholder", "add speciality?", "disabled", "", 1, "speciality"], [1, "river-exp-value", "river-exp-value-with-unit"], ["type", "number", "title", "quantity", "id", "quantity", "name", "quantity", "placeholder", "0", 1, "counter", 3, "change", "maxLength", "valueAsNumber", "min", "max"], [1, "river-exp-unit"], ["type", "text", "title", "spec", "id", "spec", "name", "spec", "placeholder", "add speciality?", "disabled", "", 1, "speciality", 3, "blur"], ["role", "status"], [3, "limit", "options", "enlist", "disabledOptionIndexes"], [4, "ngTemplateOutlet"]], template: function SetExpComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275template(0, SetExpComponent_ng_template_0_Template, 10, 13, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(2, SetExpComponent_ng_template_2_Template, 1, 1, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
         \u0275\u0275conditionalCreate(4, SetExpComponent_Conditional_4_Template, 1, 1)(5, SetExpComponent_Conditional_5_Template, 1, 1);
@@ -46414,7 +46458,68 @@ var SetExpComponent = class _SetExpComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SetExpComponent, [{
     type: Component,
-    args: [{ selector: "app-set-exp", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<ng-template #body>\n  <div class="river-exp-row" [class.incomplete]="!selfComplete">\n    <span class="river-exp-label">\n      <app-pick-exp #picker class="picker"\n        [count]="1"\n        [options]="options"\n        [quantity]="quantity"\n        [showQuantity]="false"\n        [enlist]="false"\n        [disabledOptionIndexes]="disabledOptionIndexes"/>\n      @if (picker.experience.length !== 0 && isSkill(picker.experience[0])) {\n        <input\n          type="text" title="spec" id="spec" name="spec" placeholder="add speciality?" class="speciality"\n          (blur)="specialityBlur($event)"\n          disabled\n          #speciality\n          />\n      }\n    </span>\n    <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter\n        [maxLength]="4" [valueAsNumber]="quantity" [min]="min"\n        [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"\n        (change)="quantityChanged($event)"/><span class="river-exp-unit"> EXP</span></span>\n  </div>\n</ng-template>\n\n<ng-template #rec>\n  @if (remaining !== 0) {\n    <app-set-exp #recSetExp\n      [limit]="remaining"\n      [options]="options"\n      [enlist]="enlist"\n      [disabledOptionIndexes]="nextDisabledOptions" />\n  }\n</ng-template>\n\n\n@if (enlist) {\n  @if (quantity!==0) {\n    <li>\n      <ng-container *ngTemplateOutlet="body" />\n    </li>\n    @if (remaining !== 0) {\n      <li>\n        <ng-container *ngTemplateOutlet="rec" />\n      </li>\n    }\n  }\n} @else {\n  @if (quantity!==0) {\n    <ng-container *ngTemplateOutlet="body" />\n    <ng-container *ngTemplateOutlet="rec" />\n  }\n}\n', styles: ["/* src/app/utils/set-exp/set-exp.component.scss */\ndiv {\n}\ndiv .counter {\n  max-height: 1.5rem;\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ndiv .speciality {\n  max-height: 1.5rem;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */\n"] }]
+    args: [{ selector: "app-set-exp", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: `<ng-template #body>\r
+  <div class="river-exp-row" [class.incomplete]="!selfComplete">\r
+    <span class="river-exp-label">\r
+      <app-pick-exp #picker class="picker"\r
+        [count]="1"\r
+        [options]="options"\r
+        [quantity]="quantity"\r
+        [showQuantity]="false"\r
+        [enlist]="false"\r
+        [disabledOptionIndexes]="disabledOptionIndexes"/>\r
+      @if (picker.experience.length !== 0 && isSkill(picker.experience[0])) {\r
+        <input\r
+          type="text" title="spec" id="spec" name="spec" placeholder="add speciality?" class="speciality"\r
+          (blur)="specialityBlur($event)"\r
+          disabled\r
+          #speciality\r
+          />\r
+      }\r
+    </span>\r
+    <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter\r
+        [maxLength]="4" [valueAsNumber]="quantity" [min]="min"\r
+        [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"\r
+        (change)="quantityChanged($event)"/><span class="river-exp-unit"> EXP</span></span>\r
+  </div>\r
+</ng-template>\r
+\r
+<ng-template #rec>\r
+  @if (remaining !== 0) {\r
+    @if (hasRemainingOptions) {\r
+      <!-- A change to the available options invalidates selections in the child. -->\r
+      @for (disabled of [nextDisabledOptions]; track disabled.join(',')) {\r
+        <app-set-exp #recSetExp\r
+          [limit]="remaining"\r
+          [options]="options"\r
+          [enlist]="enlist"\r
+          [disabledOptionIndexes]="disabled" />\r
+      }\r
+    } @else {\r
+      <span role="status">No eligible options for the remaining {{ remaining }} EXP.</span>\r
+    }\r
+  }\r
+</ng-template>\r
+\r
+\r
+@if (enlist) {\r
+  @if (quantity!==0) {\r
+    <li>\r
+      <ng-container *ngTemplateOutlet="body" />\r
+    </li>\r
+    @if (remaining !== 0) {\r
+      <li>\r
+        <ng-container *ngTemplateOutlet="rec" />\r
+      </li>\r
+    }\r
+  }\r
+} @else {\r
+  @if (quantity!==0) {\r
+    <ng-container *ngTemplateOutlet="body" />\r
+    <ng-container *ngTemplateOutlet="rec" />\r
+  }\r
+}\r
+`, styles: ["/* src/app/utils/set-exp/set-exp.component.scss */\ndiv {\n}\ndiv .counter {\n  max-height: 1.5rem;\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ndiv .speciality {\n  max-height: 1.5rem;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */\n"] }]
   }], () => [{ type: ChangeDetectorRef }], { limit: [{
     type: Input,
     args: [{ required: true }]
@@ -46891,7 +46996,7 @@ var ExpComponent = class _ExpComponent {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.includesFlexibleExperience ? 3 : -1);
       }
-    }, dependencies: [OrExpComponent, StarExpComponent, PickExpComponent, SetExpComponent, RiverExpColumnAlignDirective, ExpPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [OrExpComponent, StarExpComponent, PickExpComponent, SetExpComponent, RiverExpColumnAlignDirective, ExpPipe], styles: ["\n/*# sourceMappingURL=exp.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -46938,7 +47043,7 @@ var ExpComponent = class _ExpComponent {
     </li>
   </ul>
 }
-` }]
+`, styles: ["/* src/app/utils/exp/exp.component.scss */\n/*# sourceMappingURL=exp.component.css.map */\n"] }]
   }], () => [{ type: ChangeDetectorRef }], { values: [{
     type: Input,
     args: [{ required: true }]
@@ -49117,7 +49222,7 @@ var CitationPipe = class _CitationPipe {
 
 // src/app/chargen/stages/newaff/aff/aff.component.ts
 var _c05 = ["exp"];
-var _c13 = ["affSel"];
+var _c14 = ["affSel"];
 function AffComponent_For_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "option", 5);
@@ -49218,7 +49323,7 @@ var AffComponent = class _AffComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AffComponent, selectors: [["app-stage0-aff"]], viewQuery: function AffComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c05, 5)(_c13, 5);
+        \u0275\u0275viewQuery(_c05, 5)(_c14, 5);
       }
       if (rf & 2) {
         let _t;
@@ -49276,13 +49381,13 @@ var AffComponent = class _AffComponent {
         \u0275\u0275advance();
         \u0275\u0275property("values", ctx.currentExperience)("flexible", ctx.currentFlexibleExperience);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], styles: ["\n/*# sourceMappingURL=aff.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AffComponent, [{
     type: Component,
-    args: [{ selector: "app-stage0-aff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<span [class.incomplete]="affSel.selectedIndex === 0"><form>\n  <label for="aff"><h3>Affiliation</h3></label>\n  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged($event)" #affSel>\n    <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n    @for (aff of affiliations; track $index) {\n      <option class="opt" [ngValue]="affiliations.indexOf(aff)">{{ aff.Name }}</option>\n    }\n  </select>\n  @if (currentAffiliation) {\n    <div>\n      {{ currentAffiliation.Citation| citation }}\n      <app-requirement-display [requirement]="currentAffiliation.Prereq" />\n    </div>\n  }\n</form></span>\n\n<div [hidden]="!currentAffiliation">\n  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{affSubTotal}}</span></h4>\n  <app-exp \n    [values]="currentExperience"\n    [flexible]="currentFlexibleExperience" #exp />\n</div>' }]
+    args: [{ selector: "app-stage0-aff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<span [class.incomplete]="affSel.selectedIndex === 0"><form>\n  <label for="aff"><h3>Affiliation</h3></label>\n  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged($event)" #affSel>\n    <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n    @for (aff of affiliations; track $index) {\n      <option class="opt" [ngValue]="affiliations.indexOf(aff)">{{ aff.Name }}</option>\n    }\n  </select>\n  @if (currentAffiliation) {\n    <div>\n      {{ currentAffiliation.Citation| citation }}\n      <app-requirement-display [requirement]="currentAffiliation.Prereq" />\n    </div>\n  }\n</form></span>\n\n<div [hidden]="!currentAffiliation">\n  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{affSubTotal}}</span></h4>\n  <app-exp \n    [values]="currentExperience"\n    [flexible]="currentFlexibleExperience" #exp />\n</div>', styles: ["/* src/app/chargen/stages/newaff/aff/aff.component.scss */\n/*# sourceMappingURL=aff.component.css.map */\n"] }]
   }], () => [{ type: ChangeDetectorRef }], { affiliations: [{
     type: Input,
     args: [{ required: true }]
@@ -49452,13 +49557,13 @@ var SubaffComponent = class _SubaffComponent {
         \u0275\u0275advance();
         \u0275\u0275property("values", ctx.currentExperience);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, RequiredValidator, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, RequiredValidator, NgModel, NgForm, ExpComponent, ReqDisplayComponent, CitationPipe], styles: ["\n/*# sourceMappingURL=subaff.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SubaffComponent, [{
     type: Component,
-    args: [{ selector: "app-stage0-subaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<div [hidden]="subaffiliations.length === 0">\n  <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>\n    <label for="subaff"><h3>Subaffiliation</h3></label>\n    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged($event)" required>\n      <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n      @for (subaff of subaffiliations; track $index) {\n        <option class="opt" [ngValue]="subaffiliations.indexOf(subaff)">{{ subaff.Name }}</option>\n      }\n    </select>\n    @if (currentSubaffiliation) {\n      <div>\n        {{ currentSubaffiliation.Citation| citation }}\n        <app-requirement-display [requirement]="currentSubaffiliation.Prereq" />\n      </div>\n    }\n  </form></span>\n\n  <div [hidden]="!currentSubaffiliation">\n    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subaffSubTotal}}</span></h4>\n    <app-exp [values]="currentExperience" #exp/>\n  </div>\n</div>' }]
+    args: [{ selector: "app-stage0-subaff", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<div [hidden]="subaffiliations.length === 0">\n  <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>\n    <label for="subaff"><h3>Subaffiliation</h3></label>\n    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged($event)" required>\n      <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>\n      @for (subaff of subaffiliations; track $index) {\n        <option class="opt" [ngValue]="subaffiliations.indexOf(subaff)">{{ subaff.Name }}</option>\n      }\n    </select>\n    @if (currentSubaffiliation) {\n      <div>\n        {{ currentSubaffiliation.Citation| citation }}\n        <app-requirement-display [requirement]="currentSubaffiliation.Prereq" />\n      </div>\n    }\n  </form></span>\n\n  <div [hidden]="!currentSubaffiliation">\n    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subaffSubTotal}}</span></h4>\n    <app-exp [values]="currentExperience" #exp/>\n  </div>\n</div>', styles: ["/* src/app/chargen/stages/newaff/subaff/subaff.component.scss */\n/*# sourceMappingURL=subaff.component.css.map */\n"] }]
   }], () => [{ type: ChangeDetectorRef }], { subaffiliations: [{
     type: Input,
     args: [{ required: true }]
@@ -49480,7 +49585,7 @@ var SubaffComponent = class _SubaffComponent {
 
 // src/app/chargen/stages/newaff/newaff.component.ts
 var _c07 = ["aff"];
-var _c14 = ["subaff"];
+var _c15 = ["subaff"];
 var _c22 = () => [];
 var NewaffComponent = class _NewaffComponent {
   get currentAffiliation() {
@@ -49549,7 +49654,7 @@ var NewaffComponent = class _NewaffComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _NewaffComponent, selectors: [["app-newaff"]], viewQuery: function NewaffComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c07, 5)(_c14, 5);
+        \u0275\u0275viewQuery(_c07, 5)(_c15, 5);
       }
       if (rf & 2) {
         let _t;
@@ -49569,7 +49674,7 @@ var NewaffComponent = class _NewaffComponent {
         \u0275\u0275advance(2);
         \u0275\u0275property("subaffiliations", aff_r1.currentAffiliation?.Subaffiliations ?? \u0275\u0275pureFunction0(3, _c22))("affSubskill", aff_r1.currentAffiliation?.Protocol?.Subskill ?? "");
       }
-    }, dependencies: [AffComponent, SubaffComponent], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [AffComponent, SubaffComponent], styles: ["\n/*# sourceMappingURL=newaff.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -49582,7 +49687,7 @@ var NewaffComponent = class _NewaffComponent {
     <app-stage0-subaff #subaff \r
         [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"\r
         [affSubskill]="aff.currentAffiliation?.Protocol?.Subskill ?? ''"/>\r
-</div>` }]
+</div>`, styles: ["/* src/app/chargen/stages/newaff/newaff.component.scss */\n/*# sourceMappingURL=newaff.component.css.map */\n"] }]
   }], () => [{ type: AffiliationsService }, { type: ChangeDetectorRef }], { excludedAffiliations: [{
     type: Input
   }], currentYear: [{
@@ -49632,7 +49737,7 @@ var RngService = class _RngService {
 })();
 
 // src/app/chargen/stages/random-life-event/random-life-event.component.ts
-var _forTrack0 = ($index, $item) => $item.label;
+var _forTrack02 = ($index, $item) => $item.label;
 function RandomLifeEventComponent_Conditional_7_For_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
@@ -49649,7 +49754,7 @@ function RandomLifeEventComponent_Conditional_7_For_2_Template(rf, ctx) {
 function RandomLifeEventComponent_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "ul", 3);
-    \u0275\u0275repeaterCreate(1, RandomLifeEventComponent_Conditional_7_For_2_Template, 2, 3, "li", null, _forTrack0);
+    \u0275\u0275repeaterCreate(1, RandomLifeEventComponent_Conditional_7_For_2_Template, 2, 3, "li", null, _forTrack02);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -50087,10 +50192,10 @@ var RandomLifeEventComponent = class _RandomLifeEventComponent {
 
 // src/app/chargen/stages/stage3/stage3.component.ts
 var _c08 = ["exp"];
-var _c15 = ["newaff"];
+var _c16 = ["newaff"];
 var _c23 = ["rle"];
 var _c32 = ["fieldExp"];
-var _forTrack02 = ($index, $item) => $item.Name;
+var _forTrack03 = ($index, $item) => $item.Name;
 function Stage3Component_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
@@ -50216,7 +50321,7 @@ function Stage3Component_Conditional_21_For_15_Template(rf, ctx) {
     \u0275\u0275elementStart(6, "option", 20);
     \u0275\u0275text(7, " -- select an option -- ");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(8, Stage3Component_Conditional_21_For_15_For_9_Template, 2, 3, "option", 21, _forTrack02);
+    \u0275\u0275repeaterCreate(8, Stage3Component_Conditional_21_For_15_For_9_Template, 2, 3, "option", 21, _forTrack03);
     \u0275\u0275elementEnd()();
     \u0275\u0275conditionalCreate(10, Stage3Component_Conditional_21_For_15_Conditional_10_Template, 10, 5);
     \u0275\u0275conditionalCreate(11, Stage3Component_Conditional_21_For_15_Conditional_11_Template, 2, 0, "button", 22);
@@ -50674,7 +50779,7 @@ var Stage3Component = class _Stage3Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage3Component, selectors: [["app-stage3"]], viewQuery: function Stage3Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c08, 5)(_c15, 5)(_c23, 5)(_c32, 5);
+        \u0275\u0275viewQuery(_c08, 5)(_c16, 5)(_c23, 5)(_c32, 5);
       }
       if (rf & 2) {
         let _t;
@@ -50713,7 +50818,7 @@ var Stage3Component = class _Stage3Component {
         \u0275\u0275elementStart(17, "option", 11);
         \u0275\u0275text(18, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(19, Stage3Component_For_20_Template, 2, 3, "option", 12, _forTrack02);
+        \u0275\u0275repeaterCreate(19, Stage3Component_For_20_Template, 2, 3, "option", 12, _forTrack03);
         \u0275\u0275elementEnd()()();
         \u0275\u0275conditionalCreate(21, Stage3Component_Conditional_21_Template, 17, 10, "div");
         \u0275\u0275conditionalCreate(22, Stage3Component_Conditional_22_Template, 3, 2, "div");
@@ -50747,7 +50852,7 @@ var Stage3Component = class _Stage3Component {
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.currentBackground ? 23 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n/*# sourceMappingURL=stage3.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -50859,7 +50964,7 @@ var Stage3Component = class _Stage3Component {
     }\r
   }\r
 </div>\r
-` }]
+`, styles: ["/* src/app/chargen/stages/stage3/stage3.component.scss */\n/*# sourceMappingURL=stage3.component.css.map */\n"] }]
   }], () => [{ type: EducationService }, { type: ChangeDetectorRef }], { lifeEventModifiers: [{
     type: Input
   }], startingYear: [{
@@ -53817,13 +53922,13 @@ var BackgroundsService = class _BackgroundsService {
 
 // src/app/chargen/stages/stage4/stage4.component.ts
 var _c09 = ["exp"];
-var _c16 = ["optionalexp"];
+var _c17 = ["optionalexp"];
 var _c24 = ["changeAff"];
 var _c33 = ["newaff"];
-var _c4 = ["rle"];
+var _c42 = ["rle"];
 var _c5 = [[["", 8, "stage4-background-action"]]];
 var _c6 = [".stage4-background-action"];
-var _forTrack03 = ($index, $item) => $item.Name;
+var _forTrack04 = ($index, $item) => $item.Name;
 function Stage4Component_Conditional_0_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
@@ -54229,7 +54334,7 @@ var Stage4Component = class _Stage4Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage4Component, selectors: [["app-stage4"]], viewQuery: function Stage4Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c09, 5)(_c16, 5)(_c24, 5)(_c33, 5)(_c4, 5);
+        \u0275\u0275viewQuery(_c09, 5)(_c17, 5)(_c24, 5)(_c33, 5)(_c42, 5);
       }
       if (rf & 2) {
         let _t;
@@ -54262,7 +54367,7 @@ var Stage4Component = class _Stage4Component {
         \u0275\u0275elementStart(10, "option", 10);
         \u0275\u0275text(11, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(12, Stage4Component_For_13_Template, 2, 2, "option", 11, _forTrack03);
+        \u0275\u0275repeaterCreate(12, Stage4Component_For_13_Template, 2, 2, "option", 11, _forTrack04);
         \u0275\u0275elementEnd()();
         \u0275\u0275projection(14);
         \u0275\u0275elementEnd()();
@@ -54543,7 +54648,7 @@ var LifeEventModifiersService = class _LifeEventModifiersService {
 
 // src/app/chargen/stages/stage0/default-exp/default-exp.component.ts
 var _c010 = [[["", "stage0LanguageExperience", ""]]];
-var _c17 = ["[stage0LanguageExperience]"];
+var _c18 = ["[stage0LanguageExperience]"];
 function DefaultExpComponent_For_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li")(1, "div", 3)(2, "span", 4);
@@ -54589,7 +54694,7 @@ var DefaultExpComponent = class _DefaultExpComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DefaultExpComponent, selectors: [["app-stage0-default-exp"]], inputs: { additionalExperience: "additionalExperience" }, standalone: false, ngContentSelectors: _c17, decls: 12, vars: 4, consts: [[1, "river-exp-total"], [1, "river-exp-value"], ["riverExpColumnAlign", "", 1, "river-exp-list"], [1, "river-exp-row"], [1, "river-exp-label"], [1, "river-exp-value", "river-exp-value-with-unit"], [1, "river-exp-unit"]], template: function DefaultExpComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DefaultExpComponent, selectors: [["app-stage0-default-exp"]], inputs: { additionalExperience: "additionalExperience" }, standalone: false, ngContentSelectors: _c18, decls: 12, vars: 4, consts: [[1, "river-exp-total"], [1, "river-exp-value"], ["riverExpColumnAlign", "", 1, "river-exp-list"], [1, "river-exp-row"], [1, "river-exp-label"], [1, "river-exp-value", "river-exp-value-with-unit"], [1, "river-exp-unit"]], template: function DefaultExpComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275projectionDef(_c010);
         \u0275\u0275elementStart(0, "h4", 0)(1, "span");
@@ -54703,7 +54808,7 @@ var DefaultReqsComponent = class _DefaultReqsComponent {
 
 // src/app/chargen/stages/stage0/stage0.component.ts
 var _c011 = ["default"];
-var _c18 = ["aff"];
+var _c19 = ["aff"];
 var _c25 = ["langsel"];
 function Stage0Component_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -54894,7 +54999,7 @@ var Stage0Component = class _Stage0Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage0Component, selectors: [["app-stage0"]], viewQuery: function Stage0Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c011, 5)(_c18, 5)(_c25, 5);
+        \u0275\u0275viewQuery(_c011, 5)(_c19, 5)(_c25, 5);
       }
       if (rf & 2) {
         let _t;
@@ -55016,10 +55121,10 @@ var Stage0Component = class _Stage0Component {
 
 // src/app/chargen/stages/stage1/stage1.component.ts
 var _c012 = ["exp"];
-var _c19 = ["changeAff"];
+var _c110 = ["changeAff"];
 var _c26 = ["newaff"];
 var _c34 = ["rle"];
-var _forTrack04 = ($index, $item) => $item.Name;
+var _forTrack05 = ($index, $item) => $item.Name;
 function Stage1Component_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
@@ -55285,7 +55390,7 @@ var Stage1Component = class _Stage1Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage1Component, selectors: [["app-stage1"]], viewQuery: function Stage1Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c012, 5)(_c19, 5)(_c26, 5)(_c34, 5);
+        \u0275\u0275viewQuery(_c012, 5)(_c110, 5)(_c26, 5)(_c34, 5);
       }
       if (rf & 2) {
         let _t;
@@ -55326,7 +55431,7 @@ var Stage1Component = class _Stage1Component {
         \u0275\u0275elementStart(18, "option", 10);
         \u0275\u0275text(19, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(20, Stage1Component_For_21_Template, 2, 2, "option", 11, _forTrack04);
+        \u0275\u0275repeaterCreate(20, Stage1Component_For_21_Template, 2, 2, "option", 11, _forTrack05);
         \u0275\u0275elementEnd()()();
         \u0275\u0275elementStart(22, "div", 4);
         \u0275\u0275text(23);
@@ -55379,7 +55484,7 @@ var Stage1Component = class _Stage1Component {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentBackground ? 35 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], encapsulation: 2, changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n/*# sourceMappingURL=stage1.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -55429,7 +55534,7 @@ var Stage1Component = class _Stage1Component {
       }
     }
   </div>
-</div>` }]
+</div>`, styles: ["/* src/app/chargen/stages/stage1/stage1.component.scss */\n/*# sourceMappingURL=stage1.component.css.map */\n"] }]
   }], () => [{ type: BackgroundsService }, { type: ChangeDetectorRef }], { hidden: [{
     type: Input
   }], lifeEventModifiers: [{
@@ -55476,11 +55581,11 @@ var Stage1Component = class _Stage1Component {
 
 // src/app/chargen/stages/stage2/stage2.component.ts
 var _c013 = ["exp"];
-var _c110 = ["optionalexp"];
+var _c111 = ["optionalexp"];
 var _c27 = ["changeAff"];
 var _c35 = ["newaff"];
-var _c42 = ["rle"];
-var _forTrack05 = ($index, $item) => $item.Name;
+var _c43 = ["rle"];
+var _forTrack06 = ($index, $item) => $item.Name;
 function Stage2Component_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
@@ -55603,7 +55708,7 @@ function Stage2Component_Conditional_35_Template(rf, ctx) {
     \u0275\u0275elementStart(6, "option", 12);
     \u0275\u0275text(7, " -- select an option -- ");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(8, Stage2Component_Conditional_35_For_9_Template, 2, 2, "option", 13, _forTrack05);
+    \u0275\u0275repeaterCreate(8, Stage2Component_Conditional_35_For_9_Template, 2, 2, "option", 13, _forTrack06);
     \u0275\u0275elementEnd()()();
     \u0275\u0275conditionalCreate(10, Stage2Component_Conditional_35_Conditional_10_Template, 10, 7);
   }
@@ -55874,7 +55979,7 @@ var Stage2Component = class _Stage2Component {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _Stage2Component, selectors: [["app-stage2"]], viewQuery: function Stage2Component_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c013, 5)(_c110, 5)(_c27, 5)(_c35, 5)(_c42, 5);
+        \u0275\u0275viewQuery(_c013, 5)(_c111, 5)(_c27, 5)(_c35, 5)(_c43, 5);
       }
       if (rf & 2) {
         let _t;
@@ -55916,7 +56021,7 @@ var Stage2Component = class _Stage2Component {
         \u0275\u0275elementStart(19, "option", 12);
         \u0275\u0275text(20, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(21, Stage2Component_For_22_Template, 2, 2, "option", 13, _forTrack05);
+        \u0275\u0275repeaterCreate(21, Stage2Component_For_22_Template, 2, 2, "option", 13, _forTrack06);
         \u0275\u0275elementEnd()()()();
         \u0275\u0275elementStart(23, "div", 5);
         \u0275\u0275text(24);
@@ -56139,7 +56244,7 @@ var ArchtypePipe = class _ArchtypePipe {
 
 // src/app/chargen/character/vitals/vitals.component.ts
 var _c014 = ["startYear"];
-var _c111 = ["startAge"];
+var _c112 = ["startAge"];
 var _c28 = ["birthYear"];
 var _c36 = ["archtype"];
 function VitalsComponent_For_33_Template(rf, ctx) {
@@ -56267,7 +56372,7 @@ var VitalsComponent = class _VitalsComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _VitalsComponent, selectors: [["app-vitals"]], viewQuery: function VitalsComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c014, 5)(_c111, 5)(_c28, 5)(_c36, 5);
+        \u0275\u0275viewQuery(_c014, 5)(_c112, 5)(_c28, 5)(_c36, 5);
       }
       if (rf & 2) {
         let _t;
@@ -56380,10 +56485,10 @@ var VitalsComponent = class _VitalsComponent {
 
 // src/app/chargen/character/character.component.ts
 var _c015 = ["stageZero"];
-var _c112 = ["stageOne"];
+var _c113 = ["stageOne"];
 var _c29 = ["stageTwo"];
 var _c37 = ["itemizedExp"];
-var _c43 = ["itemizedReqs"];
+var _c44 = ["itemizedReqs"];
 var _c52 = ["vitals"];
 function CharacterComponent_Conditional_16_For_1_Template(rf, ctx) {
   if (rf & 1) {
@@ -57544,7 +57649,7 @@ var CharacterComponent = class _CharacterComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CharacterComponent, selectors: [["app-character"]], viewQuery: function CharacterComponent_Query(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275viewQuery(_c015, 5)(_c112, 5)(_c29, 5)(_c37, 5)(_c43, 5)(_c52, 5)(Stage3Component, 5)(Stage4Component, 5);
+        \u0275\u0275viewQuery(_c015, 5)(_c113, 5)(_c29, 5)(_c37, 5)(_c44, 5)(_c52, 5)(Stage3Component, 5)(Stage4Component, 5);
       }
       if (rf & 2) {
         let _t;
@@ -57954,5 +58059,5 @@ var AppModule = class _AppModule {
 
 // src/main.ts
 platformBrowser().bootstrapModule(AppModule).catch((err) => console.error(err));
-//# debugId=59f8bf7b-a91b-549c-b51f-cacea0d61c24
+//# debugId=ce3317ef-f89a-59dd-9210-a016ed2fa8c8
 //# sourceMappingURL=main.js.map
