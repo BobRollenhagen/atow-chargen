@@ -153,6 +153,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
     if ('Or' in exp) return undefined;//TODO figure out if this case is correct
     if ('Pick' in exp) return undefined;//TODO figure out if this case is correct
     if ('Set' in exp) return undefined;
+    if ('If' in exp) return undefined;
     switch(exp.Kind) {
       case Statistic.Attribute:
         return undefined;//TODO figure out if this case is correct or even possible
@@ -174,10 +175,10 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
   }
 
   activeExperience(exp: Experience): Experience | undefined {
-    return activeExperience(exp, this.context);
+    return this.context ? activeExperience(exp, this.context) : exp;
   }
 
   isStd(exp: Experience): boolean {
-    return !(this.isOr(exp) || this.isStar(exp) || this.isPick(exp) || this.isSet(exp));
+    return !('If' in exp || this.isOr(exp) || this.isStar(exp) || this.isPick(exp) || this.isSet(exp));
   }
 }

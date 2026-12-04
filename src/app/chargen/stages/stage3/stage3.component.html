@@ -36,7 +36,7 @@
 
       <app-requirement-display [requirement]="currentBackgroundReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
-      <app-exp [values]="fixedBackgroundExperience" [context]="experienceContext" #exp
+      <app-exp [values]="fixedBackgroundExperience" #exp
         (choice)="checkForComplete()" (completed)="checkForComplete()" />
       <p>Choose one Basic Field, then optionally add Advanced Fields and a Special Field. A school may provide up to three Fields. For rules {{ EduCitation | citation }}</p>
 

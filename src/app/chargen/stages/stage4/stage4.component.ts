@@ -183,7 +183,7 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   }
   get experienceContext(): ExperienceContext {
     return {
-      affiliation: this.affiliation,
+      affiliation: this.currentAffiliation,
       selectedBackgrounds: this.selectedBackgrounds ?? {},
       selectedFields: this.selectedFields ?? []
     };
@@ -278,10 +278,14 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
     this.ref.markForCheck();  
   }
 
+  private refreshExperience(): void {
+    this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
+    this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
+  }
+
   ngOnInit(): void {
     this.subscriptions.push(this.language.subscribe(() => {
-      this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-      this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
+      this.refreshExperience();
       this.checkForComplete();
     }));
     this.subscriptions.push(this.endingYear.subscribe(year => {
@@ -336,13 +340,16 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
           this.affiliationChanged.emit(this.newaff.currentAffiliation);
           this.checkForComplete();
         }));
-        this.newaffSubs.push(this.newaff.affiliationChanged.subscribe((_) => {
-          this.checkForComplete();
+        this.newaffSubs.push(this.newaff.affiliationChanged.subscribe(() => {
+          this.refreshExperience();
         }));
         break;
       case 'off':
       default:
         this.newaffSubs.forEach(sub => sub.unsubscribe());
+        this.newaffSubs = [];
+        this.refreshExperience();
+        this.checkForComplete();
         break;
     }
     this.ref.markForCheck();  

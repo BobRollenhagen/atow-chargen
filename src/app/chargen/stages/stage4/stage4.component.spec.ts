@@ -242,7 +242,7 @@ describe('Stage4Component', () => {
     expect(changedBackground).toBe(background);
   });
 
-  it('renders and awards only the Covert Operations experience for the starting affiliation', () => {
+  it('switches Covert Operations awards when the character changes affiliation', () => {
     const affiliations = TestBed.inject(AffiliationsService).At(3050);
     const covertOperations = new BackgroundsService().At(3050, 4)
       .find(option => option.Name === 'Covert Operations')!;
@@ -287,21 +287,36 @@ describe('Stage4Component', () => {
       Quantity: 30
     });
 
-    component.affiliation = draconis;
+    const changeAffiliation = fixture.nativeElement.querySelector('#changeAff') as HTMLInputElement;
+    changeAffiliation.click();
     fixture.detectChanges();
+    const affiliationSelect = fixture.nativeElement.querySelector('app-newaff #aff') as HTMLSelectElement;
+    const draconisIndex = Array.from(affiliationSelect.options)
+      .findIndex(option => option.textContent?.trim() === draconis.Name);
+    expect(draconisIndex).toBeGreaterThan(0);
+    select('app-newaff #aff', draconisIndex);
 
+    expect(component.affiliation.Name).toBe(capellan.Name);
+    expect(component.currentAffiliation.Name).toBe(draconis.Name);
     expect(fixture.nativeElement.textContent).toContain('Loyalty to House Kurita');
     expect(fixedLabels()).not.toContain('Dexterity');
     expect(component.exp.orChoices.length).toBe(2);
     expect(component.experience).not.toContainEqual(dexterity);
+    expect(component.experience).toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.Protocol,
+      Subskill: draconis.Protocol.Subskill,
+      Quantity: 40
+    });
     expect(component.subtotal).toBe(880);
     expect(component.exp.orChoices.toArray().every(choice => !choice.isComplete)).toBe(true);
 
     selectChoice(0);
     expect(component.experience).toContainEqual(compulsion);
-    component.affiliation = capellan;
+    changeAffiliation.click();
     fixture.detectChanges();
 
+    expect(component.currentAffiliation.Name).toBe(capellan.Name);
     expect(component.experience).not.toContainEqual(compulsion);
     expect(component.experience).toContainEqual(dexterity);
   });
