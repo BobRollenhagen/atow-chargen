@@ -1,5 +1,6 @@
 import { EducationType } from '../../education/education';
-import { Attribute, Requirement, Skill, Stage, Statistic, Trait } from '../common';
+import type { AffiliationInfo } from '../../affiliation/affiliation';
+import { Attribute, Experience, Requirement, Skill, Stage, Statistic, Trait } from '../common';
 
 export type SelectedEducationField = {
   Level: EducationType,
@@ -242,6 +243,69 @@ export function requirementGroupLabel(requirement: Requirement): string {
   throw new Error('Requirement does not contain a group');
 }
 
+type SelectedBackgrounds = Partial<Record<Stage, string | readonly string[]>>;
+
+type RequirementResult = boolean | undefined;
+
+function evaluateRequirement(
+  requirement: Requirement,
+  evaluateLeaf: (requirement: Requirement) => RequirementResult
+): RequirementResult {
+  if ('Not' in requirement) {
+    const result = evaluateRequirement(requirement.Not, evaluateLeaf);
+    return result === undefined ? undefined : !result;
+  }
+  if ('And' in requirement) {
+    const results = requirement.And.map(child => evaluateRequirement(child, evaluateLeaf));
+    if (results.includes(false)) return false;
+    return results.includes(undefined) ? undefined : true;
+  }
+  if ('Or' in requirement) {
+    const count = requiredMatches(requirement);
+    const results = requirement.Or.map(child => evaluateRequirement(child, evaluateLeaf));
+    const matches = results.filter(result => result === true).length;
+    if (matches >= count) return true;
+    const unresolved = results.filter(result => result === undefined).length;
+    return matches + unresolved < count ? false : undefined;
+  }
+  return evaluateLeaf(requirement);
+}
+
+type RequirementAffiliation = Pick<AffiliationInfo, 'Name' | 'IsClanner' | 'IsInner' | 'IsPeriphery'>;
+
+function evaluateAffiliation(
+  requirement: Requirement,
+  affiliation: RequirementAffiliation
+): RequirementResult {
+  if ('IsClanner' in requirement) return requirement.IsClanner === (affiliation.IsClanner === true);
+  if ('IsInner' in requirement && affiliation.IsInner !== undefined) {
+    return requirement.IsInner === affiliation.IsInner;
+  }
+  if ('IsPerifphery' in requirement && affiliation.IsPeriphery !== undefined) {
+    return requirement.IsPerifphery === affiliation.IsPeriphery;
+  }
+  if ('Affiliation' in requirement) return requirement.Affiliation === affiliation.Name;
+  return undefined;
+}
+
+function evaluateBackground(
+  requirement: Requirement,
+  selectedBackgrounds: SelectedBackgrounds,
+  selectedFields?: readonly SelectedEducationField[]
+): RequirementResult {
+  if ('Stage' in requirement) {
+    const selected = selectedBackgrounds[requirement.Stage];
+    if (typeof selected === 'string') return selected === requirement.Name;
+    return selected?.includes(requirement.Name);
+  }
+  if ('Field' in requirement && selectedFields !== undefined) {
+    const field = requirement.Field;
+    if (typeof field === 'string') return selectedFields.some(selection => selection.Name === field);
+    return selectedFields.filter(selection => selection.Level === field.Level).length >= (field.Count ?? 1);
+  }
+  return undefined;
+}
+
 export function matchesAffiliationRequirement(
   requirement: Requirement | undefined,
   affiliationName: string,
@@ -249,82 +313,46 @@ export function matchesAffiliationRequirement(
   isInner?: boolean,
   isPeriphery?: boolean
 ): boolean {
-  if (!requirement) return true;
-
-  const evaluate = (current: Requirement): boolean | undefined => {
-    if ('IsClanner' in current) return current.IsClanner === isClanner;
-    if ('IsInner' in current) return isInner === undefined ? undefined : current.IsInner === isInner;
-    if ('IsPerifphery' in current) {
-      return isPeriphery === undefined ? undefined : current.IsPerifphery === isPeriphery;
-    }
-    if ('Affiliation' in current) return current.Affiliation === affiliationName;
-    if ('Not' in current) {
-      const result = evaluate(current.Not);
-      return result === undefined ? undefined : !result;
-    }
-    if ('And' in current) {
-      const results = current.And.map(evaluate);
-      if (results.includes(false)) return false;
-      return results.includes(undefined) ? undefined : true;
-    }
-    if ('Or' in current) {
-      const results = current.Or.map(evaluate);
-      const count = requiredMatches(current);
-      const matches = results.filter(result => result === true).length;
-      if (matches >= count) return true;
-      const unresolved = results.filter(result => result === undefined).length;
-      return matches + unresolved < count ? false : undefined;
-    }
-    return undefined;
-  };
-
-  return evaluate(requirement) !== false;
+  const affiliation = { Name: affiliationName, IsClanner: isClanner, IsInner: isInner, IsPeriphery: isPeriphery };
+  return !requirement || evaluateRequirement(requirement, leaf => evaluateAffiliation(leaf, affiliation)) !== false;
 }
 
 export function matchesBackgroundRequirement(
   requirement: Requirement | undefined,
-  selectedBackgrounds: Partial<Record<Stage, string | readonly string[]>>,
+  selectedBackgrounds: SelectedBackgrounds,
   selectedFields?: readonly SelectedEducationField[]
 ): boolean {
-  if (!requirement) return true;
+  return !requirement || evaluateRequirement(requirement, leaf =>
+    evaluateBackground(leaf, selectedBackgrounds, selectedFields)
+  ) !== false;
+}
 
-  const evaluate = (current: Requirement): boolean | undefined => {
-    if ('Stage' in current) {
-      const selectedBackground = selectedBackgrounds[current.Stage];
-      return selectedBackground === undefined
-        ? undefined
-        : (Array.isArray(selectedBackground)
-          ? selectedBackground.includes(current.Name)
-          : selectedBackground === current.Name);
-    }
-    if ('Field' in current) {
-      if (selectedFields === undefined) return undefined;
-      if (typeof current.Field === 'string') {
-        return selectedFields.some(field => field.Name === current.Field);
-      }
-      const fieldRequirement = current.Field;
-      const count = fieldRequirement.Count ?? 1;
-      return selectedFields.filter(field => field.Level === fieldRequirement.Level).length >= count;
-    }
-    if ('Not' in current) {
-      const result = evaluate(current.Not);
-      return result === undefined ? undefined : !result;
-    }
-    if ('And' in current) {
-      const results = current.And.map(evaluate);
-      if (results.includes(false)) return false;
-      return results.includes(undefined) ? undefined : true;
-    }
-    if ('Or' in current) {
-      const results = current.Or.map(evaluate);
-      const count = requiredMatches(current);
-      const matches = results.filter(result => result === true).length;
-      if (matches >= count) return true;
-      const unresolved = results.filter(result => result === undefined).length;
-      return matches + unresolved < count ? false : undefined;
-    }
-    return undefined;
-  };
+export type ExperienceContext = {
+  affiliation?: RequirementAffiliation;
+  selectedBackgrounds?: SelectedBackgrounds;
+  selectedFields?: readonly SelectedEducationField[];
+};
 
-  return evaluate(requirement) !== false;
+export function activeExperience(experience: Experience, context?: ExperienceContext): Experience | undefined {
+  if (!experience.If) return experience;
+  if (!context) return undefined;
+
+  const matches = evaluateRequirement(experience.If, leaf => {
+    if ('Stage' in leaf && context.selectedBackgrounds) {
+      return evaluateBackground(leaf, context.selectedBackgrounds) ?? false;
+    }
+    if ('Field' in leaf) return evaluateBackground(leaf, {}, context.selectedFields);
+    return context.affiliation && evaluateAffiliation(leaf, context.affiliation);
+  });
+  if (matches !== true) return undefined;
+
+  const { If, ...award } = experience;
+  return award;
+}
+
+export function experienceSubtotal(values: Experience[], context: ExperienceContext): number {
+  return values.reduce((total, experience) => {
+    if (!activeExperience(experience, context)) return total;
+    return total + ('Pick' in experience ? experience.Pick.Count : 1) * experience.Quantity;
+  }, 0);
 }

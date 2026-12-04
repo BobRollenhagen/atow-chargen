@@ -60,6 +60,8 @@
                     [language]="CurrentLanguage"
                     [lifeEventModifiers]="lifeEventModifiersService.At(rl.startingYear, rl.aff, modifierContext)"
                     [previousEducation]="previousEducationFor(rl)"
+                    [selectedBackgrounds]="previousBackgroundsFor(rl)"
+                    [selectedFields]="previousFieldsFor(rl)"
                     (backgroundChanged)="onEducationBackgroundChanged(rl, $event)" />
                 }
                 @if (rl.stage === 4) {

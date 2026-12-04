@@ -8,7 +8,13 @@ import { RandomLifeEventComponent } from '../random-life-event/random-life-event
 import { SuggestedModifier } from '../random-life-event/life-event-modifiers.service';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
 import { BackgroundsService } from '../../../background/backgrounds.service';
-import { matchesAffiliationRequirement, matchesBackgroundRequirement, SelectedEducationField } from '../../../utils/reqs/requirements';
+import {
+  ExperienceContext,
+  experienceSubtotal,
+  matchesAffiliationRequirement,
+  matchesBackgroundRequirement,
+  SelectedEducationField
+} from '../../../utils/reqs/requirements';
 import {
   resolveAffExperiencePlaceholders,
   resolveAffReq,
@@ -175,13 +181,20 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   get currentAffiliation(): AffiliationInfo {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
-  get subtotal():number {
-    return this.currentBackground ? this.currentBackground.Experience.reduce((a, b) => a+('Pick' in b ? b.Pick.Count : 1)*b.Quantity, 0) : 0;
+  get experienceContext(): ExperienceContext {
+    return {
+      affiliation: this.affiliation,
+      selectedBackgrounds: this.selectedBackgrounds ?? {},
+      selectedFields: this.selectedFields ?? []
+    };
   }
 
-  
-  get optionSubtotal():number {
-    return this.currengBackgroundOption ? this.currengBackgroundOption.Experience.reduce((a, b) => a+('Pick' in b ? b.Pick.Count : 1)*b.Quantity, 0) : 0;
+  get subtotal(): number {
+    return experienceSubtotal(this.currentBackground?.Experience ?? [], this.experienceContext);
+  }
+
+  get optionSubtotal(): number {
+    return experienceSubtotal(this.currengBackgroundOption?.Experience ?? [], this.experienceContext);
   }
 
   private _fixedOptExp: Experience[] = [];

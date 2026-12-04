@@ -4,10 +4,11 @@ import { Stage4Component } from './stage4.component';
 import { AppModule } from '../../../app.module';
 import { ReplaySubject } from 'rxjs';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
+import { AffiliationsService } from '../../../affiliation/affiliations.service';
 import { BackgroundInfo, BackgroundOption } from '../../../background/background';
 import { BackgroundsService } from '../../../background/backgrounds.service';
 import { RngService } from '../../../utils/rng.service';
-import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic, Trait } from '../../../utils/common';
+import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic, Tactics, Trait } from '../../../utils/common';
 import { EducationType } from '../../../education/education';
 
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -239,6 +240,70 @@ describe('Stage4Component', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Select a background for your character');
     expect(component.subtotal).toBe(55);
     expect(changedBackground).toBe(background);
+  });
+
+  it('renders and awards only the Covert Operations experience for the starting affiliation', () => {
+    const affiliations = TestBed.inject(AffiliationsService).At(3050);
+    const covertOperations = new BackgroundsService().At(3050, 4)
+      .find(option => option.Name === 'Covert Operations')!;
+    const capellan = affiliations.find(option => option.Protocol.Subskill === 'Capellan')!;
+    const draconis = affiliations.find(option => option.Name === 'Draconis Combine')!;
+    const dexterity = { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Quantity: 25 };
+    const compulsion = {
+      Kind: Statistic.Trait,
+      Trait: Trait.Compulsion,
+      Trigger: 'Loyalty to House Kurita',
+      Quantity: -50
+    };
+
+    component.availableBackgrounds = [covertOperations];
+    component.selectedBackgrounds = { 3: ['Military Academy'], 4: [] };
+    component.affiliation = capellan;
+    fixture.detectChanges();
+    selectBackground();
+
+    const fixedLabels = () => Array.from(
+      fixture.nativeElement.querySelectorAll('app-exp > ul > li > .river-exp-row > .river-exp-label'),
+      (label: Element) => label.textContent?.trim()
+    );
+    expect(fixedLabels()).toContain('Dexterity');
+    expect(fixture.nativeElement.textContent).not.toContain('Loyalty to House Kurita');
+    expect(component.exp.orChoices.length).toBe(1);
+    expect(component.experience).toContainEqual(dexterity);
+    expect(component.subtotal).toBe(885);
+
+    const selectChoice = (index: number) => {
+      const choices = fixture.nativeElement.querySelectorAll('app-or-exp.river-exp-list-entry select');
+      const choice = choices[index] as HTMLSelectElement;
+      choice.selectedIndex = 1;
+      choice.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    selectChoice(0);
+    expect(component.experience).toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.Tactics,
+      Subskill: Tactics.Infantry,
+      Quantity: 30
+    });
+
+    component.affiliation = draconis;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Loyalty to House Kurita');
+    expect(fixedLabels()).not.toContain('Dexterity');
+    expect(component.exp.orChoices.length).toBe(2);
+    expect(component.experience).not.toContainEqual(dexterity);
+    expect(component.subtotal).toBe(880);
+    expect(component.exp.orChoices.toArray().every(choice => !choice.isComplete)).toBe(true);
+
+    selectChoice(0);
+    expect(component.experience).toContainEqual(compulsion);
+    component.affiliation = capellan;
+    fixture.detectChanges();
+
+    expect(component.experience).not.toContainEqual(compulsion);
+    expect(component.experience).toContainEqual(dexterity);
   });
 
   it('updates the optional selection, subtotal, and experience', () => {

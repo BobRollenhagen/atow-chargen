@@ -33,7 +33,7 @@
 
     <app-requirement-display [requirement]="currentBackgroundReq" />
     <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
-    <app-exp [values]="fixedBackgroundExperience" #exp />
+    <app-exp [values]="fixedBackgroundExperience" [context]="experienceContext" #exp />
 
     @if (currentBackgroundOptions.length > 0) {
       <span [class.incomplete]="currentBackgroundOptionIndex === undefined"><form>
@@ -50,7 +50,8 @@
         <div>
           <app-requirement-display [requirement]="currentBackgroundOptionReq" />
           <h4 class="river-exp-total"><span>{{currengBackgroundOption.Name}} Subtotal: </span><span class="river-exp-value">{{optionSubtotal}}</span></h4>
-          <app-exp [values]="fixedOptionExperience" #optionalexp />
+          <app-exp [values]="fixedOptionExperience" [context]="experienceContext" #optionalexp
+            (choice)="checkForComplete()" (completed)="checkForComplete()" />
         </div>
       }
     }

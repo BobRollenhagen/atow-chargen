@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
-import { Archtype, Book, Citation, EnumMap, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
+import { Archtype, Book, Citation, EnumMap, Eternal, Experience, Requirement, Skill, Stage, Statistic } from '../../../utils/common';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
@@ -9,7 +9,12 @@ import { EducationCategory, EducationType } from '../../../education/education';
 import { EducationInfo, EducationService } from '../../../education/education.service';
 import { Observable, ReplaySubject, Subscription } from 'rxjs';
 import { SkillField } from '../../../education/field';
-import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
+import {
+  ExperienceContext,
+  experienceSubtotal,
+  matchesAffiliationRequirement,
+  SelectedEducationField
+} from '../../../utils/reqs/requirements';
 import {
   resolveAffExperiencePlaceholders,
   resolveAffReq,
@@ -37,6 +42,8 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) birthYear!: Eternal;
   @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>;
   @Input() previousEducation: EducationInfo[] = [];
+  @Input() selectedBackgrounds?: Partial<Record<Stage, readonly string[]>>;
+  @Input() selectedFields?: readonly SelectedEducationField[];
 
   @Output() backgroundChanged = new EventEmitter<EducationInfo | undefined>();
   @Output() complete = new EventEmitter<Experience[]>();
@@ -196,11 +203,16 @@ export class Stage3Component implements OnInit, OnChanges, OnDestroy {
   newaffSubs: Subscription[] = [];
   changeAffState = 'off';
 
+  get experienceContext(): ExperienceContext {
+    return {
+      affiliation: this.affiliation,
+      selectedBackgrounds: this.selectedBackgrounds ?? {},
+      selectedFields: this.selectedFields ?? []
+    };
+  }
+
   get subtotal(): number {
-    return this.currentBackground
-      ? this.currentBackground.Experience.reduce((total, experience) =>
-        total + ('Pick' in experience ? experience.Pick.Count : 1) * experience.Quantity, 0)
-      : 0;
+    return experienceSubtotal(this.currentBackground?.Experience ?? [], this.experienceContext);
   }
 
   get EducationLevels(): EducationType[] {

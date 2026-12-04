@@ -203,6 +203,27 @@ describe('Stage3Component', () => {
     expect(component.Reqs).toEqual([education.Prereq]);
   });
 
+  it('awards conditional education experience based on earlier backgrounds', () => {
+    const bonus = { Kind: Statistic.Attribute, Attribute: Attribute.Willpower, Quantity: 100 } satisfies Experience;
+    education.Experience.push({
+      ...bonus,
+      If: { Not: { Or: [
+        { Stage: 2, Name: 'Preparatory School' },
+        { Stage: 1, Name: 'Nobility' }
+      ] } }
+    });
+    selectBackground();
+
+    expect(component.experience).toContainEqual(bonus);
+    expect(component.subtotal).toBe(155);
+
+    component.selectedBackgrounds = { 2: ['Preparatory School'] };
+    fixture.detectChanges();
+
+    expect(component.experience).not.toContainEqual(bonus);
+    expect(component.subtotal).toBe(55);
+  });
+
   it('allocates 30 experience per selected field skill and reports its prerequisite first', () => {
     selectBackground();
     selectBasicField();
