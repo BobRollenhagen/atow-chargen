@@ -155,6 +155,36 @@ describe('ExpComponent', () => {
     expect(completions).toEqual([undefined]);
   });
 
+  it('resolves If for both fixed experience and choices', () => {
+    const fixedAward = { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 10 } satisfies Experience;
+    const choice = { Kind: Statistic.Skill, Skill: Skill.Acting } as const;
+    component.values = [
+      { ...fixedAward, If: { Affiliation: 'Eligible' } },
+      { Or: [choice], Quantity: 25, If: { Affiliation: 'Eligible' } },
+      { Or: [choice], Quantity: 50, If: { Affiliation: 'Different' } }
+    ];
+    fixture.detectChanges();
+    expect(component.experience).toEqual([]);
+    expect(component.orChoices.length).toBe(0);
+
+    component.context = {
+      affiliation: { Name: 'Eligible' },
+      selectedBackgrounds: {},
+      selectedFields: []
+    };
+    fixture.detectChanges();
+    expect(component.experience).toEqual([fixedAward]);
+    expect(component.orChoices.length).toBe(1);
+    expect(component.isComplete).toBe(false);
+
+    const select = fixture.nativeElement.querySelector('app-or-exp select') as HTMLSelectElement;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.experience).toEqual([fixedAward, { ...choice, Quantity: 25 }]);
+    expect(component.isComplete).toBe(true);
+  });
+
   it('is complete when there are no unresolved choices', () => {
     component.values = [{
       Kind: Statistic.Attribute,

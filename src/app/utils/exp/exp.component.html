@@ -1,6 +1,6 @@
 <ul class="river-exp-list" riverExpColumnAlign>
   @for (value of values; track $index) {
-    @if (activeExperience(value); as exp) {
+    @if (resolveExperience(value); as exp) {
       @if (isOr(exp); as or) {
         <li [class.incomplete]="!orChoices.isComplete">
           <app-or-exp #orChoices class="river-exp-list-entry" [options]="or ?? []" [quantity]="exp.Quantity" />

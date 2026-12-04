@@ -247,27 +247,38 @@ type SelectedBackgrounds = Partial<Record<Stage, string | readonly string[]>>;
 
 type RequirementResult = boolean | undefined;
 
+type RequirementGroup =
+  | { kind: 'Not'; child: Requirement }
+  | { kind: 'And' | 'Or'; children: readonly Requirement[]; count: number };
+
+function requirementGroup(requirement: Requirement): RequirementGroup | undefined {
+  if ('Not' in requirement) return { kind: 'Not', child: requirement.Not };
+  if ('And' in requirement) {
+    return { kind: 'And', children: requirement.And, count: requirement.And.length };
+  }
+  if ('Or' in requirement) {
+    return { kind: 'Or', children: requirement.Or, count: requiredMatches(requirement) };
+  }
+  return undefined;
+}
+
 function evaluateRequirement(
   requirement: Requirement,
   evaluateLeaf: (requirement: Requirement) => RequirementResult
 ): RequirementResult {
-  switch (true) {
-    case 'Not' in requirement: {
-      const result = evaluateRequirement(requirement.Not, evaluateLeaf);
+  const group = requirementGroup(requirement);
+  switch (group?.kind) {
+    case 'Not': {
+      const result = evaluateRequirement(group.child, evaluateLeaf);
       return result === undefined ? undefined : !result;
     }
-    case 'And' in requirement: {
-      const results = requirement.And.map(child => evaluateRequirement(child, evaluateLeaf));
-      if (results.includes(false)) return false;
-      return results.includes(undefined) ? undefined : true;
-    }
-    case 'Or' in requirement: {
-      const count = requiredMatches(requirement);
-      const results = requirement.Or.map(child => evaluateRequirement(child, evaluateLeaf));
+    case 'And':
+    case 'Or': {
+      const results = group.children.map(child => evaluateRequirement(child, evaluateLeaf));
       const matches = results.filter(result => result === true).length;
-      if (matches >= count) return true;
+      if (matches >= group.count) return true;
       const unresolved = results.filter(result => result === undefined).length;
-      return matches + unresolved < count ? false : undefined;
+      return matches + unresolved < group.count ? false : undefined;
     }
     default:
       return evaluateLeaf(requirement);
@@ -332,15 +343,20 @@ export function matchesBackgroundRequirement(
 
 export type ExperienceContext = {
   affiliation: AffiliationRequirement;
+  affiliationSubskill?: string;
   selectedBackgrounds: SelectedBackgrounds;
   selectedFields: readonly SelectedEducationField[];
 };
 
-export function activeExperience(experience: Experience, context: ExperienceContext): Experience | undefined {
+export function resolveConditionalExperience(
+  experience: Experience,
+  context?: ExperienceContext
+): Experience | undefined {
   if (!('If' in experience)) return experience;
 
   const { If: requirement, ...award } = experience;
   if (!requirement) return award;
+  if (!context) return undefined;
 
   const matches = evaluateRequirement(requirement, leaf => {
     if ('Stage' in leaf || 'Field' in leaf) {
@@ -352,9 +368,9 @@ export function activeExperience(experience: Experience, context: ExperienceCont
   return matches === true ? award : undefined;
 }
 
-export function experienceSubtotal(values: Experience[], context: ExperienceContext): number {
+export function experienceSubtotal(values: Experience[], context?: ExperienceContext): number {
   return values.reduce((total, experience) => {
-    const award = activeExperience(experience, context);
+    const award = resolveConditionalExperience(experience, context);
     if (!award) return total;
 
     // A Pick awards its quantity to each selection, while Or and Set specify a total.

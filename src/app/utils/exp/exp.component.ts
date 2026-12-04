@@ -5,7 +5,8 @@ import { StarExpComponent } from '../star-exp/star-exp.component';
 import { startWith, Subscription } from 'rxjs';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 import { SetExpComponent } from '../set-exp/set-exp.component';
-import { activeExperience, ExperienceContext } from '../reqs/requirements';
+import { ExperienceContext, resolveConditionalExperience } from '../reqs/requirements';
+import { resolveAffExperiencePlaceholder } from '../aff-placeholder';
 
 @Component({
     selector: 'app-exp',
@@ -48,7 +49,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
   get experience(): Experience[] {
     return [
       ...this.values.flatMap(value => {
-        const exp = this.activeExperience(value);
+        const exp = this.resolveExperience(value);
         return exp && this.isStd(exp) ? [exp] : [];
       }),
       // if we try to access these values at the wrong time then or and star might not be initialized yet
@@ -174,8 +175,12 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  activeExperience(exp: Experience): Experience | undefined {
-    return this.context ? activeExperience(exp, this.context) : exp;
+  resolveExperience(experience: Experience): Experience | undefined {
+    const subskill = this.context?.affiliationSubskill;
+    const award = subskill === undefined
+      ? experience
+      : resolveAffExperiencePlaceholder(experience, subskill);
+    return resolveConditionalExperience(award, this.context);
   }
 
   isStd(exp: Experience): boolean {

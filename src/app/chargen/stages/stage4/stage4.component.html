@@ -13,14 +13,14 @@
   }
 
   <div class="background-selection-row" [class.child-labor-row]="embedded">
-    <span [class.incomplete]="currentBackgroundIndex === undefined">
+    <span [class.incomplete]="!currentBackground">
       <form>
         <label for="bkg"><h3>Background</h3></label>
-        <select title="background" name="background" id="bkg" [(ngModel)]="currentBackgroundIndex" (change)="currentBackgroundChanged($event)">
+        <select title="background" name="background" id="bkg" [ngModel]="currentBackground" (ngModelChange)="currentBackgroundChanged($event)">
           <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
           <!-- TODO: Re-enable duration limits once Stage 4 overrun handling is finalized. -->
           @for (bkg of backgrounds; track bkg.Name) {
-            <option class="opt" [ngValue]="backgrounds.indexOf(bkg)">{{ bkg.Name }}</option>
+            <option class="opt" [ngValue]="bkg">{{ bkg.Name }}</option>
           }
         </select>
       </form>
@@ -33,24 +33,27 @@
 
     <app-requirement-display [requirement]="currentBackgroundReq" />
     <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
-    <app-exp [values]="fixedBackgroundExperience" [context]="experienceContext" #exp />
+    @for (selection of backgroundSelection ? [backgroundSelection] : []; track selection.background.Name) {
+      <app-exp #exp [values]="selection.background.Experience" [context]="selection.context"
+        (choice)="checkForComplete()" (completed)="checkForComplete()" />
+    }
 
     @if (currentBackgroundOptions.length > 0) {
-      <span [class.incomplete]="currentBackgroundOptionIndex === undefined"><form>
+      <span [class.incomplete]="!currengBackgroundOption"><form>
         <label for="bkgopt"><h3>Option</h3></label>
-        <select #opt title="background Option" name="background option" id="bkgopt" [(ngModel)]="currentBackgroundOptionIndex" (change)="currentBackgroundOptionChanged($event)">
+        <select #opt title="background Option" name="background option" id="bkgopt" [ngModel]="currengBackgroundOption" (ngModelChange)="currentBackgroundOptionChanged($event)">
           <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
           @for (opt of currentBackgroundOptions; track opt) {
-            <option class="opt" [ngValue]="currentBackgroundOptions.indexOf(opt)" >{{ opt.Name }}</option>
+            <option class="opt" [ngValue]="opt" >{{ opt.Name }}</option>
           }
         </select>
       </form></span>
-      @if (currengBackgroundOption) {
-        {{ currengBackgroundOption ? (currengBackgroundOption.Citation | citation) : '' }}
+      @for (option of currengBackgroundOption ? [currengBackgroundOption] : []; track option.Name) {
+        {{ option.Citation | citation }}
         <div>
           <app-requirement-display [requirement]="currentBackgroundOptionReq" />
-          <h4 class="river-exp-total"><span>{{currengBackgroundOption.Name}} Subtotal: </span><span class="river-exp-value">{{optionSubtotal}}</span></h4>
-          <app-exp [values]="fixedOptionExperience" [context]="experienceContext" #optionalexp
+          <h4 class="river-exp-total"><span>{{option.Name}} Subtotal: </span><span class="river-exp-value">{{optionSubtotal}}</span></h4>
+          <app-exp #optionalexp [values]="option.Experience" [context]="backgroundSelection?.context"
             (choice)="checkForComplete()" (completed)="checkForComplete()" />
         </div>
       }

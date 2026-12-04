@@ -15,11 +15,7 @@ import {
   matchesBackgroundRequirement,
   SelectedEducationField
 } from '../../../utils/reqs/requirements';
-import {
-  resolveAffExperiencePlaceholders,
-  resolveAffReq,
-  resolveAffReqs
-} from '../../../utils/aff-placeholder';
+import { resolveAffReq, resolveAffReqs } from '../../../utils/aff-placeholder';
 
 
 @Component({
@@ -55,8 +51,8 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   @Output() affiliationChanged = new EventEmitter<AffiliationInfo>();
   @Output() affYearChanged = new ReplaySubject<Eternal>();
 
-  @ViewChild('exp') exp!: ExpComponent;
-  @ViewChild('optionalexp') optionalexp!: ExpComponent;
+  @ViewChild('exp') exp?: ExpComponent;
+  @ViewChild('optionalexp') optionalexp?: ExpComponent;
 
   @ViewChild('changeAff') changeAff!: ElementRef<HTMLInputElement>;
   @ViewChild('newaff') newaff!: NewaffComponent;
@@ -64,7 +60,7 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
 
   changeAffState = 'off';
   get isComplete(): boolean {
-    const check = this.exp.isComplete && this.rle.isComplete;
+    const check = !!this.exp?.isComplete && !!this.rle?.isComplete;
     if(this.currentBackground && this.currentBackgroundOptions.length > 0) {
       if(!this.optionalexp?.isComplete) return false;
     } 
@@ -96,7 +92,11 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
 
 
   get experience(): Experience[] {
-    return [...this.exp.experience, ...this.rle.experience, ...((this.currentBackgroundOptionIndex !== undefined) ? this.optionalexp.experience: []) ];
+    return [
+      ...(this.exp?.experience ?? []),
+      ...(this.rle?.experience ?? []),
+      ...(this.optionalexp?.experience ?? [])
+    ];
   }
 
   get affiliationExperience(): Experience[] {
@@ -131,28 +131,22 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
       : undefined;
   }
 
-  currentBackgroundIndex?: number;
+  backgroundSelection?: { background: BackgroundInfo; context: ExperienceContext };
+
   get currentBackground(): BackgroundInfo | undefined {
-    return this.currentBackgroundIndex !== undefined ? this.backgrounds[this.currentBackgroundIndex] : undefined;
+    return this.backgroundSelection?.background;
   }
 
-  currentBackgroundOptionIndex?: number;
+  currengBackgroundOption?: BackgroundOption;
   get currentBackgroundOptions(): BackgroundOption[] {
     return (this.currentBackground?.Options ?? []).filter(option =>
-      matchesAffiliationRequirement(
+      option === this.currengBackgroundOption || matchesAffiliationRequirement(
         option.Prereq,
         this.affiliation.Name,
         this.affiliation.IsClanner === true,
         this.affiliation.IsInner,
         this.affiliation.IsPeriphery
       ));
-  }
-
-  get currengBackgroundOption(): BackgroundOption | undefined {
-    if(!this.currentBackground) return undefined;
-    return this.currentBackgroundOptionIndex !== undefined
-      ? this.currentBackgroundOptions[this.currentBackgroundOptionIndex]
-      : undefined;
   }
 
   private _cache: { [year:number]: BackgroundInfo[] } = {};
@@ -162,65 +156,36 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
     const backgrounds = this.availableBackgrounds ?? (this.currentStartingYear in this._cache
       ? this._cache[this.currentStartingYear]
       : (this._cache[this.currentStartingYear] = this.backgroundService.At(this.currentStartingYear, 4)));
-    return backgrounds.filter(background =>
-      matchesAffiliationRequirement(
-        background.Prereq,
-        this.affiliation.Name,
-        this.affiliation.IsClanner === true,
-        this.affiliation.IsInner,
-        this.affiliation.IsPeriphery
-      ))
-      .filter(background =>
-        matchesBackgroundRequirement(
+    const selected = this.currentBackground;
+    const available = backgrounds
+      .map(background => selected?.Name === background.Name ? selected : background)
+      .filter(background => background === selected || (
+        matchesAffiliationRequirement(
+          background.Prereq,
+          this.affiliation.Name,
+          this.affiliation.IsClanner === true,
+          this.affiliation.IsInner,
+          this.affiliation.IsPeriphery
+        ) && matchesBackgroundRequirement(
           background.Prereq,
           this.selectedBackgrounds ?? {},
           this.selectedFields
-        ));
+        )
+      ));
+    if (selected && !available.includes(selected)) available.push(selected);
+    return available;
   }
 
   get currentAffiliation(): AffiliationInfo {
     return this.newaff?.currentAffiliation ?? this.affiliation;
   }
-  get experienceContext(): ExperienceContext {
-    return {
-      affiliation: this.currentAffiliation,
-      selectedBackgrounds: this.selectedBackgrounds ?? {},
-      selectedFields: this.selectedFields ?? []
-    };
-  }
 
   get subtotal(): number {
-    return experienceSubtotal(this.currentBackground?.Experience ?? [], this.experienceContext);
+    return experienceSubtotal(this.currentBackground?.Experience ?? [], this.backgroundSelection?.context);
   }
 
   get optionSubtotal(): number {
-    return experienceSubtotal(this.currengBackgroundOption?.Experience ?? [], this.experienceContext);
-  }
-
-  private _fixedOptExp: Experience[] = [];
-  set fixedOptionExperience(values: Experience[]) {
-    this.ref.markForCheck();
-    this._fixedOptExp = resolveAffExperiencePlaceholders(
-      values,
-      this.currentAffiliation.Protocol.Subskill
-    );
-    this.ref.detectChanges();  
-  }
-  get fixedOptionExperience(): Experience[] {
-    return this._fixedOptExp;
-  }
-
-  private _fixedBkgExp: Experience[] = [];
-  set fixedBackgroundExperience(values: Experience[]) {
-    this.ref.markForCheck();
-    this._fixedBkgExp = resolveAffExperiencePlaceholders(
-      values,
-      this.currentAffiliation.Protocol.Subskill
-    );
-    this.ref.detectChanges();  
-  }
-  get fixedBackgroundExperience(): Experience[] {
-    return this._fixedBkgExp;
+    return experienceSubtotal(this.currengBackgroundOption?.Experience ?? [], this.backgroundSelection?.context);
   }
 
   subscriptions: Subscription[] = [];
@@ -242,26 +207,31 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
     this.visible = newState;
   }
 
-  currentBackgroundChanged(_: Event) {
-    this.currentBackgroundOptionIndex = undefined;
-    this.fixedOptionExperience = [];
-    this.backgroundChanged.emit(this.currentBackground);
-    this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
+  currentBackgroundChanged(background: BackgroundInfo | undefined): void {
+    if (background === this.currentBackground) return;
 
+    this.currengBackgroundOption = undefined;
+    this.backgroundSelection = background
+      ? { background, context: this.captureExperienceContext() }
+      : undefined;
+    this.backgroundChanged.emit(background);
     this.checkForComplete();
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();  
   }
 
-  currentBackgroundOptionChanged(_: Event) {
+  currentBackgroundOptionChanged(option: BackgroundOption | undefined): void {
+    this.currengBackgroundOption = option;
     this.backgroundChanged.emit(this.currentBackground);
-    this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
-
     this.checkForComplete();
+  }
 
-    this.ref.detectChanges();  
-    this.ref.markForCheck();  
+  private captureExperienceContext(): ExperienceContext {
+    const { Name, IsClanner, IsInner, IsPeriphery, Protocol } = this.currentAffiliation;
+    return {
+      affiliation: { Name, IsClanner, IsInner, IsPeriphery },
+      affiliationSubskill: Protocol.Subskill,
+      selectedBackgrounds: structuredClone(this.selectedBackgrounds ?? {}),
+      selectedFields: structuredClone(this.selectedFields ?? [])
+    };
   }
 
   checkForComplete() {
@@ -278,14 +248,8 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
     this.ref.markForCheck();  
   }
 
-  private refreshExperience(): void {
-    this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-    this.fixedOptionExperience = this.currengBackgroundOption?.Experience ?? [];
-  }
-
   ngOnInit(): void {
     this.subscriptions.push(this.language.subscribe(() => {
-      this.refreshExperience();
       this.checkForComplete();
     }));
     this.subscriptions.push(this.endingYear.subscribe(year => {
@@ -303,12 +267,6 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
   }
 
   ngAfterViewInit(): void {
-    this.subscriptions.push(this.exp.choice.subscribe(_ => {
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.exp.completed.subscribe(() => {
-      this.checkForComplete();
-    }));
     this.subscriptions.push(this.rle.changed.subscribe(() => {
       this.checkForComplete();
     }));
@@ -340,15 +298,11 @@ export class Stage4Component implements OnInit, AfterViewInit, OnDestroy{
           this.affiliationChanged.emit(this.newaff.currentAffiliation);
           this.checkForComplete();
         }));
-        this.newaffSubs.push(this.newaff.affiliationChanged.subscribe(() => {
-          this.refreshExperience();
-        }));
         break;
       case 'off':
       default:
         this.newaffSubs.forEach(sub => sub.unsubscribe());
         this.newaffSubs = [];
-        this.refreshExperience();
         this.checkForComplete();
         break;
     }
