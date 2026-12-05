@@ -174,7 +174,16 @@
           "From": 2398,
           "Set": {
             "Label": "General Studies",
-            "Prereq": {"And":[{"Stat":"attribute:intelligence","Op":">=","Level":3}]},
+            "Prereq": {"And":[
+              {"Stat":"attribute:intelligence","Op":">=","Level":3},
+              {"Or":[
+                {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Op":">=","Level":1},
+                {"Stat":"skill:computers","Op":">=","Level":1},
+                {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Op":">=","Level":1},
+                {"Stat":"skill:perception","Op":">=","Level":1},
+                {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Op":">=","Level":1}
+              ]}
+            ]},
             "Skills": [
               {"Stat":"skill:career","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:computers"},
