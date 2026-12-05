@@ -3,7 +3,9 @@ import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { Award } from '../../../rules-engine/experience';
-import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
+import { ModuleEntity, RulesFiles } from '../../../rules-engine/rules-data';
+import { RulesService } from '../../../rules-engine/rules.service';
+import { provideTestRules, testRules, testWorld, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
@@ -23,10 +25,10 @@ describe('ModuleStageComponent', () => {
     fixture = TestBed.createComponent(ModuleStageComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('stage', stage);
-    fixture.componentRef.setInput('startingYear', new BehaviorSubject(setup.startingYear ?? 100));
+    fixture.componentRef.setInput('startingYear', new BehaviorSubject(year(setup.startingYear ?? 100)));
     fixture.componentRef.setInput('affiliation', setup.affiliation ?? northCoast);
     fixture.componentRef.setInput('priorTags', setup.priorTags ?? []);
-    fixture.componentRef.setInput('birthYear', setup.birthYear ?? 100);
+    fixture.componentRef.setInput('birthYear', year(setup.birthYear ?? 100));
     completions = [];
     component.complete.subscribe(experience => completions.push(experience));
     await settle(fixture);
@@ -126,5 +128,43 @@ describe('ModuleStageComponent', () => {
     expect(component.affiliationExperience).toEqual([{ Stat: 'attribute:wit', Quantity: 50 }]);
     expect(component.reqs).toEqual([{ Stat: 'attribute:wit', Op: '>=', Level: 2 }]);
     expect(all(fixture, 'app-newaff').length).toBe(1);
+  });
+
+  describe('conditional XP', () => {
+    const errand: ModuleEntity = {
+      Id: 'module-4:errand', Stage: 4,
+      Timeline: [{
+        From: 1,
+        Add: {
+          Label: 'Errand', Cost: 50, Duration: 2,
+          Experience: [{ Stat: 'attribute:might', Quantity: 20 }, { Stat: 'attribute:wit', Quantity: 15, If: { Tag: 'region:core' } }]
+        }
+      }]
+    };
+    const world: RulesFiles = { ...testWorld, modules: { Modules: [...testWorld.modules.Modules, errand] } };
+    const bonus = { Stat: 'attribute:wit', Quantity: 15 };
+
+    beforeEach(() => {
+      TestBed.overrideProvider(RulesService, { useFactory: () => testRules(world) });
+    });
+
+    it('is decided by the affiliation the stage starts with', async () => {
+      await create(4);
+      await chooseText(fixture, '#bkg4', 'Errand');
+      expect(component.moduleExperience).toContainEqual(bonus);
+      await create(4, { affiliation: { affiliation: south } });
+      await chooseText(fixture, '#bkg4', 'Errand');
+      expect(component.moduleExperience).not.toContainEqual(bonus);
+    });
+
+    it('stays when the character changes affiliation at the end of the stage', async () => {
+      await create(4);
+      await chooseText(fixture, '#bkg4', 'Errand');
+      one<HTMLInputElement>(fixture, '#changeAff4').dispatchEvent(new Event('change'));
+      await settle(fixture);
+      await chooseText(fixture, 'app-newaff #aff', 'South');
+      expect(component.currentAffiliation.affiliation.Id).toBe('affiliation:south');
+      expect(component.moduleExperience).toContainEqual(bonus);
+    });
   });
 });
