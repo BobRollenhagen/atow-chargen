@@ -1,25 +1,34 @@
-import { TimelineEvent } from './rules-data';
+import { TimelineChange, TimelineEvent } from './rules-data';
 
 /**
  * An entity as it stands in a given year: its events up to that year, applied
- * in order. Undefined before its first event and while removed.
+ * in order. Undefined before its first `Add` and while removed.
  */
 export function at<T extends object>(events: readonly TimelineEvent<T>[], year: number): T | undefined {
-  let state: Partial<T> | undefined = undefined;
+  let state: T | undefined = undefined;
   for (const event of events) {
     if (event.From > year) break;
-    if ('Remove' in event) {
-      state = undefined;
-      continue;
-    }
-    const next: Partial<T> = { ...(state ?? {}), ...(event.Set ?? {}) };
-    for (const key of event.Unset ?? []) delete next[key];
-    state = next;
+    if ('Remove' in event) state = undefined;
+    else if ('Add' in event) state = event.Add;
+    else if (state) state = changed(state, event);
   }
-  return state as T | undefined;
+  return state;
 }
 
-/** Problems with an event list's shape: order, and which events must be complete. */
+/** The keys an event gives the entity: all of them for an `Add`, the changed ones for a `Set`, none for a `Remove`. */
+export function eventInfo<T extends object>(event: TimelineEvent<T>): Partial<T> | undefined {
+  if ('Add' in event) return event.Add;
+  if ('Remove' in event) return undefined;
+  return event.Set;
+}
+
+function changed<T extends object>(state: T, change: TimelineChange<T>): T {
+  const next: T = { ...state, ...change.Set };
+  for (const key of change.Unset ?? []) delete next[key];
+  return next;
+}
+
+/** Problems with an event list's shape: order, and events that don't fit whether the entity is available. */
 export function checkTimeline<T extends object>(
   events: readonly TimelineEvent<T>[],
   required: readonly (keyof T)[],
@@ -27,6 +36,7 @@ export function checkTimeline<T extends object>(
 ): string[] {
   const problems: string[] = [];
   if (!events.length) return [`${where}: has no timeline events`];
+  if (!('Add' in events[0])) problems.push(`${where}: the first event must be an Add`);
   let present = false;
   events.forEach((event, index) => {
     if (index > 0 && event.From <= events[index - 1].From) {
@@ -35,13 +45,14 @@ export function checkTimeline<T extends object>(
     if ('Remove' in event) {
       if (!present) problems.push(`${where}: removes in ${event.From} while not available`);
       present = false;
-      return;
-    }
-    if (!present) {
-      const missing = required.filter(key => event.Set?.[key] === undefined);
+    } else if ('Add' in event) {
+      if (present) problems.push(`${where}: adds in ${event.From} while already available; use Set`);
+      const missing = required.filter(key => event.Add[key] === undefined);
       if (missing.length) problems.push(`${where}: becomes available in ${event.From} without ${missing.join(', ')}`);
+      present = true;
+    } else if (!present && index > 0) {
+      problems.push(`${where}: changes in ${event.From} while not available; use Add`);
     }
-    present = true;
   });
   return problems;
 }

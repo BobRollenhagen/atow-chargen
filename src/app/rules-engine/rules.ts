@@ -4,7 +4,7 @@ import {
   RulesFiles, SchoolInfo, SchoolLevelDefinition, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
-import { at } from './timeline';
+import { at, eventInfo } from './timeline';
 
 /* What the rest of the app sees: an entity as it stands in one year, with its id. */
 
@@ -30,10 +30,8 @@ function present<T extends object>(entity: TimelineEntity<T>, year: number): (T 
 }
 
 /** The first label an entity has, used to name its tag. */
-type LabelledEntity = { Id: TagId, Timeline: readonly { From: number, Set?: { Label?: string } }[] };
-
-function firstLabel(entity: LabelledEntity): string | undefined {
-  return entity.Timeline.find(event => event.Set?.Label)?.Set?.Label;
+function firstLabel<T extends { Label: string }>(entity: TimelineEntity<T>): string | undefined {
+  return entity.Timeline.map(event => eventInfo(event)?.Label).find(label => label !== undefined);
 }
 
 /**
@@ -52,16 +50,14 @@ export class Rules {
     this.books = new Map(files.books.Books.map(book => [book.Id, book.Label]));
     this.archetypes = new Map(files.archetypes.Archetypes.map(archetype => [archetype.Id, archetype.Label]));
 
-    const entities: LabelledEntity[] = [
-      ...files.affiliations.Affiliations,
-      ...files.affiliations.Subaffiliations,
-      ...files.modules.Modules,
-      ...files.fields.Fields,
-      ...files.schools.Schools
-    ];
-    for (const entity of entities) {
-      this.tags.define({ Id: entity.Id, Label: firstLabel(entity) ?? entity.Id });
-    }
+    const define = <T extends { Label: string }>(entities: readonly TimelineEntity<T>[]) => {
+      for (const entity of entities) this.tags.define({ Id: entity.Id, Label: firstLabel(entity) ?? entity.Id });
+    };
+    define(files.affiliations.Affiliations);
+    define(files.affiliations.Subaffiliations);
+    define(files.modules.Modules);
+    define(files.fields.Fields);
+    define(files.schools.Schools);
   }
 
   get levels(): readonly SchoolLevelDefinition[] {

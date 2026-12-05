@@ -13,7 +13,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technical College",
             "Cost": 600,
             "Tags": ["school-category:civilian"],
@@ -62,7 +62,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Trade School",
             "Cost": 560,
             "Tags": ["school-category:civilian"],
@@ -114,7 +114,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "University",
             "Cost": 710,
             "Tags": ["school-category:civilian"],
@@ -258,7 +258,7 @@
       "Timeline": [
         {
           "From": 2695,
-          "Set": {
+          "Add": {
             "Label": "Solaris Internship",
             "Cost": 700,
             "Tags": ["school-category:civilian"],
@@ -324,7 +324,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Police Academy",
             "Cost": 680,
             "Tags": ["school-category:intelligence-police"],
@@ -379,7 +379,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Intelligence Operative Training",
             "Cost": 760,
             "Tags": ["school-category:intelligence-police"],
@@ -445,7 +445,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Military Academy",
             "Cost": 830,
             "Tags": ["school-category:military","class:warrior"],
@@ -527,7 +527,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Military Enlistment",
             "Cost": 720,
             "Tags": ["school-category:military","class:warrior"],
@@ -580,7 +580,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Family Training",
             "Cost": 570,
             "Tags": ["school-category:military","class:warrior"],
@@ -648,7 +648,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Officer Candidate School",
             "Cost": 550,
             "Tags": ["school-category:officer","class:warrior"],

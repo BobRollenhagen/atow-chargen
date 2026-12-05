@@ -92,7 +92,7 @@ export const testWorld: RulesFiles = {
         Id: 'affiliation:north',
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'North', Cost: 150, Tags: ['region:core'], Bindings: { home: 'north' },
             Citation: { Book: 'book:core', Page: 10 },
             PrimaryLanguage: { Stat: 'skill:language', Params: { language: 'Northern' } },
@@ -109,7 +109,7 @@ export const testWorld: RulesFiles = {
         Timeline: [
           {
             From: 1,
-            Set: {
+            Add: {
               Label: 'South', Cost: 100, Citation: { Book: 'book:core', Page: 11 },
               PrimaryLanguage: { Stat: 'skill:language', Params: { language: 'Southern' } },
               Prereq: { Stat: 'attribute:wit', Op: '>=', Level: 2 },
@@ -126,7 +126,7 @@ export const testWorld: RulesFiles = {
         Parent: 'affiliation:north',
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'Coast', Tags: ['origin:coast'], Bindings: { home: 'coast' },
             Experience: [{ Stat: 'skill:running', Quantity: 10 }]
           }
@@ -135,7 +135,7 @@ export const testWorld: RulesFiles = {
       {
         Id: 'subaffiliation:north-hills',
         Parent: 'affiliation:north',
-        Timeline: [{ From: 1, Set: { Label: 'Hills', Tags: ['origin:hills'], Experience: [] } }]
+        Timeline: [{ From: 1, Add: { Label: 'Hills', Tags: ['origin:hills'], Experience: [] } }]
       }
     ]
   },
@@ -143,13 +143,13 @@ export const testWorld: RulesFiles = {
     Modules: [
       {
         Id: 'module-1:farm', Stage: 1,
-        Timeline: [{ From: 1, Set: { Label: 'Farm', Cost: 100, Duration: 6, Experience: [{ Stat: 'attribute:might', Quantity: 50 }] } }]
+        Timeline: [{ From: 1, Add: { Label: 'Farm', Cost: 100, Duration: 6, Experience: [{ Stat: 'attribute:might', Quantity: 50 }] } }]
       },
       {
         Id: 'module-1:manor', Stage: 1,
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'Manor', Cost: 150, Duration: 6, Tags: ['upbringing:privileged'], Prereq: { Tag: 'region:core' },
             Experience: [{ Stat: 'attribute:wit', Quantity: 50 }]
           }
@@ -159,7 +159,7 @@ export const testWorld: RulesFiles = {
         Id: 'module-1:harbour', Stage: 1,
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'Harbour', Cost: 100, Duration: 6, Prereq: { Tag: 'origin:coast' },
             Experience: [{ Stat: 'skill:running', Quantity: 30 }]
           }
@@ -169,7 +169,7 @@ export const testWorld: RulesFiles = {
         Id: 'module-2:schooling', Stage: 2,
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'Schooling', Cost: 100, Duration: 6,
             Experience: [{ Or: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }], Quantity: 25 }]
           }
@@ -179,14 +179,14 @@ export const testWorld: RulesFiles = {
         Id: 'module-4:job', Stage: 4,
         Timeline: [{
           From: 1,
-          Set: {
+          Add: {
             Label: 'Job', Cost: 100, Duration: 4,
             Experience: [{ Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 30 }]
           }
         }],
         Options: [{
           Id: 'night-shift',
-          Timeline: [{ From: 1, Set: { Label: 'Night shift', DurationModifier: 1, Experience: [{ Stat: 'trait:fortune', Quantity: 10 }] } }]
+          Timeline: [{ From: 1, Add: { Label: 'Night shift', DurationModifier: 1, Experience: [{ Stat: 'trait:fortune', Quantity: 10 }] } }]
         }],
         AlsoOffered: [{ Stage: 2, When: { Tag: 'upbringing:privileged' }, Duration: { UntilAge: 18 } }]
       }
@@ -196,13 +196,13 @@ export const testWorld: RulesFiles = {
     Fields: [
       {
         Id: 'field:woodwork',
-        Timeline: [{ From: 1, Set: { Label: 'Woodwork', Skills: [{ Stat: 'skill:craft', Params: { subskill: 'wood' } }, { Stat: 'skill:running' }] } }]
+        Timeline: [{ From: 1, Add: { Label: 'Woodwork', Skills: [{ Stat: 'skill:craft', Params: { subskill: 'wood' } }, { Stat: 'skill:running' }] } }]
       },
       {
         Id: 'field:smithing',
         Timeline: [{
           From: 1,
-          Set: { Label: 'Smithing', Prereq: { Tag: 'field:woodwork' }, Skills: [{ Stat: 'skill:craft', Params: { subskill: 'metal' } }] }
+          Add: { Label: 'Smithing', Prereq: { Tag: 'field:woodwork' }, Skills: [{ Stat: 'skill:craft', Params: { subskill: 'metal' } }] }
         }]
       }
     ]
@@ -213,7 +213,7 @@ export const testWorld: RulesFiles = {
       Id: 'school:academy',
       Timeline: [{
         From: 1,
-        Set: {
+        Add: {
           Label: 'Academy', Cost: 200,
           Experience: [{ Stat: 'attribute:wit', Quantity: 40 }],
           Levels: { basic: { Duration: 2, Fields: ['field:woodwork'] }, advanced: { Duration: 3, Fields: ['field:smithing'] } }

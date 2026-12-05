@@ -6,7 +6,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Back Woods",
             "Cost": 290,
             "Duration": 10,
@@ -49,7 +49,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Blue Collar",
             "Cost": 210,
             "Duration": 10,
@@ -87,7 +87,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Born Mercenary Brat",
             "Cost": 245,
             "Duration": 10,
@@ -217,7 +217,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Farm",
             "Cost": 275,
             "Duration": 10,
@@ -266,7 +266,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Fugitives",
             "Cost": 225,
             "Duration": 10,
@@ -315,7 +315,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Nobility",
             "Cost": 215,
             "Duration": 10,
@@ -362,7 +362,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Slave",
             "Cost": 45,
             "Duration": 10,
@@ -423,7 +423,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Street",
             "Cost": 250,
             "Duration": 10,
@@ -468,7 +468,7 @@
       "Timeline": [
         {
           "From": 2819,
-          "Set": {
+          "Add": {
             "Label": "Trueborn Crèche",
             "Cost": 300,
             "Duration": 10,
@@ -519,7 +519,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "War Orphan",
             "Cost": 170,
             "Duration": 10,
@@ -551,7 +551,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "White Collar",
             "Cost": 170,
             "Duration": 10,
@@ -602,7 +602,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Adolescent Warfare",
             "Cost": 500,
             "Duration": 6,
@@ -658,7 +658,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Back Woods",
             "Cost": 500,
             "Duration": 6,
@@ -709,7 +709,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Farm",
             "Cost": 400,
             "Duration": 6,
@@ -754,7 +754,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "High School",
             "Cost": 400,
             "Duration": 6,
@@ -791,7 +791,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Mercenary Brat",
             "Cost": 600,
             "Duration": 6,
@@ -862,7 +862,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Military School",
             "Cost": 500,
             "Duration": 6,
@@ -903,7 +903,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Preparatory School",
             "Cost": 500,
             "Duration": 6,
@@ -953,7 +953,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Spacer Family",
             "Cost": 490,
             "Duration": 6,
@@ -1011,7 +1011,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Street",
             "Cost": 400,
             "Duration": 6,
@@ -1067,7 +1067,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Clan Apprenticeship",
             "Cost": 500,
             "Duration": 6,
@@ -1102,7 +1102,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Laborer Caste",
                 "Prereq": {"Stat":"attribute:body","Op":">=","Level":4},
                 "Experience": [
@@ -1127,7 +1127,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Merchant Caste",
                 "Prereq": {"Stat":"attribute:charisma","Op":">=","Level":4},
                 "Experience": [
@@ -1152,7 +1152,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Scientist Caste",
                 "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
                 "Experience": [
@@ -1178,7 +1178,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Technician Caste",
                 "Prereq": {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 "Experience": [
@@ -1218,7 +1218,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Freeborn Sibko",
             "Cost": 950,
             "Duration": 6,
@@ -1262,7 +1262,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Aerospace",
                 "Prereq": {
                   "And": [
@@ -1305,7 +1305,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Cavalry",
                 "Experience": [
                   {"Stat":"trait:vehicle-level","Quantity":100},
@@ -1361,7 +1361,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Elemental",
                 "Prereq": {
                   "And": [
@@ -1407,7 +1407,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Infantry (Non-Elemental)",
                 "Experience": [
                   {"Stat":"trait:equipped","Quantity":100},
@@ -1444,7 +1444,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "MechWarrior",
                 "Prereq": {
                   "And": [
@@ -1492,7 +1492,7 @@
       "Timeline": [
         {
           "From": 2819,
-          "Set": {
+          "Add": {
             "Label": "Trueborn Sibko",
             "Cost": 1600,
             "Duration": 6,
@@ -1545,7 +1545,7 @@
           "Timeline": [
             {
               "From": 2819,
-              "Set": {
+              "Add": {
                 "Label": "Aerospace",
                 "Prereq": {
                   "And": [
@@ -1593,7 +1593,7 @@
           "Timeline": [
             {
               "From": 2819,
-              "Set": {
+              "Add": {
                 "Label": "Elemental",
                 "Prereq": {
                   "And": [
@@ -1640,7 +1640,7 @@
           "Timeline": [
             {
               "From": 2871,
-              "Set": {
+              "Add": {
                 "Label": "Elemental (Advanced)",
                 "Prereq": {
                   "And": [
@@ -1695,7 +1695,7 @@
           "Timeline": [
             {
               "From": 2819,
-              "Set": {
+              "Add": {
                 "Label": "MechWarrior",
                 "Prereq": {
                   "And": [
@@ -1744,7 +1744,7 @@
           "Timeline": [
             {
               "From": 3060,
-              "Set": {
+              "Add": {
                 "Label": "ProtoMech",
                 "Prereq": {
                   "And": [
@@ -1801,7 +1801,7 @@
           "Timeline": [
             {
               "From": 3060,
-              "Set": {
+              "Add": {
                 "Label": "ProtoMech (Advanced)",
                 "Prereq": {
                   "And": [
@@ -1862,7 +1862,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Agitator",
             "Cost": 900,
             "Duration": 4,
@@ -1911,7 +1911,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Agitator",
             "Cost": 900,
             "Duration": 4,
@@ -1965,7 +1965,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Civilian Job",
             "Cost": 600,
             "Duration": 6,
@@ -2007,7 +2007,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Combat Correspondent",
             "Cost": 700,
             "Duration": 4,
@@ -2056,7 +2056,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Combat Correspondent",
             "Cost": 700,
             "Duration": 4,
@@ -2110,7 +2110,7 @@
       "Timeline": [
         {
           "From": 2788,
-          "Set": {
+          "Add": {
             "Label": "Covert Operations",
             "Cost": 1000,
             "Duration": 6,
@@ -2259,7 +2259,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Covert Operations",
             "Cost": 1000,
             "Duration": 6,
@@ -2413,7 +2413,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Explorer",
             "Cost": 900,
             "Duration": 6,
@@ -2510,7 +2510,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Guerilla Insurgent",
             "Cost": 900,
             "Duration": 6,
@@ -2600,7 +2600,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Merchant",
             "Cost": 900,
             "Duration": 4,
@@ -2639,7 +2639,7 @@
         {"From":2400,"Remove":true},
         {
           "From": 2571,
-          "Set": {
+          "Add": {
             "Label": "Merchant",
             "Cost": 900,
             "Duration": 4,
@@ -2699,7 +2699,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Free Trader",
                 "Experience": [
                   {"Stat":"attribute:willpower","Quantity":50},
@@ -2724,7 +2724,7 @@
             {"From":2400,"Remove":true},
             {
               "From": 2571,
-              "Set": {
+              "Add": {
                 "Label": "Free Trader",
                 "Experience": [
                   {"Stat":"attribute:willpower","Quantity":50},
@@ -2749,7 +2749,7 @@
             {"From":2800,"Remove":true},
             {
               "From": 2951,
-              "Set": {
+              "Add": {
                 "Label": "Free Trader",
                 "Experience": [
                   {"Stat":"attribute:willpower","Quantity":50},
@@ -2778,7 +2778,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Merchant Master",
                 "Experience": [
                   {"Stat":"trait:connections","Quantity":50},
@@ -2804,7 +2804,7 @@
             {"From":2400,"Remove":true},
             {
               "From": 2571,
-              "Set": {
+              "Add": {
                 "Label": "Merchant Master",
                 "Experience": [
                   {"Stat":"trait:connections","Quantity":50},
@@ -2830,7 +2830,7 @@
             {"From":2800,"Remove":true},
             {
               "From": 2951,
-              "Set": {
+              "Add": {
                 "Label": "Merchant Master",
                 "Experience": [
                   {"Stat":"trait:connections","Quantity":50},
@@ -2860,7 +2860,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Deep Periphery Trader",
                 "Experience": [
                   {"Stat":"attribute:body","Quantity":-50},
@@ -2888,7 +2888,7 @@
             {"From":2400,"Remove":true},
             {
               "From": 2571,
-              "Set": {
+              "Add": {
                 "Label": "Deep Periphery Trader",
                 "Experience": [
                   {"Stat":"attribute:body","Quantity":-50},
@@ -2916,7 +2916,7 @@
             {"From":2800,"Remove":true},
             {
               "From": 2951,
-              "Set": {
+              "Add": {
                 "Label": "Deep Periphery Trader",
                 "Experience": [
                   {"Stat":"attribute:body","Quantity":-50},
@@ -2948,7 +2948,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Diamond Shark Warrior-Merchant",
                 "Prereq": {
                   "And": [
@@ -3000,7 +3000,7 @@
           "Timeline": [
             {
               "From": 2985,
-              "Set": {
+              "Add": {
                 "Label": "Sea Fox Warrior-Merchant",
                 "Prereq": {
                   "And": [
@@ -3054,7 +3054,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Ne'er-Do-Well",
             "Cost": 700,
             "Duration": 4,
@@ -3117,7 +3117,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Ne'er-Do-Well",
             "Cost": 700,
             "Duration": 4,
@@ -3185,7 +3185,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Organized Crime",
             "Cost": 1000,
             "Duration": 5,
@@ -3254,7 +3254,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Clan Watch Operative",
             "Cost": 1200,
             "Duration": 3,
@@ -3296,7 +3296,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Homeworld Clan",
                 "Prereq": {"And":[{"Tag":"location:clan"},{"Not":{"Tag":"location:inner-sphere"}}]},
                 "Experience": [
@@ -3338,7 +3338,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Invading Clan",
                 "Prereq": {"And":[{"Tag":"location:clan"},{"Tag":"location:inner-sphere"}]},
                 "Experience": [
@@ -3370,7 +3370,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Clan Warrior Washout",
             "Cost": 400,
             "Duration": 2,
@@ -3408,7 +3408,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Scientist Caste",
                 "Prereq": {"Tag":"location:clan"},
                 "Experience": [
@@ -3432,7 +3432,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Technician Caste",
                 "Prereq": {"Tag":"location:clan"},
                 "Experience": [
@@ -3499,7 +3499,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Merchant Caste",
                 "Prereq": {"Tag":"location:clan"},
                 "Experience": [
@@ -3524,7 +3524,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Laborer Caste",
                 "Prereq": {"Tag":"location:clan"},
                 "Experience": [
@@ -3550,7 +3550,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Cloister Training",
             "Cost": 700,
             "Duration": 3,
@@ -3583,7 +3583,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2831,
-          "Set": {
+          "Add": {
             "Label": "Cloister Training",
             "Cost": 700,
             "Duration": 3,
@@ -3652,7 +3652,7 @@
       "Timeline": [
         {
           "From": 2787,
-          "Set": {
+          "Add": {
             "Label": "ComStar/Word of Blake Service",
             "Cost": 900,
             "Duration": 5,
@@ -3698,7 +3698,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "ComStar/Word of Blake Service",
             "Cost": 900,
             "Duration": 5,
@@ -3744,7 +3744,7 @@
         {"From":3101,"Remove":true},
         {
           "From": 3102,
-          "Set": {
+          "Add": {
             "Label": "ComStar Service",
             "Cost": 900,
             "Duration": 5,
@@ -3808,7 +3808,7 @@
           "Timeline": [
             {
               "From": 2787,
-              "Set": {
+              "Add": {
                 "Label": "ComStar Service",
                 "Tags": ["class:warrior"],
                 "Prereq": {"Tag":"affiliation:comstar"},
@@ -3843,7 +3843,7 @@
             {"From":2800,"Remove":true},
             {
               "From": 2951,
-              "Set": {
+              "Add": {
                 "Label": "ComStar Service",
                 "Tags": ["class:warrior"],
                 "Prereq": {"Tag":"affiliation:comstar"},
@@ -3883,7 +3883,7 @@
           "Timeline": [
             {
               "From": 2787,
-              "Set": {
+              "Add": {
                 "Label": "Word of Blake Service",
                 "Tags": ["class:warrior"],
                 "Prereq": {"Tag":"affiliation:word-of-blake"},
@@ -3915,7 +3915,7 @@
             {"From":2800,"Remove":true},
             {
               "From": 2951,
-              "Set": {
+              "Add": {
                 "Label": "Word of Blake Service",
                 "Tags": ["class:warrior"],
                 "Prereq": {"Tag":"affiliation:word-of-blake"},
@@ -3955,7 +3955,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Dark Caste",
             "Cost": 700,
             "Duration": 4,
@@ -4073,7 +4073,7 @@
       "Timeline": [
         {
           "From": 2851,
-          "Set": {
+          "Add": {
             "Label": "Goliath Scorpion Seeker",
             "Cost": 700,
             "Duration": 4,
@@ -4116,7 +4116,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Postgraduate Studies",
             "Cost": 700,
             "Duration": 4,
@@ -4154,7 +4154,7 @@
       "Timeline": [
         {
           "From": 3060,
-          "Set": {
+          "Add": {
             "Label": "ProtoMech Pilot Training",
             "Cost": 600,
             "Duration": 2,
@@ -4216,7 +4216,7 @@
       "Timeline": [
         {
           "From": 2784,
-          "Set": {
+          "Add": {
             "Label": "Scientist Caste Service",
             "Cost": 1200,
             "Duration": 4,
@@ -4254,7 +4254,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Fast Learner / Natural Aptitude: Interest",
                 "Experience": [
                   {"Stat":"trait:fast-learner","Quantity":75},
@@ -4270,7 +4270,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Fast Learner / Natural Aptitude: Science",
                 "Experience": [
                   {"Stat":"trait:fast-learner","Quantity":75},
@@ -4286,7 +4286,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Fast Learner / Dark Secret",
                 "Experience": [{"Stat":"trait:fast-learner","Quantity":75},{"Stat":"trait:dark-secret","Quantity":-75}],
                 "Citation": {"Book":"book:a-time-of-war","Page":79}
@@ -4299,7 +4299,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Combat Paralysis / Natural Aptitude: Interest",
                 "Experience": [
                   {"Stat":"trait:combat-paralysis","Quantity":-75},
@@ -4315,7 +4315,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Combat Paralysis / Natural Aptitude: Science",
                 "Experience": [
                   {"Stat":"trait:combat-paralysis","Quantity":-75},
@@ -4331,7 +4331,7 @@
           "Timeline": [
             {
               "From": 2784,
-              "Set": {
+              "Add": {
                 "Label": "Combat Paralysis / Dark Secret",
                 "Experience": [{"Stat":"trait:combat-paralysis","Quantity":-75},{"Stat":"trait:dark-secret","Quantity":-75}],
                 "Citation": {"Book":"book:a-time-of-war","Page":79}
@@ -4347,7 +4347,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Solaris Insider",
             "Cost": 825,
             "Duration": 4,
@@ -4402,7 +4402,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Solaris Insider",
             "Cost": 825,
             "Duration": 4,
@@ -4462,7 +4462,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Solaris VII Games",
             "Cost": 900,
             "Duration": 4,
@@ -4525,7 +4525,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Solaris VII Games",
             "Cost": 900,
             "Duration": 4,
@@ -4593,7 +4593,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Think Tank",
             "Cost": 900,
             "Duration": 4,
@@ -4664,7 +4664,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Tour of Duty",
             "Cost": 700,
             "Duration": 3,
@@ -4698,7 +4698,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Periphery Tour",
                 "Prereq": {"Tag":"location:periphery"},
                 "Experience": [
@@ -4729,7 +4729,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Inner Sphere Tour",
                 "Prereq": {"Tag":"location:inner-sphere"},
                 "Experience": [
@@ -4770,7 +4770,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Clan Tour",
                 "Prereq": {"Tag":"location:clan"},
                 "Experience": [
@@ -4895,7 +4895,7 @@
       "Timeline": [
         {
           "From": 2571,
-          "Set": {
+          "Add": {
             "Label": "Star League Department of Mega-Engineering (DOME)",
             "Cost": 900,
             "Duration": 4,
@@ -5008,7 +5008,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "To Serve and Protect",
             "Cost": 900,
             "Duration": 4,
@@ -5069,7 +5069,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Attractive and Fit",
                 "Experience": [{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:fit","Quantity":50}],
                 "Citation": {"Book":"book:a-time-of-war","Page":80}
@@ -5082,7 +5082,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Attractive and Dependent",
                 "Experience": [{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dependent","Quantity":-50}],
                 "Citation": {"Book":"book:a-time-of-war","Page":80}
@@ -5095,7 +5095,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Handicap and Fit",
                 "Experience": [{"Stat":"trait:handicap","Quantity":-50},{"Stat":"trait:fit","Quantity":50}],
                 "Citation": {"Book":"book:a-time-of-war","Page":80}
@@ -5108,7 +5108,7 @@
           "Timeline": [
             {
               "From": 2398,
-              "Set": {
+              "Add": {
                 "Label": "Handicap and Dependent",
                 "Experience": [{"Stat":"trait:handicap","Quantity":-50},{"Stat":"trait:dependent","Quantity":-50}],
                 "Citation": {"Book":"book:a-time-of-war","Page":80}
@@ -5124,7 +5124,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Travel",
             "Cost": 700,
             "Duration": 6,
@@ -5169,7 +5169,7 @@
         {"From":2800,"Remove":true},
         {
           "From": 2951,
-          "Set": {
+          "Add": {
             "Label": "Travel",
             "Cost": 700,
             "Duration": 6,

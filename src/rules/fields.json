@@ -5,7 +5,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Anthropologist",
             "Prereq": {"And":[{"Tag":"field:general-studies"},{"Stat":"attribute:intelligence","Op":">=","Level":4}]},
             "Skills": [
@@ -26,7 +26,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Archaeologist",
             "Prereq": {"And":[{"Tag":"field:general-studies"},{"Stat":"attribute:intelligence","Op":">=","Level":4}]},
             "Skills": [
@@ -47,7 +47,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Cartographer",
             "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
             "Skills": [
@@ -68,7 +68,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Communications",
             "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
             "Skills": [
@@ -89,7 +89,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Doctor",
             "Prereq": {
               "And": [
@@ -133,7 +133,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Engineer",
             "Prereq": {
               "And": [
@@ -172,7 +172,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "General Studies",
             "Prereq": {"And":[
               {"Stat":"attribute:intelligence","Op":">=","Level":3},
@@ -201,7 +201,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "HPG Technician",
             "Prereq": {
               "And": [
@@ -228,7 +228,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Journalist",
             "Prereq": {
               "And": [
@@ -255,7 +255,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Lawyer",
             "Prereq": {
               "And": [
@@ -283,7 +283,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Manager",
             "Prereq": {
               "And": [
@@ -309,7 +309,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Medical Assistant",
             "Prereq": {
               "And": [
@@ -338,7 +338,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Merchant",
             "Prereq": {
               "And": [
@@ -368,7 +368,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Merchant Marine",
             "Prereq": {
               "And": [{"Stat":"attribute:reflexes","Op":">=","Level":3},{"Stat":"trait:tds","Op":"=","Level":0}]
@@ -404,7 +404,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Aerospace (Civilian)",
             "Prereq": {
               "And": [
@@ -435,7 +435,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Aircraft (Civilian)",
             "Prereq": {
               "And": [
@@ -465,7 +465,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - DropShip",
             "Prereq": {
               "And": [
@@ -493,7 +493,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Exoskeleton",
             "Prereq": {
               "And": [
@@ -518,7 +518,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - IndustrialMech",
             "Prereq": {
               "And": [
@@ -543,7 +543,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - JumpShip",
             "Prereq": {
               "And": [
@@ -568,7 +568,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Planetary Surveyor",
             "Prereq": {"And":[{"Stat":"attribute:intelligence","Op":">=","Level":6},{"Tag":"field:scientist"}]},
             "Skills": [
@@ -594,7 +594,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Politician",
             "Prereq": {"And":[{"Stat":"attribute:charisma","Op":">=","Level":4},{"Tag":"field:manager"}]},
             "Skills": [
@@ -614,7 +614,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Scientist",
             "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
             "Skills": [
@@ -635,7 +635,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technician - Aerospace",
             "Prereq": {
               "And": [
@@ -660,7 +660,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technician - Civilian",
             "Prereq": {
               "And": [
@@ -685,7 +685,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technician - 'Mech",
             "Prereq": {
               "And": [
@@ -710,7 +710,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technician - Vehicle",
             "Prereq": {
               "And": [
@@ -734,7 +734,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Analysis",
             "Prereq": {
               "And": [
@@ -776,7 +776,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Covert Operations",
             "Prereq": {
               "And": [
@@ -816,7 +816,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Detective",
             "Prereq": {
               "And": [
@@ -859,7 +859,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Intelligence",
             "Prereq": {
               "And": [
@@ -892,7 +892,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Police Officer",
             "Prereq": {"Stat":"attribute:willpower","Op":">=","Level":3},
             "Skills": [
@@ -924,7 +924,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Police Tactical Officer",
             "Prereq": {"And":[{"Tag":"field:police-officer"},{"Stat":"attribute:reflexes","Op":">=","Level":4}]},
             "Skills": [
@@ -955,7 +955,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Basic Training",
             "Prereq": {
               "And": [
@@ -985,7 +985,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Basic Training - Naval",
             "Prereq": {
               "And": [
@@ -1021,7 +1021,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Cavalry",
             "Prereq": {
               "And": [
@@ -1061,7 +1061,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Infantry",
             "Prereq": {"Tag":"field:basic-training"},
             "Skills": [
@@ -1082,7 +1082,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Infantry - Anti 'Mech",
             "Prereq": {"And":[{"Tag":"field:infantry"},{"Stat":"attribute:willpower","Op":">=","Level":5}]},
             "Skills": [
@@ -1103,7 +1103,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Marine",
             "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"<=","Level":0}]},
             "Skills": [
@@ -1128,7 +1128,7 @@
       "Timeline": [
         {
           "From": 2439,
-          "Set": {
+          "Add": {
             "Label": "MechWarrior",
             "Prereq": {
               "And": [
@@ -1170,7 +1170,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Military Scientist",
             "Prereq": {"And":[{"Tag":"field:analysis"},{"Stat":"attribute:intelligence","Op":">=","Level":5}]},
             "Skills": [
@@ -1199,7 +1199,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Officer Training",
             "Prereq": {
               "And": [
@@ -1224,7 +1224,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Aerospace (Combat)",
             "Prereq": {
               "And": [
@@ -1253,7 +1253,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Aircraft (Combat)",
             "Prereq": {
               "And": [
@@ -1284,7 +1284,7 @@
       "Timeline": [
         {
           "From": 2720,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Battle Armor",
             "Prereq": {
               "And": [
@@ -1315,7 +1315,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Pilot - Warship",
             "Prereq": {
               "And": [
@@ -1344,7 +1344,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Scout",
             "Prereq": {
               "And": [
@@ -1383,7 +1383,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Ship's Crew",
             "Prereq": {
               "And": [
@@ -1420,7 +1420,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Special Forces",
             "Prereq": {
               "And": [
@@ -1453,7 +1453,7 @@
       "Timeline": [
         {
           "From": 2398,
-          "Set": {
+          "Add": {
             "Label": "Technician - Military",
             "Prereq": {
               "And": [

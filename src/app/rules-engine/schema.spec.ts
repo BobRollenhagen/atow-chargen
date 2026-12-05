@@ -107,7 +107,7 @@ describe('rule file schemas', () => {
 
     it('a timeline whose first change leaves out a key the entity needs', () => {
       const modules = (set: object) => problems(validate[RULE_FILES.modules], {
-        Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [{ From: 1, Set: set }, { From: 5, Remove: true }] }]
+        Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [{ From: 1, Add: set }, { From: 5, Remove: true }] }]
       });
       expect(modules({ Label: 'Camp', Cost: 10, Duration: 2, Experience: [] })).toEqual([]);
       expect(modules({ Label: 'Camp', Cost: 10, Experience: [] })).not.toEqual([]);

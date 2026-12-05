@@ -27,7 +27,7 @@ describe('validateRules', () => {
     const broken = new Rules({
       ...testWorld,
       fields: {
-        Fields: [{ Id: 'field:broken', Timeline: [{ From: 1, Set: { Label: 'Broken', Prereq: { Tag: 'origin:nowhere' }, Skills: [{ Stat: 'skill:missing' }] } }] }]
+        Fields: [{ Id: 'field:broken', Timeline: [{ From: 1, Add: { Label: 'Broken', Prereq: { Tag: 'origin:nowhere' }, Skills: [{ Stat: 'skill:missing' }] } }] }]
       }
     });
     const problems = validateRules(broken);

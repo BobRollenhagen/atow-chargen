@@ -3,7 +3,7 @@ import { Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEnt
 import { Rules } from './rules';
 import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
-import { checkTimeline } from './timeline';
+import { checkTimeline, eventInfo } from './timeline';
 
 /**
  * Every problem in the rule data that a person editing the files could make:
@@ -79,7 +79,7 @@ export function validateRules(rules: Rules): string[] {
     });
   };
   const sets = <T extends object>(entity: { Timeline: TimelineEntity<T>['Timeline'] }) =>
-    entity.Timeline.flatMap(event => 'Remove' in event || !event.Set ? [] : [{ from: event.From, set: event.Set }]);
+    entity.Timeline.flatMap(event => { const set = eventInfo(event); return set ? [{ from: event.From, set }] : []; });
 
   const ids = new Set<string>();
   const unique = (id: string) => {

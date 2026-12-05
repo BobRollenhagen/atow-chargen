@@ -237,141 +237,141 @@
         "Warrior or Merchant Caste",
         "Solaris VII",
         "Solaris Stable Internship",
-        "Capellan Confideration",
-        "Draconis Combine",
-        "Federated Suns",
-        "Andurien Commonality",
-        "Capella Commonality",
-        "Chesterson Commonality",
-        "St. Ives Commonality",
-        "Sarna Commonality",
-        "Sian Commonality",
-        "Tikonov Commonality",
-        "St. Ives Compact",
-        "Liao Commonality",
-        "Victoria Commonality",
-        "Chesterton Commonality",
-        "Azami",
-        "Benjamin District",
-        "Galedon District",
-        "Pesht District",
-        "Rasalhague District",
-        "New Samarkand District",
-        "Dieron District",
-        "Nova Cat District",
-        "Capellan March",
-        "Crucis March",
-        "Draconis March",
-        "Outback",
-        "Periphery March",
-        "Back Woods",
-        "Blue Collar",
-        "Born Mercenary Brat",
-        "Farm",
-        "Fugitives",
-        "Nobility",
-        "Slave",
-        "Street",
-        "Trueborn Crèche",
-        "War Orphan",
-        "White Collar",
-        "Adolescent Warfare",
-        "Back Woods",
-        "Farm",
-        "High School",
-        "Mercenary Brat",
-        "Military School",
-        "Preparatory School",
-        "Spacer Family",
-        "Street",
-        "Clan Apprenticeship",
-        "Freeborn Sibko",
-        "Trueborn Sibko",
-        "Agitator",
-        "Civilian Job",
-        "Combat Correspondent",
-        "Covert Operations",
-        "Explorer",
-        "Guerilla Insurgent",
-        "Merchant",
-        "Ne'er-Do-Well",
-        "Organized Crime",
-        "Clan Watch Operative",
-        "Clan Warrior Washout",
-        "Cloister Training",
-        "ComStar/Word of Blake Service",
-        "Dark Caste",
-        "Goliath Scorpion Seeker",
-        "Postgraduate Studies",
-        "ProtoMech Pilot Training",
-        "Scientist Caste Service",
-        "Solaris Insider",
-        "Solaris VII Games",
-        "Think Tank",
-        "Tour of Duty",
-        "Star League Department of Mega-Engineering (DOME)",
-        "To Serve and Protect",
-        "Travel",
-        "Anthropologist",
-        "Archaeologist",
-        "Cartographer",
-        "Communications",
-        "Doctor",
-        "Engineer",
-        "General Studies",
-        "HPG Technician",
-        "Journalist",
-        "Lawyer",
-        "Manager",
-        "Medical Assistant",
-        "Merchant",
-        "Merchant Marine",
-        "Pilot - Aerospace (Civilian)",
-        "Pilot - Aircraft (Civilian)",
-        "Pilot - DropShip",
-        "Pilot - Exoskeleton",
-        "Pilot - IndustrialMech",
-        "Pilot - JumpShip",
-        "Planetary Surveyor",
-        "Politician",
-        "Scientist",
-        "Technician - Aerospace",
-        "Technician - Civilian",
-        "Technician - 'Mech",
-        "Technician - Vehicle",
-        "Analysis",
-        "Covert Operations",
-        "Detective",
-        "Intelligence",
-        "Police Officer",
-        "Police Tactical Officer",
-        "Basic Training",
-        "Basic Training - Naval",
-        "Cavalry",
-        "Infantry",
-        "Infantry - Anti 'Mech",
-        "Marine",
-        "MechWarrior",
-        "Military Scientist",
-        "Officer Training",
-        "Pilot - Aerospace (Combat)",
-        "Pilot - Aircraft (Combat)",
-        "Pilot - Battle Armor",
-        "Pilot - Warship",
-        "Scout",
-        "Ship's Crew",
-        "Special Forces",
-        "Technician - Military",
-        "Technical College",
-        "Trade School",
-        "University",
-        "Solaris Internship",
-        "Police Academy",
-        "Intelligence Operative Training",
-        "Military Academy",
-        "Military Enlistment",
-        "Family Training",
-        "Officer Candidate School"
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns",
+        "subaffiliation:andurien-commonality",
+        "subaffiliation:capella-commonality",
+        "subaffiliation:chesterson-commonality",
+        "subaffiliation:st-ives-commonality",
+        "subaffiliation:sarna-commonality",
+        "subaffiliation:sian-commonality",
+        "subaffiliation:tikonov-commonality",
+        "subaffiliation:st-ives-compact",
+        "subaffiliation:liao-commonality",
+        "subaffiliation:victoria-commonality",
+        "subaffiliation:chesterton-commonality",
+        "subaffiliation:azami",
+        "subaffiliation:benjamin-district",
+        "subaffiliation:galedon-district",
+        "subaffiliation:pesht-district",
+        "subaffiliation:rasalhague-district",
+        "subaffiliation:new-samarkand-district",
+        "subaffiliation:dieron-district",
+        "subaffiliation:nova-cat-district",
+        "subaffiliation:capellan-march",
+        "subaffiliation:crucis-march",
+        "subaffiliation:draconis-march",
+        "subaffiliation:outback",
+        "subaffiliation:periphery-march",
+        "module-1:back-woods",
+        "module-1:blue-collar",
+        "module-1:born-mercenary-brat",
+        "module-1:farm",
+        "module-1:fugitives",
+        "module-1:nobility",
+        "module-1:slave",
+        "module-1:street",
+        "module-1:trueborn-creche",
+        "module-1:war-orphan",
+        "module-1:white-collar",
+        "module-2:adolescent-warfare",
+        "module-2:back-woods",
+        "module-2:farm",
+        "module-2:high-school",
+        "module-2:mercenary-brat",
+        "module-2:military-school",
+        "module-2:preparatory-school",
+        "module-2:spacer-family",
+        "module-2:street",
+        "module-2:clan-apprenticeship",
+        "module-2:freeborn-sibko",
+        "module-2:trueborn-sibko",
+        "module-4:agitator",
+        "module-4:civilian-job",
+        "module-4:combat-correspondent",
+        "module-4:covert-operations",
+        "module-4:explorer",
+        "module-4:guerilla-insurgent",
+        "module-4:merchant",
+        "module-4:neer-do-well",
+        "module-4:organized-crime",
+        "module-4:clan-watch-operative",
+        "module-4:clan-warrior-washout",
+        "module-4:cloister-training",
+        "module-4:comstar-word-of-blake-service",
+        "module-4:dark-caste",
+        "module-4:goliath-scorpion-seeker",
+        "module-4:postgraduate-studies",
+        "module-4:protomech-pilot-training",
+        "module-4:scientist-caste-service",
+        "module-4:solaris-insider",
+        "module-4:solaris-vii-games",
+        "module-4:think-tank",
+        "module-4:tour-of-duty",
+        "module-4:star-league-department-of-mega-engineering-dome",
+        "module-4:to-serve-and-protect",
+        "module-4:travel",
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military",
+        "school:technical-college",
+        "school:trade-school",
+        "school:university",
+        "school:solaris-internship",
+        "school:police-academy",
+        "school:intelligence-operative-training",
+        "school:military-academy",
+        "school:military-enlistment",
+        "school:family-training",
+        "school:officer-candidate-school"
       ]
     },
     "StatId": {
@@ -721,9 +721,9 @@
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
-        "Capellan Confideration",
-        "Draconis Combine",
-        "Federated Suns"
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns"
       ]
     },
     "FieldId": {
@@ -780,56 +780,56 @@
         "field:technician-military"
       ],
       "enumDescriptions": [
-        "Anthropologist",
-        "Archaeologist",
-        "Cartographer",
-        "Communications",
-        "Doctor",
-        "Engineer",
-        "General Studies",
-        "HPG Technician",
-        "Journalist",
-        "Lawyer",
-        "Manager",
-        "Medical Assistant",
-        "Merchant",
-        "Merchant Marine",
-        "Pilot - Aerospace (Civilian)",
-        "Pilot - Aircraft (Civilian)",
-        "Pilot - DropShip",
-        "Pilot - Exoskeleton",
-        "Pilot - IndustrialMech",
-        "Pilot - JumpShip",
-        "Planetary Surveyor",
-        "Politician",
-        "Scientist",
-        "Technician - Aerospace",
-        "Technician - Civilian",
-        "Technician - 'Mech",
-        "Technician - Vehicle",
-        "Analysis",
-        "Covert Operations",
-        "Detective",
-        "Intelligence",
-        "Police Officer",
-        "Police Tactical Officer",
-        "Basic Training",
-        "Basic Training - Naval",
-        "Cavalry",
-        "Infantry",
-        "Infantry - Anti 'Mech",
-        "Marine",
-        "MechWarrior",
-        "Military Scientist",
-        "Officer Training",
-        "Pilot - Aerospace (Combat)",
-        "Pilot - Aircraft (Combat)",
-        "Pilot - Battle Armor",
-        "Pilot - Warship",
-        "Scout",
-        "Ship's Crew",
-        "Special Forces",
-        "Technician - Military"
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military"
       ]
     },
     "LevelId": {
@@ -3224,7 +3224,10 @@
             "type": "object",
             "properties": {
               "Duration": {
-                "type": "integer"
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "multipleOf": 0.5,
+                "description": "Years; half years allowed."
               },
               "Fields": {
                 "type": "array",
@@ -3262,9 +3265,32 @@
                     "type": "integer",
                     "description": "The in-game year from which this applies."
                   },
+                  "Add": {
+                    "$ref": "#/$defs/AffiliationInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Set brings it back."
+                    "description": "Unavailable from this year until a later Add brings it back."
                   }
                 },
                 "required": [
@@ -3288,14 +3314,11 @@
                     "type": "array",
                     "items": {
                       "enum": [
-                        "Label",
                         "Tags",
                         "Prereq",
                         "Citation",
                         "ArchetypeScore",
-                        "Cost",
                         "Bindings",
-                        "Experience",
                         "FlexibleExperience",
                         "PrimaryLanguage",
                         "SecondaryLanguages",
@@ -3303,7 +3326,7 @@
                       ]
                     },
                     "uniqueItems": true,
-                    "description": "Keys dropped from this year on."
+                    "description": "Optional keys dropped from this year on."
                   }
                 },
                 "required": [
@@ -3316,21 +3339,30 @@
           "minItems": 1,
           "prefixItems": [
             {
-              "required": [
-                "Set"
-              ],
+              "type": "object",
               "properties": {
-                "Set": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/AffiliationInfo",
                   "required": [
                     "Label",
                     "Cost",
                     "Experience"
-                  ]
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Experience."
                 }
-              }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
             }
           ],
-          "description": "Changes by year. The first sets Label, Cost, Experience."
+          "description": "Changes by year. The first event is an Add."
         }
       },
       "required": [
@@ -3360,9 +3392,31 @@
                     "type": "integer",
                     "description": "The in-game year from which this applies."
                   },
+                  "Add": {
+                    "$ref": "#/$defs/SubaffiliationInfo",
+                    "required": [
+                      "Label",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Set brings it back."
+                    "description": "Unavailable from this year until a later Add brings it back."
                   }
                 },
                 "required": [
@@ -3386,19 +3440,17 @@
                     "type": "array",
                     "items": {
                       "enum": [
-                        "Label",
                         "Tags",
                         "Prereq",
                         "Citation",
                         "ArchetypeScore",
                         "Cost",
                         "Bindings",
-                        "Experience",
                         "FlexibleExperience"
                       ]
                     },
                     "uniqueItems": true,
-                    "description": "Keys dropped from this year on."
+                    "description": "Optional keys dropped from this year on."
                   }
                 },
                 "required": [
@@ -3411,20 +3463,29 @@
           "minItems": 1,
           "prefixItems": [
             {
-              "required": [
-                "Set"
-              ],
+              "type": "object",
               "properties": {
-                "Set": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/SubaffiliationInfo",
                   "required": [
                     "Label",
                     "Experience"
-                  ]
+                  ],
+                  "description": "Available from this year, with at least Label, Experience."
                 }
-              }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
             }
           ],
-          "description": "Changes by year. The first sets Label, Experience."
+          "description": "Changes by year. The first event is an Add."
         }
       },
       "required": [
@@ -3456,9 +3517,33 @@
                     "type": "integer",
                     "description": "The in-game year from which this applies."
                   },
+                  "Add": {
+                    "$ref": "#/$defs/ModuleInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Duration",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Duration, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Set brings it back."
+                    "description": "Unavailable from this year until a later Add brings it back."
                   }
                 },
                 "required": [
@@ -3482,18 +3567,14 @@
                     "type": "array",
                     "items": {
                       "enum": [
-                        "Label",
                         "Tags",
                         "Prereq",
                         "Citation",
-                        "ArchetypeScore",
-                        "Cost",
-                        "Duration",
-                        "Experience"
+                        "ArchetypeScore"
                       ]
                     },
                     "uniqueItems": true,
-                    "description": "Keys dropped from this year on."
+                    "description": "Optional keys dropped from this year on."
                   }
                 },
                 "required": [
@@ -3506,22 +3587,31 @@
           "minItems": 1,
           "prefixItems": [
             {
-              "required": [
-                "Set"
-              ],
+              "type": "object",
               "properties": {
-                "Set": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/ModuleInfo",
                   "required": [
                     "Label",
                     "Cost",
                     "Duration",
                     "Experience"
-                  ]
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Duration, Experience."
                 }
-              }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
             }
           ],
-          "description": "Changes by year. The first sets Label, Cost, Duration, Experience."
+          "description": "Changes by year. The first event is an Add."
         },
         "Options": {
           "type": "array",
@@ -3543,9 +3633,31 @@
                           "type": "integer",
                           "description": "The in-game year from which this applies."
                         },
+                        "Add": {
+                          "$ref": "#/$defs/ModuleOptionInfo",
+                          "required": [
+                            "Label",
+                            "Experience"
+                          ],
+                          "description": "Available from this year, with at least Label, Experience."
+                        }
+                      },
+                      "required": [
+                        "From",
+                        "Add"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "From": {
+                          "type": "integer",
+                          "description": "The in-game year from which this applies."
+                        },
                         "Remove": {
                           "const": true,
-                          "description": "Unavailable from this year until a later Set brings it back."
+                          "description": "Unavailable from this year until a later Add brings it back."
                         }
                       },
                       "required": [
@@ -3569,18 +3681,16 @@
                           "type": "array",
                           "items": {
                             "enum": [
-                              "Label",
                               "Tags",
                               "Prereq",
                               "Citation",
                               "ArchetypeScore",
-                              "Experience",
                               "Cost",
                               "DurationModifier"
                             ]
                           },
                           "uniqueItems": true,
-                          "description": "Keys dropped from this year on."
+                          "description": "Optional keys dropped from this year on."
                         }
                       },
                       "required": [
@@ -3593,20 +3703,29 @@
                 "minItems": 1,
                 "prefixItems": [
                   {
-                    "required": [
-                      "Set"
-                    ],
+                    "type": "object",
                     "properties": {
-                      "Set": {
+                      "From": {
+                        "type": "integer",
+                        "description": "The in-game year from which this applies."
+                      },
+                      "Add": {
+                        "$ref": "#/$defs/ModuleOptionInfo",
                         "required": [
                           "Label",
                           "Experience"
-                        ]
+                        ],
+                        "description": "Available from this year, with at least Label, Experience."
                       }
-                    }
+                    },
+                    "required": [
+                      "From",
+                      "Add"
+                    ],
+                    "additionalProperties": false
                   }
                 ],
-                "description": "Changes by year. The first sets Label, Experience."
+                "description": "Changes by year. The first event is an Add."
               }
             },
             "required": [
@@ -3675,9 +3794,31 @@
                     "type": "integer",
                     "description": "The in-game year from which this applies."
                   },
+                  "Add": {
+                    "$ref": "#/$defs/FieldInfo",
+                    "required": [
+                      "Label",
+                      "Skills"
+                    ],
+                    "description": "Available from this year, with at least Label, Skills."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Set brings it back."
+                    "description": "Unavailable from this year until a later Add brings it back."
                   }
                 },
                 "required": [
@@ -3701,16 +3842,14 @@
                     "type": "array",
                     "items": {
                       "enum": [
-                        "Label",
                         "Tags",
                         "Prereq",
                         "Citation",
-                        "ArchetypeScore",
-                        "Skills"
+                        "ArchetypeScore"
                       ]
                     },
                     "uniqueItems": true,
-                    "description": "Keys dropped from this year on."
+                    "description": "Optional keys dropped from this year on."
                   }
                 },
                 "required": [
@@ -3723,20 +3862,29 @@
           "minItems": 1,
           "prefixItems": [
             {
-              "required": [
-                "Set"
-              ],
+              "type": "object",
               "properties": {
-                "Set": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/FieldInfo",
                   "required": [
                     "Label",
                     "Skills"
-                  ]
+                  ],
+                  "description": "Available from this year, with at least Label, Skills."
                 }
-              }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
             }
           ],
-          "description": "Changes by year. The first sets Label, Skills."
+          "description": "Changes by year. The first event is an Add."
         }
       },
       "required": [
@@ -3763,9 +3911,33 @@
                     "type": "integer",
                     "description": "The in-game year from which this applies."
                   },
+                  "Add": {
+                    "$ref": "#/$defs/SchoolInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Experience",
+                      "Levels"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Experience, Levels."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Set brings it back."
+                    "description": "Unavailable from this year until a later Add brings it back."
                   }
                 },
                 "required": [
@@ -3789,18 +3961,14 @@
                     "type": "array",
                     "items": {
                       "enum": [
-                        "Label",
                         "Tags",
                         "Prereq",
                         "Citation",
-                        "ArchetypeScore",
-                        "Cost",
-                        "Experience",
-                        "Levels"
+                        "ArchetypeScore"
                       ]
                     },
                     "uniqueItems": true,
-                    "description": "Keys dropped from this year on."
+                    "description": "Optional keys dropped from this year on."
                   }
                 },
                 "required": [
@@ -3813,22 +3981,31 @@
           "minItems": 1,
           "prefixItems": [
             {
-              "required": [
-                "Set"
-              ],
+              "type": "object",
               "properties": {
-                "Set": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/SchoolInfo",
                   "required": [
                     "Label",
                     "Cost",
                     "Experience",
                     "Levels"
-                  ]
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Experience, Levels."
                 }
-              }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
             }
           ],
-          "description": "Changes by year. The first sets Label, Cost, Experience, Levels."
+          "description": "Changes by year. The first event is an Add."
         }
       },
       "required": [

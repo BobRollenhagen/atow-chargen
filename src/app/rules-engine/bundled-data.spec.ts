@@ -5,6 +5,7 @@ import { Requirement } from './rules-data';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
 import { TagId } from './tags/tags';
+import { eventInfo } from './timeline';
 
 /*
  * Checks over the bundled rule data that the validator can't make on its own:
@@ -47,11 +48,11 @@ const originNamespaces = (() => {
   const fromChoices = new Set(granted([
     ...files.modules.Modules.flatMap(module => [
       module.Id,
-      ...module.Timeline.flatMap(event => 'Set' in event ? event.Set?.Tags ?? [] : []),
-      ...(module.Options ?? []).flatMap(option => option.Timeline.flatMap(event => 'Set' in event ? event.Set?.Tags ?? [] : []))
+      ...module.Timeline.flatMap(event => eventInfo(event)?.Tags ?? []),
+      ...(module.Options ?? []).flatMap(option => option.Timeline.flatMap(event => eventInfo(event)?.Tags ?? []))
     ]),
     ...[...files.schools.Schools, ...files.fields.Fields].flatMap(entity => [
-      entity.Id, ...entity.Timeline.flatMap(event => 'Set' in event ? event.Set?.Tags ?? [] : [])
+      entity.Id, ...entity.Timeline.flatMap(event => eventInfo(event)?.Tags ?? [])
     ])
   ]));
   return new Set([...fromOrigins].filter(name => !fromChoices.has(name)));

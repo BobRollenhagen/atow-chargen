@@ -158,20 +158,27 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
   };
   const limit: Record<string, JsonSchema> = { Limit: { type: 'integer', minimum: 1, description: 'The most XP this option can take.' } };
   const pick = closed({ Count: { type: 'integer', minimum: 1 }, Options: array(def('OptionEntry'), { minItems: 1 }) }, ['Count', 'Options']);
-  const timeline = (info: string, keys: readonly string[], required: readonly string[]): JsonSchema => array({
-    anyOf: [
-      closed({ From: year, Remove: { const: true, description: 'Unavailable from this year until a later Set brings it back.' } }, ['From', 'Remove']),
-      closed({
-        From: year,
-        Set: { ...def(info), description: 'Keys that change from this year on.' },
-        Unset: array({ enum: [...keys] }, { uniqueItems: true, description: 'Keys dropped from this year on.' })
-      }, ['From'])
-    ]
-  }, {
-    minItems: 1,
-    prefixItems: [{ required: ['Set'], properties: { Set: { required: [...required] } } }],
-    description: `Changes by year. The first sets ${required.join(', ')}.`
-  });
+  const timeline = (info: string, keys: readonly string[], required: readonly string[]): JsonSchema => {
+    const add = closed({
+      From: year,
+      Add: { ...def(info), required: [...required], description: `Available from this year, with at least ${required.join(', ')}.` }
+    }, ['From', 'Add']);
+    return array({
+      anyOf: [
+        add,
+        closed({ From: year, Remove: { const: true, description: 'Unavailable from this year until a later Add brings it back.' } }, ['From', 'Remove']),
+        closed({
+          From: year,
+          Set: { ...def(info), description: 'Keys that change from this year on.' },
+          Unset: array({ enum: keys.filter(key => !required.includes(key)) }, { uniqueItems: true, description: 'Optional keys dropped from this year on.' })
+        }, ['From'])
+      ]
+    }, {
+      minItems: 1,
+      prefixItems: [add],
+      description: 'Changes by year. The first event is an Add.'
+    });
+  };
 
   const choice: Record<string, JsonSchema> = {
     Label: text,
@@ -213,7 +220,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Levels: {
         type: 'object',
         propertyNames: def('LevelId'),
-        additionalProperties: closed({ Duration: integer, Fields: array(def('FieldId'), { uniqueItems: true }) }, ['Duration', 'Fields'])
+        additionalProperties: closed({ Duration: { type: 'number', exclusiveMinimum: 0, multipleOf: 0.5, description: 'Years; half years allowed.' }, Fields: array(def('FieldId'), { uniqueItems: true }) }, ['Duration', 'Fields'])
       }
     }
   } satisfies Record<string, Record<string, JsonSchema>>;

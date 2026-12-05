@@ -51,16 +51,21 @@ export type Citation = { Book: string, Page: number, Notes?: string[] };
 
 /* ---------- timelines ---------- */
 
+/** The keys of T that may be left out. */
+export type OptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];
+
+/** An entity becomes available from a year, complete. */
+export type TimelineAdd<T> = { From: number, Add: T };
+/** From a year, `Set` keys replace the entity's keys and `Unset` keys (optional ones only) are dropped. */
+export type TimelineChange<T> = { From: number, Set?: Partial<T>, Unset?: OptionalKeys<T>[] };
+/** The entity is unavailable from a year until a later `Add`. */
+export type TimelineRemove = { From: number, Remove: true };
+
 /**
- * One change to an entity. From that year on, `Set` keys replace the entity's
- * keys and `Unset` keys are dropped; `Remove` makes it unavailable until a
- * later `Set` brings it back. The first `Set`, and any after a `Remove`, must
- * be complete.
+ * One event in an entity's history. A timeline opens with an `Add`, and an
+ * entity comes back after a `Remove` with another `Add`.
  */
-export type TimelineEvent<T> = { From: number } & (
-  | { Remove: true }
-  | { Set?: Partial<T>, Unset?: (keyof T)[] }
-);
+export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove;
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
 
