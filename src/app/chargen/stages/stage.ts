@@ -3,13 +3,18 @@ import { ReplaySubject } from 'rxjs';
 import { EvaluationContext, evaluate, isSatisfied, residual } from '../../rules-engine/evaluate';
 import { Award, Bindings, bindExperience, bindRequirement } from '../../rules-engine/experience';
 import { SuggestedModifier } from '../../rules-engine/life-events';
-import { Citation, Experience, Requirement } from '../../rules-engine/rules-data';
+import { Citation, Experience, Requirement, StageText } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { AffiliationChoice, affiliationBindings, affiliationTags } from './affiliation-choice';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
+
+/** A stage's heading: its number, and its title if the rule files give one. */
+export function stageTitle(stage: number, text: StageText | undefined): string {
+  return text ? `Stage ${stage} - ${text.Title}` : `Stage ${stage}`;
+}
 
 /**
  * What every stage after the first shares: the character's affiliation and
@@ -45,6 +50,9 @@ export abstract class StageComponent {
 
   constructor(protected readonly rules: RulesService, protected readonly ref: ChangeDetectorRef) {}
 
+  /** The stage's number, which picks its title and its rules. */
+  abstract readonly stage: number;
+
   /** The year the stage ends, when a change of affiliation would happen; undefined until it has a start year. */
   abstract get affYear(): number | undefined;
   /** Whether everything the stage asks for, besides the life event and affiliation change, is chosen. */
@@ -70,6 +78,16 @@ export abstract class StageComponent {
 
   get stageCompletionAge(): number | undefined {
     return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.birthYear;
+  }
+
+  /** "Stage N - Title", with the title from the rule files. */
+  get title(): string {
+    return stageTitle(this.stage, this.rules.stageText(this.stage));
+  }
+
+  /** What the player is asked to choose here, if the rule files say. */
+  get prompt(): string | undefined {
+    return this.rules.stageText(this.stage)?.Prompt;
   }
 
   get affChangeCitation(): Citation {

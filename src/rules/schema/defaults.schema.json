@@ -16,6 +16,33 @@
     "Prereq": {
       "$ref": "defs.schema.json#/$defs/Requirement"
     },
+    "Stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Stage": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the player is asked to choose."
+          }
+        },
+        "required": [
+          "Stage",
+          "Title"
+        ],
+        "additionalProperties": false
+      },
+      "description": "How each stage is presented: \"Stage N - Title\"."
+    },
     "Vitals": {
       "type": "object",
       "properties": {
@@ -55,7 +82,8 @@
   },
   "required": [
     "Experience",
-    "Vitals"
+    "Vitals",
+    "Stages"
   ],
   "additionalProperties": false
 }

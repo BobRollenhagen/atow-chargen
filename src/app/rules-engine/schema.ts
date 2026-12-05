@@ -385,7 +385,21 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Affiliations: array(shared('AffiliationEntity')),
       Subaffiliations: array(shared('SubaffiliationEntity')),
       Language: { ...closed({ Quantity: integer }, ['Quantity']), description: 'XP in one language the affiliation offers.' },
-      Change: { ...closed({ Citation: shared('Citation') }, ['Citation']), description: 'Where the rules for changing affiliation are.' }
+      Change: {
+        ...closed({
+          Citation: shared('Citation'),
+          Experience: {
+            type: 'object',
+            propertyNames: { pattern: '^[0-9]+$' },
+            additionalProperties: closed({
+              Held: { type: 'number', minimum: 0, maximum: 1, description: 'Share kept of the XP from the affiliation held until now.' },
+              New: { type: 'number', minimum: 0, maximum: 1, description: 'Share given of the new affiliation\'s XP.' }
+            }, ['Held', 'New']),
+            description: 'By stage number: what a character keeps of affiliation XP on changing affiliation in that stage. A stage not listed adds no XP.'
+          }
+        }, ['Citation']),
+        description: 'The rules for changing affiliation.'
+      }
     }, ['Affiliations', 'Subaffiliations', 'Language', 'Change']),
     [RULE_FILES.modules]: file('Life modules', { Modules: array(shared('ModuleEntity')) }, ['Modules']),
     [RULE_FILES.fields]: file('Fields', { Fields: array(shared('FieldEntity')) }, ['Fields']),
@@ -405,12 +419,17 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Citation: shared('Citation'),
       Experience: array(shared('Experience')),
       Prereq: shared('Requirement'),
+      Stages: array(closed({
+        Stage: { type: 'integer', minimum: 0 },
+        Title: text,
+        Prompt: { ...text, description: 'What the player is asked to choose.' }
+      }, ['Stage', 'Title']), { description: 'How each stage is presented: "Stage N - Title".' }),
       Vitals: closed(Object.fromEntries([
         'EarliestYear', 'LatestYear', 'MinimumAge', 'StartingYear', 'StartingAge', 'TargetExperience', 'MinimumTargetExperience'
       ].map(key => [key, integer])), [
         'EarliestYear', 'LatestYear', 'MinimumAge', 'StartingYear', 'StartingAge', 'TargetExperience', 'MinimumTargetExperience'
       ])
-    }, ['Experience', 'Vitals']),
+    }, ['Experience', 'Vitals', 'Stages']),
     [RULE_FILES.lifeEvents]: file('Random life events', {
       Citation: shared('Citation'),
       Dice: { type: 'integer', minimum: 1, description: 'How many six-sided dice the roll adds up.' },

@@ -171,6 +171,16 @@ export type Vitals = {
 
 /* ---------- files ---------- */
 
+/**
+ * The share of affiliation XP a character keeps on changing affiliation: of
+ * the XP from the affiliation it held, and of the new one's. Each award is
+ * multiplied and rounded down.
+ */
+export type AffiliationChangeXp = { Held: number, New: number };
+
+/** How a stage is presented: "Stage N - Title", and what the player is asked to do. */
+export type StageText = { Stage: number, Title: string, Prompt?: string };
+
 export type RulesFiles = {
   catalog: CatalogData,
   books: { Books: Labelled[] },
@@ -181,7 +191,11 @@ export type RulesFiles = {
     Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
     /** XP in one language the affiliation offers. */
     Language: { Quantity: number },
-    Change: { Citation: Citation }
+    Change: {
+      Citation: Citation,
+      /** By stage number: what the character keeps of affiliation XP when changing affiliation in that stage. Not listed: the change adds no XP. */
+      Experience?: { [stage: string]: AffiliationChangeXp }
+    }
   },
   modules: { Modules: ModuleEntity[] },
   fields: { Fields: TimelineEntity<FieldInfo>[] },
@@ -194,7 +208,7 @@ export type RulesFiles = {
     Levels: SchoolLevelDefinition[],
     Schools: TimelineEntity<SchoolInfo>[]
   },
-  defaults: { Citation?: Citation, Experience: Experience[], Prereq?: Requirement, Vitals: Vitals },
+  defaults: { Citation?: Citation, Experience: Experience[], Prereq?: Requirement, Vitals: Vitals, Stages: StageText[] },
   lifeEvents: {
     Citation: Citation,
     /** How many six-sided dice the roll adds up. */

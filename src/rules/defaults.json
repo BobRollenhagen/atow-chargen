@@ -24,6 +24,13 @@
       {"Stat":"attribute:edge","Op":">","Level":0}
     ]
   },
+  "Stages": [
+    {"Stage":0,"Title":"Introduction"},
+    {"Stage":1,"Title":"Early Childhood","Prompt":"Select an early childhood background for your character."},
+    {"Stage":2,"Title":"Late Childhood","Prompt":"Select a late childhood background for your character."},
+    {"Stage":3,"Title":"Higher Education","Prompt":"Select an education background for your character."},
+    {"Stage":4,"Title":"Real Life","Prompt":"Select a background for your character."}
+  ],
   "Vitals": {
     "EarliestYear": 2398,
     "LatestYear": 3175,

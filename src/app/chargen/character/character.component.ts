@@ -75,21 +75,22 @@ export class CharacterComponent implements AfterViewInit {
   /* ---------- experience ---------- */
 
   /**
-   * XP from the affiliation, as the app has always worked it out: a change of
-   * affiliation in stage 2 halves the XP of the affiliation left and of the
-   * new one; a change in stage 1 gives the new affiliation's XP in place of
-   * the first one's; a change in a later stage adds no affiliation XP.
+   * XP from the affiliations the character has held. It starts as stage 0's;
+   * each stage that changes affiliation keeps a share of that and adds a share
+   * of the new affiliation's, as the rule files set for the stage
+   * (`Change.Experience`). A stage they don't list adds no affiliation XP.
    */
   get affiliationExperience(): Award[] {
-    const zero = this.stageZero?.affiliationExperience ?? [];
-    const one = this.stageOne?.changeAffState === 'on' ? this.stageOne.affiliationExperience : zero;
-    const two = this.stageTwo?.changeAffState === 'on' ? this.stageTwo.affiliationExperience : one;
-    const id = (choice: AffiliationChoice | undefined) => choice?.affiliation.Id;
-    const half = (awards: Award[]) => awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity / 2) }));
-    const [first, second, third] = [this.stageZero?.currentAffiliation, this.stageOne?.currentAffiliation, this.stageTwo?.currentAffiliation].map(id);
-    if (third) return third !== second ? half([...one, ...two]) : one;
-    if (second) return second !== first ? half([...zero, ...one]) : zero;
-    return first ? zero : [];
+    if (!this.stageZero?.currentAffiliation) return [];
+    const scale = (awards: Award[], share: number) => share === 0 ? [] :
+      awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity * share) }));
+    let held = this.stageZero.affiliationExperience;
+    for (const stage of this.stages) {
+      const share = this.rules.affiliationChangeXp(stage.stage);
+      const changed = stage.currentAffiliation.affiliation.Id !== stage.affiliation.affiliation.Id;
+      if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
+    }
+    return held;
   }
 
   private get awards(): Award[] {

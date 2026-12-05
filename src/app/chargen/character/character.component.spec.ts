@@ -142,4 +142,23 @@ describe('CharacterComponent', () => {
     expect(component.currentAffiliation?.affiliation.Id).toBe('affiliation:south');
     expect(component.ReqsForDisplay).toContainEqual({ Stat: 'attribute:wit', Op: '>=', Level: 2 });
   });
+
+  it('gives the new affiliation’s XP in place of the first one’s on a change in stage 1, as the rule files set', async () => {
+    await finishStageZero();
+    await chooseText(fixture, select(stage(0), '#bkg1'), 'Farm');
+    stage(0).querySelector<HTMLInputElement>('#changeAff1')!.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    await chooseText(fixture, select(stage(0), 'app-newaff #aff'), 'South');
+    expect(component.affiliationExperience).toEqual([{ Stat: 'attribute:wit', Quantity: 50 }]);
+  });
+
+  it('titles each stage from the rule files', async () => {
+    await finishStageZero();
+    expect(one(fixture, 'app-stage0 h1').textContent).toContain('Stage 0 - Arrival');
+    expect(stage(0).querySelector('h1')!.textContent).toContain('Stage 1 - Small Years');
+    expect(stage(0).textContent).toContain('Pick where the character grew up.');
+    await chooseText(fixture, select(stage(0), '#bkg1'), 'Farm');
+    await acceptLifeEvent(stage(0));
+    expect(stage(1).querySelector('h1')!.textContent).toContain('Stage 2 - Growing Up');
+  });
 });

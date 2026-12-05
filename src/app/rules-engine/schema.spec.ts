@@ -21,9 +21,9 @@ describe('rule file schemas', () => {
 
   describe('flag mistakes in', () => {
     const parser = new RulesParser(rulesSchemas(testRulesFiles));
-    const { Vitals } = testRulesFiles.defaults;
-    const experience = (...entries: unknown[]) => parser.problems('defaults', { Experience: entries, Vitals });
-    const requirement = (prereq: unknown) => parser.problems('defaults', { Experience: [], Prereq: prereq, Vitals });
+    const { Vitals, Stages } = testRulesFiles.defaults;
+    const experience = (...entries: unknown[]) => parser.problems('defaults', { Experience: entries, Vitals, Stages });
+    const requirement = (prereq: unknown) => parser.problems('defaults', { Experience: [], Prereq: prereq, Vitals, Stages });
 
     it('nothing when the data is right', () => {
       expect(experience(

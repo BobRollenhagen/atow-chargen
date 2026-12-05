@@ -34,13 +34,42 @@
       "properties": {
         "Citation": {
           "$ref": "defs.schema.json#/$defs/Citation"
+        },
+        "Experience": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Held": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Share kept of the XP from the affiliation held until now."
+              },
+              "New": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Share given of the new affiliation's XP."
+              }
+            },
+            "required": [
+              "Held",
+              "New"
+            ],
+            "additionalProperties": false
+          },
+          "description": "By stage number: what a character keeps of affiliation XP on changing affiliation in that stage. A stage not listed adds no XP."
         }
       },
       "required": [
         "Citation"
       ],
       "additionalProperties": false,
-      "description": "Where the rules for changing affiliation are."
+      "description": "The rules for changing affiliation."
     }
   },
   "required": [

@@ -37,7 +37,10 @@ export const testRulesFiles: RulesFiles = {
     Tags: [{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }],
     Exclusive: [{ Name: 'Origin', Tags: ['origin:coast', 'origin:hills'] }]
   },
-  affiliations: { Affiliations: [], Subaffiliations: [], Language: { Quantity: 20 }, Change: { Citation: { Book: 'book:core', Page: 2 } } },
+  affiliations: { Affiliations: [], Subaffiliations: [], Language: { Quantity: 20 }, Change: {
+    Citation: { Book: 'book:core', Page: 2 },
+    Experience: { '1': { Held: 0, New: 1 }, '2': { Held: 0.5, New: 0.5 } }
+  } },
   modules: { Modules: [] },
   fields: { Fields: [] },
   schools: {
@@ -49,6 +52,13 @@ export const testRulesFiles: RulesFiles = {
   },
   defaults: {
     Experience: [],
+    Stages: [
+      { Stage: 0, Title: 'Arrival' },
+      { Stage: 1, Title: 'Small Years', Prompt: 'Pick where the character grew up.' },
+      { Stage: 2, Title: 'Growing Up' },
+      { Stage: 3, Title: 'Study', Prompt: 'Pick a school.' },
+      { Stage: 4, Title: 'Out in the World' }
+    ],
     Vitals: {
       EarliestYear: 1, LatestYear: 200, MinimumAge: 16, StartingYear: 100, StartingAge: 20,
       TargetExperience: 5000, MinimumTargetExperience: 3000

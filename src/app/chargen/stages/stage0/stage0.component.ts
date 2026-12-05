@@ -8,6 +8,7 @@ import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
 import { AffiliationChoice, affiliationTags } from '../affiliation-choice';
 import { NewaffComponent } from '../newaff/newaff.component';
+import { stageTitle } from '../stage';
 import { DefaultExpComponent } from './default-exp/default-exp.component';
 
 /** Stage 0: the experience every character starts with, an affiliation, and a language of it. */
@@ -34,6 +35,11 @@ export class Stage0Component {
   visible = true;
 
   constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+
+  /** "Stage 0 - Title", with the title from the rule files. */
+  get title(): string {
+    return stageTitle(0, this.rules.stageText(0));
+  }
 
   get languageExperienceQuantity(): number {
     return this.rules.affiliationLanguageXp;

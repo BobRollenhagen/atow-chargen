@@ -8,7 +8,7 @@
 </section>
 <div [hidden]="!visible">
   @if (!currentModule) {
-    <p>{{ prompt }}</p>
+    @if (prompt) { <p>{{ prompt }}</p> }
   }
 
   <div class="background-selection-row">

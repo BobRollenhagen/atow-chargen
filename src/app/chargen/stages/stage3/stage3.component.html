@@ -1,4 +1,4 @@
-<h1><label for="toggleVisibilityStage3">Stage 3 - Higher Education</label>@if (hasHideButton) {
+<h1><label for="toggleVisibilityStage3">{{ title }}</label>@if (hasHideButton) {
   <input type="button"
     title="toggleVisibilityStage3" [value]="visible ? 'hide' : 'show'" id="toggleVisibilityStage3"
     name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />
@@ -9,7 +9,7 @@
 </section>
 <div [hidden]="!visible">
   @if (!currentSchool) {
-    <p>Select an education background for your character.</p>
+    @if (prompt) { <p>{{ prompt }}</p> }
   }
   <span [class.incomplete]="!currentSchool">
     <form>

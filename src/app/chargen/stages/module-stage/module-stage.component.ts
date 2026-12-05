@@ -10,12 +10,6 @@ import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
 
-const TITLES: Record<number, { title: string, prompt: string }> = {
-  1: { title: 'Early Childhood', prompt: 'Select an early childhood background for your character.' },
-  2: { title: 'Late Childhood', prompt: 'Select a late childhood background for your character.' },
-  4: { title: 'Real Life', prompt: 'Select a background for your character.' }
-};
-
 /** A stage made of one life module, and one of its options if it has any: stages 1, 2 and 4. */
 @Component({
   selector: 'app-module-stage',
@@ -41,14 +35,6 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   constructor(rules: RulesService, ref: ChangeDetectorRef) {
     super(rules, ref);
-  }
-
-  get title(): string {
-    return `Stage ${this.stage} - ${TITLES[this.stage]?.title ?? ''}`;
-  }
-
-  get prompt(): string {
-    return TITLES[this.stage]?.prompt ?? 'Select a background for your character.';
   }
 
   /** The modules the character can take in this stage now. */

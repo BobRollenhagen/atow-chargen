@@ -1,7 +1,7 @@
 import { Catalog } from './catalog';
 import {
-  AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
-  RulesFiles, SchoolInfo, SchoolLevelDefinition, SubaffiliationInfo, TimelineEntity, Vitals
+  AffiliationChangeXp, AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
+  RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
 import { at, eventInfo } from './timeline';
@@ -87,6 +87,16 @@ export class Rules {
   /** Where the rules for changing affiliation are. */
   get affiliationChangeCitation(): Citation {
     return this.files.affiliations.Change.Citation;
+  }
+
+  /** What a character keeps of affiliation XP on changing affiliation in a stage; undefined when the change adds none. */
+  affiliationChangeXp(stage: number): AffiliationChangeXp | undefined {
+    return this.files.affiliations.Change.Experience?.[String(stage)];
+  }
+
+  /** How a stage is presented. */
+  stageText(stage: number): StageText | undefined {
+    return this.files.defaults.Stages.find(entry => entry.Stage === stage);
   }
 
   /** XP in one language the affiliation offers. */
