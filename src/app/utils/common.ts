@@ -290,16 +290,23 @@ type AttStat
 
 type __Skill<S extends Skill> = (Record<'Skill', S> & Record<'Kind', Statistic.Skill>)
 
-export type OpenSubskills =
-    | Skill.Language
-    | Skill.Career
-    | Skill.Protocol
-    | Skill.Streetwise
-    | Skill.Survival
-    | Skill.Art
-    | Skill.Interest
-    | Skill.Science
-    | never
+/** Skills whose sub-skill is free text rather than a fixed list. */
+export const OpenSubskillSkills = [
+    Skill.Language,
+    Skill.Career,
+    Skill.Protocol,
+    Skill.Streetwise,
+    Skill.Survival,
+    Skill.Art,
+    Skill.Interest,
+    Skill.Science,
+] as const;
+
+export type OpenSubskills = typeof OpenSubskillSkills[number]
+
+export function hasOpenSubskill(skill: Skill): skill is OpenSubskills {
+    return (OpenSubskillSkills as readonly Skill[]).includes(skill);
+}
 
 export type ClosedSubskills = 
     | Skill.Acrobatics
