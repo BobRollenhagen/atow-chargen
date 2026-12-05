@@ -24,10 +24,10 @@ repo into the container with `tar` rather than building in the mount.
 ## Drive
 
 ```sh
-.claude/skills/run-app/drive.sh
+.claude/skills/run-app/drive.sh          # or: drive.sh check, to type-check drive.ts first
 ```
 
-Runs `drive.mjs` in `mcr.microsoft.com/playwright:v1.49.0-noble`, sharing the server
+Runs `drive.ts` (Node strips its types; no build step) in `mcr.microsoft.com/playwright:v1.49.0-noble`, sharing the server
 container's network. It clicks **+** (New), then fills stages 0 to 2 by taking the first option
 of each empty select, typing into empty text boxes and accepting each life-event outcome, then
 adds and fills a stage 3. It prints what it picked, the stage headings and any console
