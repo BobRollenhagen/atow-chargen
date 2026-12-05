@@ -1,12 +1,23 @@
 <span [class.river-exp-row]="showQuantity">
-  <select title="or" (change)="onOrChanged($event)" [required]="true" [value]="selectedIndex">
-    <option hidden [value]="0" class="incomplete"> -- select an option -- </option>
-    @for (stat of options; track $index) {
-      <option [value]="$index + 1" [disabled]="disabledIndexes[$index]">
-        {{ showLabel ? (stat | stat) : (stat | stat : labelArgs ) }}
-      </option>
+  <span class="river-exp-label">
+    <select title="or" #orSelect (change)="onOrChanged(orSelect)" [required]="true">
+      <option hidden [value]="0" [selected]="selectedIndex === 0" class="incomplete"> -- select an option -- </option>
+      @for (stat of options; track $index) {
+        <option [value]="$index + 1" [disabled]="isDisabled($index)" [selected]="selectedIndex === $index + 1">
+          {{ showLabel ? (stat | stat) : (stat | stat:'params') }}
+        </option>
+      }
+    </select>
+    @if (needsDetail) {
+      <app-stat-choice
+        [ref]="selectedValue!"
+        [quantity]="quantity"
+        [assignedIndex]="assignedIndex"
+        [showLabel]="false"
+        [showQuantity]="false"
+        (choice)="update()" />
     }
-  </select>@if (showQuantity) {
+  </span>@if (showQuantity) {
   <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantity > 0 ? "+" : "" }}{{ quantity }}</span><span class="river-exp-unit"> EXP</span></span>
 }
 </span>

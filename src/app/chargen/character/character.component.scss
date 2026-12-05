@@ -70,6 +70,13 @@
     min-width: 0;
 }
 
+/* Stages come in the order they happen; show the latest first. */
+.main,
+.real-life {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
 .character-summary {
     flex: 0 0 auto;
 

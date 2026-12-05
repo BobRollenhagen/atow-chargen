@@ -1,100 +1,94 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { AffiliationInfo, Subaffiliation } from '../../../affiliation/affiliation';
-import { AffiliationsService } from '../../../affiliation/affiliations.service';
-import { Experience, Requirement } from '../../../utils/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Award } from '../../../rules-engine/experience';
+import { Requirement } from '../../../rules-engine/rules-data';
+import { PrimaryAffiliation } from '../../../rules-engine/rules';
+import { RulesService } from '../../../rules-engine/rules.service';
+import { TagId } from '../../../rules-engine/tags/tags';
+import { Year } from '../../../rules-engine/year';
+import { Affiliation, affiliationBindings } from '../affiliation';
 import { AffComponent } from './aff/aff.component';
 import { SubaffComponent } from './subaff/subaff.component';
 
+/** Choosing an affiliation and a subaffiliation under it, with their experience. */
 @Component({
-    selector: 'app-newaff',
-    templateUrl: './newaff.component.html',
-    styleUrls: ['./newaff.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-newaff',
+  templateUrl: './newaff.component.html',
+  styleUrls: ['./newaff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class NewaffComponent implements AfterViewInit, OnDestroy {
-  @Input() excludedAffiliations?: AffiliationInfo[];
-  @Input({ required: true }) currentYear!: number;
-  
-  @Output() complete = new EventEmitter<Experience[]>();
-  @Output() changed = new EventEmitter<never>();
-  @Output() affiliationChanged = new EventEmitter<AffiliationInfo>();
+export class NewaffComponent {
+  /** Affiliations not to offer, such as the one the character is leaving. */
+  @Input() excludedAffiliations: readonly TagId[] = [];
+  /** The year the choice is made in; nothing is offered without one. */
+  @Input({ required: true }) currentYear!: Year | undefined;
 
-  @ViewChild('aff') aff!: AffComponent;
-  @ViewChild('subaff') subaff!: SubaffComponent;
+  @Output() complete = new EventEmitter<Award[]>();
+  @Output() changed = new EventEmitter<void>();
+  @Output() affiliationChanged = new EventEmitter<Affiliation | undefined>();
 
-  get currentAffiliation(): AffiliationInfo | undefined {
-    const affiliation = this.aff.currentAffiliation;
-    if (!affiliation) return undefined;
+  @ViewChild('aff') aff?: AffComponent;
+  @ViewChild('subaff') subaff?: SubaffComponent;
 
-    const isClanner = affiliation.IsClanner === true
-      || this.subaff?.currentSubaffiliation?.IsClanner === true;
-    return isClanner === (affiliation.IsClanner === true)
-      ? affiliation
-      : { ...affiliation, IsClanner: isClanner };
+  private cache?: { key: string, affiliations: PrimaryAffiliation[] };
+
+  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+
+  get affiliations(): PrimaryAffiliation[] {
+    const year = this.currentYear;
+    const key = JSON.stringify([year, this.excludedAffiliations]);
+    if (this.cache?.key !== key) {
+      this.cache = {
+        key,
+        affiliations: year === undefined ? [] : this.rules.affiliations(year)
+          .filter(affiliation => !this.excludedAffiliations.includes(affiliation.Id))
+      };
+    }
+    return this.cache.affiliations;
+  }
+
+  /** The same object while the choice stays the same, so bindings to it don't change on every check. */
+  get currentAffiliation(): Affiliation | undefined {
+    const affiliation = this.aff?.currentAffiliation;
+    if (!affiliation) return this.choice = undefined;
+    const subaffiliation = this.subaff?.currentSubaffiliation;
+    if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation) {
+      this.choice = { primary: affiliation, subaffiliation };
+    }
+    return this.choice;
+  }
+  private choice?: Affiliation;
+
+  get bindings() {
+    return affiliationBindings(this.currentAffiliation);
   }
 
   get isComplete(): boolean {
-    const affcompleted = this.aff?.isComplete ?? false;
-    const subaffcompleted = this.subaff?.isComplete ?? false
-    return affcompleted && subaffcompleted;
+    return (this.aff?.isComplete ?? false) && (this.subaff?.isComplete ?? false);
   }
 
-  get experience(): Experience[] {
-    return [...this.aff.experience, ...this.subaff.experience];
+  get experience(): Award[] {
+    return [...(this.aff?.experience ?? []), ...(this.subaff?.experience ?? [])];
   }
 
   get reqs(): Requirement[] {
-    return [...this.aff.reqs, ...this.subaff.reqs];
+    return [this.aff?.affiliationReq, this.subaff?.subaffiliationReq].flatMap(req => req ? [req] : []);
   }
 
-  get affiliations():  (AffiliationInfo & Record<'Subaffiliations', Subaffiliation[]>)[]  {
-    const gottenAffs = this.affliliationService.At(this.currentYear);
-    const exAffs = (this.excludedAffiliations ? this.excludedAffiliations : []).map(exaff => exaff.Name);
-    return gottenAffs.filter(aff => !exAffs.includes(aff.Name));
-  }
-  
-  private subscriptions: Subscription[] = [];
-  constructor(
-    public affliliationService: AffiliationsService,
-    private ref: ChangeDetectorRef) {
-
+  onAffiliationChanged(): void {
+    if (this.subaff) this.subaff.currentSubaffiliationIndex = undefined;
+    this.affiliationChanged.emit(this.currentAffiliation);
+    this.checkForComplete();
   }
 
-  ngAfterViewInit(): void {
-    this.subscriptions.push(
-      this.aff.choice.subscribe(_ => {
-        this.checkForComplete();
-      }),
-      this.aff.affiliationChanged.subscribe(_ => {
-        this.affiliationChanged.emit(this.currentAffiliation);
-        this.checkForComplete();
-      }),
-      this.subaff.subaffiliationChanged.subscribe(_ => {
-        this.affiliationChanged.emit(this.currentAffiliation);
-        this.checkForComplete();
-      }),
-      this.subaff.choice.subscribe(_ => {
-        this.checkForComplete();
-      })
-    );
-    this.ref.detectChanges();  
-    this.ref.markForCheck(); 
+  onSubaffiliationChanged(): void {
+    this.affiliationChanged.emit(this.currentAffiliation);
+    this.checkForComplete();
   }
 
-  ngOnDestroy(): void {
-    this.subscriptions.forEach(sub => sub.unsubscribe());
-  }
-
-  checkForComplete() {
-    this.ref.detectChanges();  
-    if (this.isComplete) {
-      //this should probaly emit all the completed info
-      this.complete.emit(this.experience);
-    } else {
-      this.changed.emit();
-    }
-    this.ref.markForCheck();  
+  checkForComplete(): void {
+    this.ref.detectChanges();
+    if (this.isComplete) this.complete.emit(this.experience);
+    else this.changed.emit();
   }
 }

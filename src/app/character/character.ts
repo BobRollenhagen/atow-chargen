@@ -1,31 +1,23 @@
-import { Subject } from "rxjs";
-import { Experience } from "../utils/common";
+import { Subject } from 'rxjs';
+import { Award } from '../rules-engine/experience';
 
 export class Character {
-    public Name: string = '';
+  public Name = '';
+  public Experience: Subject<Award> = new Subject();
 
-    public Experience: Subject<Experience> = new Subject();
-
-
-    constructor(args: Load | Create) {
-
-    }
-
-    
+  constructor(_args: Load | Create) {}
 }
 
 type Create = {
-    Option: Option.Create,
-    Rules?: {
-        
-    }
-}
+  Option: Option.Create,
+  Rules?: {}
+};
 
 type Load = {
-    Option: Option.Load,
-    File: string,
-}
+  Option: Option.Load,
+  File: string
+};
 
 export enum Option {
-    Create, Load
+  Create, Load
 }

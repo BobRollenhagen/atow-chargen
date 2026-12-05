@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { Requirement } from '../common';
+import { Requirement } from '../../rules-engine/rules-data';
 import { requirementGroupLabel } from './requirements';
 
 @Component({
@@ -15,6 +15,11 @@ export class ReqDisplayComponent {
   @Input() compact = false;
   @Input() depth = 0;
 
+  /** Nothing to show: no requirement, or one that asks for nothing. */
+  get isEmpty(): boolean {
+    return !this.requirement || ('And' in this.requirement && this.requirement.And.length === 0);
+  }
+
   get isGroup(): boolean {
     return !!this.requirement &&
       ('And' in this.requirement || 'Or' in this.requirement || 'Not' in this.requirement);
@@ -25,7 +30,7 @@ export class ReqDisplayComponent {
   }
 
   get isStat(): boolean {
-    return !!this.requirement && 'Kind' in this.requirement;
+    return !!this.requirement && ('Stat' in this.requirement || 'Sum' in this.requirement);
   }
 
   get isConditional(): boolean {

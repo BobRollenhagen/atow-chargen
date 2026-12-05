@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Random life events",
+  "type": "object",
+  "properties": {
+    "Citation": {
+      "$ref": "defs.schema.json#/$defs/Citation"
+    },
+    "Dice": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many six-sided dice the roll adds up."
+    },
+    "Outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Roll": {
+            "type": "integer"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Experience": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[1-4]$"
+            },
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "XP to share out, by stage."
+          },
+          "Restricted": {
+            "type": "object",
+            "properties": {
+              "Fraction": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "Kinds": {
+                "type": "array",
+                "items": {
+                  "$ref": "defs.schema.json#/$defs/Kind"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "Fraction",
+              "Kinds"
+            ],
+            "additionalProperties": false,
+            "description": "At least 1/Fraction of the XP, rounded up, goes to stats of these kinds."
+          }
+        },
+        "required": [
+          "Roll",
+          "Label",
+          "Experience"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "Modifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "From": {
+            "type": "integer",
+            "description": "The in-game year from which this applies."
+          },
+          "Rules": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "Label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Value": {
+                      "type": "integer"
+                    },
+                    "When": {
+                      "$ref": "defs.schema.json#/$defs/Requirement"
+                    }
+                  },
+                  "required": [
+                    "Label",
+                    "Value",
+                    "When"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "Label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Value": {
+                      "type": "integer"
+                    },
+                    "PerXp": {
+                      "type": "object",
+                      "properties": {
+                        "Minimum": {
+                          "type": "integer"
+                        },
+                        "Over": {
+                          "type": "integer"
+                        },
+                        "Step": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "Minimum",
+                        "Over",
+                        "Step"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Value × ⌈(XP − Over) / Step⌉, from Minimum XP on, not counting life-event XP."
+                    }
+                  },
+                  "required": [
+                    "Label",
+                    "Value",
+                    "PerXp"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "From",
+          "Rules"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "Citation",
+    "Dice",
+    "Outcomes",
+    "Modifiers"
+  ],
+  "additionalProperties": false
+}

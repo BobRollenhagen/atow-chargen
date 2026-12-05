@@ -1,7 +1,4 @@
-
-
 <div class="row">
-  @let modifierContext = lifeEventModifierContext;
   <div class="leftside column">
     <div class="character-summary">
       <app-vitals #vitals
@@ -36,75 +33,60 @@
       }
     </div>
   </div>
-    <div class="main column">
-      @if (progress[2]) {
-        <span>
-          @if (canAddRealLifeStage) {
-            <input type="button" title="AddStage3" [value]="'Add Stage 3'" [disabled]="RealLife.length === 0 ? false : !LatestStage3Or4?.isComplete" (click)="addRealLife($event, 3)"/>
-            <input type="button" title="AddStage4" [value]="'Add Stage 4'" [disabled]="RealLife.length === 0 ? false : !LatestStage3Or4?.isComplete" (click)="addRealLife($event, 4)"/>
-          }
-          @if (RealLife.length !== 0) {
-            <input type="button" title="Remove" [value]="'Remove Latest'" (click)="removeRealLife($event)"/>
-          }
-          @if (RealLife.length > 0) {
-            @for (rl of RealLife; track rl) {
-              <div>
-                @if (rl.stage === 3) {
-                  <app-stage3 #stageThree
-                    [startingYear]="rl.year"
-                    [endingYear]="vitals.startingYearChanged"
-                    [birthYear]="vitals.yearOfBirth"
-                    [archtype]="vitals.currentArchtype"
-                    [hidden]="!progress[2]"
-                    [affiliation]="rl.aff"
-                    [language]="CurrentLanguage"
-                    [lifeEventModifiers]="lifeEventModifiersService.At(rl.startingYear, rl.aff, modifierContext)"
-                    [previousEducation]="previousEducationFor(rl)"
-                    (backgroundChanged)="onEducationBackgroundChanged(rl, $event)" />
-                }
-                @if (rl.stage === 4) {
-                  <app-stage4 #stageFour
-                    [startingYear]="rl.year"
-                    [endingYear]="vitals.startingYearChanged"
-                    [birthYear]="vitals.yearOfBirth"
-                    [archtype]="vitals.currentArchtype"
-                    [hidden]="!progress[2]"
-                    [affiliation]="rl.aff"
-                    [language]="CurrentLanguage"
-                    [lifeEventModifiers]="lifeEventModifiersService.At(rl.startingYear, rl.aff, modifierContext)"
-                    [selectedBackgrounds]="previousBackgroundsFor(rl)"
-                    [selectedFields]="previousFieldsFor(rl)" />
-                }
-              </div>
+  <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
+  <div class="main column">
+    <app-stage0 #stageZero
+      [startingYear]="vitals.yearOfBirth"
+      [archtype]="vitals.currentArchtype" />
+    @if (stageZero.currentAffiliation; as affiliation) {
+      <app-module-stage #stageOne
+        [stage]="1"
+        [startingYear]="vitals.birthYearChanged"
+        [birthYear]="vitals.yearOfBirth"
+        [hidden]="!stageZero.isComplete"
+        [affiliation]="affiliation"
+        [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
+      <app-module-stage #stageTwo
+        [stage]="2"
+        [startingYear]="stageOne.affYearChanged"
+        [birthYear]="vitals.yearOfBirth"
+        [hidden]="!stageOne.isComplete"
+        [affiliation]="stageOne.currentAffiliation"
+        [priorTags]="tagsThrough(stageOne)"
+        [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
+        (selectionChanged)="resetRealLife()" />
+      @if (stageTwo.isComplete) {
+        <div class="real-life">
+          @for (rl of RealLife; track rl.id) {
+            @if (rl.stage === 3) {
+              <app-stage3 #realLife
+                [startingYear]="rl.previous.affYearChanged"
+                [endingYear]="vitals.startingYearChanged"
+                [birthYear]="vitals.yearOfBirth"
+                [affiliation]="rl.previous.currentAffiliation"
+                [priorTags]="tagsThrough(rl.previous)"
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
+            } @else {
+              <app-module-stage #realLife
+                [stage]="4"
+                [startingYear]="rl.previous.affYearChanged"
+                [birthYear]="vitals.yearOfBirth"
+                [affiliation]="rl.previous.currentAffiliation"
+                [priorTags]="tagsThrough(rl.previous)"
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
             }
           }
-        </span>
+          <span class="real-life-controls">
+            @if (canAddRealLifeStage) {
+              <input type="button" title="AddStage3" value="Add Stage 3" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(3)"/>
+              <input type="button" title="AddStage4" value="Add Stage 4" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(4)"/>
+            }
+            @if (RealLife.length !== 0) {
+              <input type="button" title="Remove" value="Remove Latest" (click)="removeRealLife()"/>
+            }
+          </span>
+        </div>
       }
-
-      @if (stageZero.currentAffiliation && stageOne) {
-        <app-stage2 #stageTwo
-          [startingYear]="stageOne.affYearChanged"
-          [endingYear]="vitals.startingYearChanged"
-          [birthYear]="vitals.yearOfBirth"
-          [archtype]="vitals.currentArchtype"
-          [hidden]="!progress[1]"
-          [affiliation]="stageOne.currentAffiliation"
-          [lifeEventModifiers]="lifeEventModifiersService.At(stageOne.affYear, stageTwo.affiliation, modifierContext)"
-          [language]="stageOne.language"
-          [backgrounds]="stageTwoBackgrounds"
-          (backgroundChanged)="onStage2BackgroundChanged()" />
-      }
-      @if (stageZero.currentAffiliation) {
-        <app-stage1 #stageOne
-          [startingYear]="vitals.birthYearChanged"
-          [archtype]="vitals.currentArchtype"
-          [hidden]="!progress[0]"
-          [startingAffiliation]="stageZero.currentAffiliation"
-          [lifeEventModifiers]="lifeEventModifiersService.At(vitals.yearOfBirth, stageOne.startingAffiliation, modifierContext)"
-          [language]="CurrentLanguage" />
-      }
-      <app-stage0 #stageZero
-        [startingYear]="vitals.yearOfBirth"
-        [archtype]="vitals.currentArchtype" />
-      </div>
-    </div>
+    }
+  </div>
+</div>

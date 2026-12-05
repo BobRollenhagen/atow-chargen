@@ -1,200 +1,64 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { Stage0Component } from './stage0.component';
-import { AppModule } from '../../../app.module';
-import { AffiliationInfo, Subaffiliation } from '../../../affiliation/affiliation';
-import { AffiliationsService } from '../../../affiliation/affiliations.service';
-import { Archtype, Attribute, Book, Experience, Skill, Statistic } from '../../../utils/common';
-
 import { beforeEach, describe, expect, it } from 'vitest';
-
-type TestAffiliation = AffiliationInfo & Record<'Subaffiliations', Subaffiliation[]>;
+import { AppModule } from '../../../app.module';
+import { provideTestRules } from '../../../rules-engine/testing/fixtures';
+import { choose, chooseText, one, optionTexts } from '../../../testing/dom';
+import { Stage0Component } from './stage0.component';
 
 describe('Stage0Component', () => {
-  let component: Stage0Component;
   let fixture: ComponentFixture<Stage0Component>;
-  let affiliation: TestAffiliation;
-
-  const selectOption = (selector: string, index: number) => {
-    const select = fixture.nativeElement.querySelector(selector) as HTMLSelectElement;
-    select.selectedIndex = index;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-  };
-
-  const selectAffiliationAndSubaffiliation = () => {
-    selectOption('#aff', 1);
-    selectOption('#subaff', 1);
-  };
-
-  const selectLanguage = () => selectOption('li.lang select[title="or"]', 1);
+  let component: Stage0Component;
+  let completions: number;
 
   beforeEach(() => {
-    const citation = { Book: Book.ATimeOfWar, Page: 1 as const };
-    const primaryLanguage = { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'Russian' } as const;
-    affiliation = {
-      Name: 'Test affiliation',
-      Cost: 0,
-      Experience: [{ Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 25 }],
-      PrimaryLanguage: primaryLanguage,
-      SecondaryLanguages: [{ Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English' }],
-      Protocol: { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Test' },
-      Citation: citation,
-      Subaffiliations: [{ Name: 'Test region', Experience: [], Citation: citation }]
-    };
-
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      declarations: [Stage0Component],
-      providers: [{
-        provide: AffiliationsService,
-        useValue: { At: () => [affiliation] }
-      }]
-    });
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
     fixture = TestBed.createComponent(Stage0Component);
     component = fixture.componentInstance;
-    component.archtype = Archtype.Academic;
-    component.startingYear = 3051;
+    fixture.componentRef.setInput('startingYear', 100);
+    completions = 0;
+    component.complete.subscribe(() => completions++);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  const chooseNorthCoast = async () => {
+    await chooseText(fixture, '#aff', 'North');
+    await chooseText(fixture, '#subaff', 'Coast');
+  };
 
-  it('starts incomplete with only default experience and no language options', () => {
-    expect(component.currentAffiliation).toBeUndefined();
-    expect(component.languages).toEqual([]);
+  it('starts with the default XP and no language', async () => {
+    expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 25 }]);
+    expect(fixture.nativeElement.querySelector('li.lang')).toBeNull();
     expect(component.isComplete).toBe(false);
-    expect(component.experience).toHaveLength(10);
   });
 
-  it('renders default reqs through the dedicated component', () => {
-    const defaultReqs = fixture.nativeElement.querySelector('app-stage0-default-reqs') as HTMLElement;
-    const defaultExperience = fixture.nativeElement.querySelector('app-stage0-default-exp') as HTMLElement;
-
-    expect(defaultReqs).not.toBeNull();
-    expect(defaultReqs.compareDocumentPosition(defaultExperience) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(fixture.nativeElement.textContent).toContain('Strength > 0');
-  });
-
-  it('provides language choices and delegates affiliation data after selection', () => {
-    expect(fixture.nativeElement.textContent).toContain('We only want to show options');
-
-    selectOption('#aff', 1);
-
-    expect(component.currentAffiliation).toBe(affiliation);
-    expect(fixture.nativeElement.textContent).not.toContain('We only want to show options');
-    expect(component.languages).toEqual([affiliation.PrimaryLanguage, ...affiliation.SecondaryLanguages]);
-    expect(component.affiliationExperience).toEqual(affiliation.Experience);
-    expect(component.affReqs).toEqual([]);
-  });
-
-  it('includes the subaffiliation language choice in the default EXP subtotal list', () => {
-    selectOption('#aff', 1);
-
-    const defaultExperience = fixture.nativeElement.querySelector('app-stage0-default-exp') as HTMLElement;
-    const languageEntry = defaultExperience.querySelector('li.lang') as HTMLLIElement;
-    const languageValue = languageEntry.querySelector('.river-exp-value') as HTMLElement;
-    const note = defaultExperience.querySelector('p') as HTMLParagraphElement;
-
-    expect(defaultExperience.querySelector('.river-exp-total')?.textContent).toContain('850');
-    expect(languageEntry).not.toBeNull();
-    expect(languageValue.textContent).toBe('+20 EXP');
-    expect(note.textContent).toContain('selected subaffiliation');
-    expect(note.compareDocumentPosition(languageEntry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('adds the selected language to experience and emits languageChanged', () => {
-    const changedLanguages: Experience[] = [];
-    component.languageChanged.subscribe(language => changedLanguages.push(language));
-    selectOption('#aff', 1);
-    selectLanguage();
-
-    const selectedLanguage = {
-      Kind: Statistic.Skill,
-      Skill: Skill.Language,
-      Subskill: 'Russian',
-      Quantity: 20
-    };
-    expect(component.experience).toContainEqual(selectedLanguage);
-    expect(changedLanguages).toEqual([selectedLanguage]);
-  });
-
-  it('lets users enter a free-form language when Any is selected', () => {
-    affiliation.SecondaryLanguages = [{
-      Kind: Statistic.Skill,
-      Skill: Skill.Language,
-      Subskill: '*'
-    }];
-    const changedLanguages: Experience[] = [];
-    component.languageChanged.subscribe(language => changedLanguages.push(language));
-    selectAffiliationAndSubaffiliation();
-    selectOption('li.lang select[title="or"]', 2);
-
-    expect(component.isAnyLanguageSelected).toBe(true);
-    const input = fixture.nativeElement.querySelector('app-star-exp input') as HTMLInputElement;
-    input.value = 'Latin';
-    input.dispatchEvent(new Event('blur'));
-    fixture.detectChanges();
-
-    const selectedLanguage = {
-      Kind: Statistic.Skill,
-      Skill: Skill.Language,
-      Subskill: 'Latin',
-      Quantity: 20
-    };
-    expect(component.experience).toContainEqual(selectedLanguage);
-    expect(changedLanguages).toEqual([selectedLanguage]);
-    expect(component.isComplete).toBe(true);
-  });
-
-  it('emits complete only after affiliation and language choices are complete', () => {
-    const completedExperience: Experience[][] = [];
-    const changes: unknown[] = [];
-    component.complete.subscribe(experience => completedExperience.push(experience));
-    component.changed.subscribe(value => changes.push(value));
-    selectAffiliationAndSubaffiliation();
-
+  it('offers the affiliation’s languages', async () => {
+    await chooseNorthCoast();
+    const language = one<HTMLSelectElement>(fixture, 'li.lang select[title="or"]');
+    expect(one(fixture, 'li.lang .river-exp-label').textContent).toContain('Language/');
+    expect(optionTexts(language)).toEqual(['Northern', 'Common']);
     expect(component.isComplete).toBe(false);
-    expect(completedExperience).toHaveLength(0);
-    expect(changes.length).toBeGreaterThan(0);
 
-    selectLanguage();
-
+    await choose(fixture, language, 2);
     expect(component.isComplete).toBe(true);
-    expect(completedExperience).toHaveLength(1);
-    expect(completedExperience[0]).toContainEqual({
-      Kind: Statistic.Skill,
-      Skill: Skill.Language,
-      Subskill: 'Russian',
-      Quantity: 20
-    });
-    expect(completedExperience[0]).toContainEqual({
-      Kind: Statistic.Attribute,
-      Attribute: Attribute.Strength,
-      Quantity: 100
-    });
+    expect(completions).toBeGreaterThan(0);
+    expect(component.experience).toEqual([
+      { Stat: 'skill:language', Params: { language: 'Common' }, Quantity: 20 },
+      { Stat: 'attribute:might', Quantity: 25 }
+    ]);
   });
 
-  it('hides and restores the stage after completion', () => {
-    selectAffiliationAndSubaffiliation();
-    selectLanguage();
+  it('keeps the affiliation’s XP and tags apart from its own', async () => {
+    await chooseNorthCoast();
+    expect(component.affiliationExperience).toEqual([
+      { Stat: 'attribute:might', Quantity: 100 },
+      { Stat: 'skill:lore', Params: { subskill: 'north' }, Quantity: 20 },
+      { Stat: 'skill:running', Quantity: 10 }
+    ]);
+    expect(component.grantedTags).toEqual(['affiliation:north', 'region:core', 'subaffiliation:north-coast', 'origin:coast']);
+  });
 
-    const toggle = fixture.nativeElement.querySelector('#toggleVisibilityStage0') as HTMLInputElement;
-    const stageContent = fixture.nativeElement.querySelector('h1 + div') as HTMLDivElement;
-    expect(toggle.value).toBe('hide');
-    toggle.click();
-    fixture.detectChanges();
-
-    expect(component.visible).toBe(false);
-    expect(stageContent.hidden).toBe(true);
-    expect(toggle.value).toBe('show');
-
-    toggle.click();
-    fixture.detectChanges();
-
-    expect(component.visible).toBe(true);
-  expect(stageContent.hidden).toBe(false);
+  it('adds the language XP to the default subtotal', async () => {
+    await chooseNorthCoast();
+    expect(one(fixture, 'app-stage0-default-exp .river-exp-value').textContent).toBe('45');
   });
 });

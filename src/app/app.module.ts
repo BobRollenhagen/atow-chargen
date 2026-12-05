@@ -5,10 +5,8 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { CharacterComponent } from './chargen/character/character.component';
 import { Stage0Component } from './chargen/stages/stage0/stage0.component';
-import { Stage1Component } from './chargen/stages/stage1/stage1.component';
-import { Stage2Component } from './chargen/stages/stage2/stage2.component';
+import { ModuleStageComponent } from './chargen/stages/module-stage/module-stage.component';
 import { Stage3Component } from './chargen/stages/stage3/stage3.component';
-import { Stage4Component } from './chargen/stages/stage4/stage4.component';
 import { StatPipe } from './utils/stat.pipe';
 import { ReqPipe } from './utils/requirement.pipe';
 import { ExpPipe } from './utils/exp.pipe';
@@ -21,7 +19,7 @@ import { DefaultExpComponent } from './chargen/stages/stage0/default-exp/default
 import { DefaultReqsComponent } from './chargen/stages/stage0/default-reqs/default-reqs.component';
 import { AffComponent } from './chargen/stages/newaff/aff/aff.component';
 import { SubaffComponent } from './chargen/stages/newaff/subaff/subaff.component';
-import { StarExpComponent } from './utils/star-exp/star-exp.component';
+import { StatChoiceComponent } from './utils/stat-choice/stat-choice.component';
 import { ExpComponent } from './utils/exp/exp.component';
 import { PickExpComponent } from './utils/pick-exp/pick-exp.component';
 import { NewaffComponent } from './chargen/stages/newaff/newaff.component';
@@ -36,10 +34,8 @@ import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.dir
         AppComponent,
         CharacterComponent,
         Stage0Component,
-        Stage1Component,
-        Stage2Component,
+        ModuleStageComponent,
         Stage3Component,
-        Stage4Component,
         StatPipe,
         ReqPipe,
         ExpPipe,
@@ -50,7 +46,7 @@ import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.dir
         DefaultReqsComponent,
         AffComponent,
         SubaffComponent,
-        StarExpComponent,
+        StatChoiceComponent,
         ExpComponent,
         PickExpComponent,
         NewaffComponent,

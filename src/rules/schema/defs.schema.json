@@ -1,0 +1,4017 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Shared definitions for the rule files",
+  "$defs": {
+    "TagId": {
+      "description": "A tag: one defined in tags.json, or the id of an affiliation, module, field or school.",
+      "enum": [
+        "location:clan",
+        "location:inner-sphere",
+        "location:periphery",
+        "policy:child-labor",
+        "upbringing:privileged",
+        "upbringing:low-class",
+        "upbringing:hard-knock",
+        "class:warrior",
+        "stage:1",
+        "stage:2",
+        "stage:3",
+        "stage:4",
+        "field-level:basic",
+        "field-level:advanced",
+        "field-level:special",
+        "school-category:civilian",
+        "school-category:intelligence-police",
+        "school-category:military",
+        "school-category:officer",
+        "affiliation:clan-blood-spirit",
+        "affiliation:clan-cloud-cobra",
+        "affiliation:clan-diamond-shark",
+        "affiliation:clan-fire-mandrill",
+        "affiliation:clan-ghost-bear",
+        "affiliation:clan-goliath-scorpion",
+        "affiliation:clan-hells-horses",
+        "affiliation:clan-sea-fox",
+        "affiliation:clan-snow-raven",
+        "affiliation:comstar",
+        "affiliation:free-rasalhague",
+        "affiliation:independent-mercenary",
+        "affiliation:minor-periphery",
+        "affiliation:star-league-defense-force",
+        "affiliation:terran-hegemony",
+        "affiliation:word-of-blake",
+        "field:clan-warrior",
+        "field:clan-warrior-caste",
+        "field:clan-warrior-scientist-or-technician-caste",
+        "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",
+        "field:mechwarrior-cavalry-or-battle-armor-training",
+        "field:military-skill-field",
+        "field:natural-aptitude-in-one-of-the-eligible-fields",
+        "field:protomech-warrior",
+        "field:scientist-caste",
+        "field:warrior-or-merchant-caste",
+        "residence:solaris-vii",
+        "school:solaris-stable-internship",
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns",
+        "subaffiliation:andurien-commonality",
+        "subaffiliation:capella-commonality",
+        "subaffiliation:chesterson-commonality",
+        "subaffiliation:st-ives-commonality",
+        "subaffiliation:sarna-commonality",
+        "subaffiliation:sian-commonality",
+        "subaffiliation:tikonov-commonality",
+        "subaffiliation:st-ives-compact",
+        "subaffiliation:liao-commonality",
+        "subaffiliation:victoria-commonality",
+        "subaffiliation:chesterton-commonality",
+        "subaffiliation:azami",
+        "subaffiliation:benjamin-district",
+        "subaffiliation:galedon-district",
+        "subaffiliation:pesht-district",
+        "subaffiliation:rasalhague-district",
+        "subaffiliation:new-samarkand-district",
+        "subaffiliation:dieron-district",
+        "subaffiliation:nova-cat-district",
+        "subaffiliation:capellan-march",
+        "subaffiliation:crucis-march",
+        "subaffiliation:draconis-march",
+        "subaffiliation:outback",
+        "subaffiliation:periphery-march",
+        "module-1:back-woods",
+        "module-1:blue-collar",
+        "module-1:born-mercenary-brat",
+        "module-1:farm",
+        "module-1:fugitives",
+        "module-1:nobility",
+        "module-1:slave",
+        "module-1:street",
+        "module-1:trueborn-creche",
+        "module-1:war-orphan",
+        "module-1:white-collar",
+        "module-2:adolescent-warfare",
+        "module-2:back-woods",
+        "module-2:farm",
+        "module-2:high-school",
+        "module-2:mercenary-brat",
+        "module-2:military-school",
+        "module-2:preparatory-school",
+        "module-2:spacer-family",
+        "module-2:street",
+        "module-2:clan-apprenticeship",
+        "module-2:freeborn-sibko",
+        "module-2:trueborn-sibko",
+        "module-4:agitator",
+        "module-4:civilian-job",
+        "module-4:combat-correspondent",
+        "module-4:covert-operations",
+        "module-4:explorer",
+        "module-4:guerilla-insurgent",
+        "module-4:merchant",
+        "module-4:neer-do-well",
+        "module-4:organized-crime",
+        "module-4:clan-watch-operative",
+        "module-4:clan-warrior-washout",
+        "module-4:cloister-training",
+        "module-4:comstar-word-of-blake-service",
+        "module-4:dark-caste",
+        "module-4:goliath-scorpion-seeker",
+        "module-4:postgraduate-studies",
+        "module-4:protomech-pilot-training",
+        "module-4:scientist-caste-service",
+        "module-4:solaris-insider",
+        "module-4:solaris-vii-games",
+        "module-4:think-tank",
+        "module-4:tour-of-duty",
+        "module-4:star-league-department-of-mega-engineering-dome",
+        "module-4:to-serve-and-protect",
+        "module-4:travel",
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military",
+        "school:technical-college",
+        "school:trade-school",
+        "school:university",
+        "school:solaris-internship",
+        "school:police-academy",
+        "school:intelligence-operative-training",
+        "school:military-academy",
+        "school:military-enlistment",
+        "school:family-training",
+        "school:officer-candidate-school"
+      ],
+      "enumDescriptions": [
+        "Clan",
+        "Inner Sphere",
+        "Periphery",
+        "Child labor",
+        "Privileged life",
+        "Low-class life",
+        "Hard-knock life",
+        "Warrior class",
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "Stage 4",
+        "Basic field",
+        "Advanced field",
+        "Special field",
+        "Civilian",
+        "Intelligence / Police",
+        "Military",
+        "Officer",
+        "Clan Blood Spirit",
+        "Clan Cloud Cobra",
+        "Clan Diamond Shark",
+        "Clan Fire Mandrill",
+        "Clan Ghost Bear",
+        "Clan Goliath Scorpion",
+        "Clan Hell's Horses",
+        "Clan Sea Fox",
+        "Clan Snow Raven",
+        "ComStar",
+        "Free Rasalhague",
+        "Independent/Mercenary",
+        "Minor Periphery",
+        "Star League Defense Force",
+        "Terran Hegemony",
+        "Word of Blake",
+        "Clan Warrior",
+        "Clan Warrior Caste",
+        "Clan Warrior, Scientist, or Technician Caste",
+        "Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist",
+        "MechWarrior, Cavalry, or Battle Armor training",
+        "Military Skill Field",
+        "Natural Aptitude in one of the eligible Fields",
+        "ProtoMech Warrior",
+        "Scientist Caste",
+        "Warrior or Merchant Caste",
+        "Solaris VII",
+        "Solaris Stable Internship",
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns",
+        "subaffiliation:andurien-commonality",
+        "subaffiliation:capella-commonality",
+        "subaffiliation:chesterson-commonality",
+        "subaffiliation:st-ives-commonality",
+        "subaffiliation:sarna-commonality",
+        "subaffiliation:sian-commonality",
+        "subaffiliation:tikonov-commonality",
+        "subaffiliation:st-ives-compact",
+        "subaffiliation:liao-commonality",
+        "subaffiliation:victoria-commonality",
+        "subaffiliation:chesterton-commonality",
+        "subaffiliation:azami",
+        "subaffiliation:benjamin-district",
+        "subaffiliation:galedon-district",
+        "subaffiliation:pesht-district",
+        "subaffiliation:rasalhague-district",
+        "subaffiliation:new-samarkand-district",
+        "subaffiliation:dieron-district",
+        "subaffiliation:nova-cat-district",
+        "subaffiliation:capellan-march",
+        "subaffiliation:crucis-march",
+        "subaffiliation:draconis-march",
+        "subaffiliation:outback",
+        "subaffiliation:periphery-march",
+        "module-1:back-woods",
+        "module-1:blue-collar",
+        "module-1:born-mercenary-brat",
+        "module-1:farm",
+        "module-1:fugitives",
+        "module-1:nobility",
+        "module-1:slave",
+        "module-1:street",
+        "module-1:trueborn-creche",
+        "module-1:war-orphan",
+        "module-1:white-collar",
+        "module-2:adolescent-warfare",
+        "module-2:back-woods",
+        "module-2:farm",
+        "module-2:high-school",
+        "module-2:mercenary-brat",
+        "module-2:military-school",
+        "module-2:preparatory-school",
+        "module-2:spacer-family",
+        "module-2:street",
+        "module-2:clan-apprenticeship",
+        "module-2:freeborn-sibko",
+        "module-2:trueborn-sibko",
+        "module-4:agitator",
+        "module-4:civilian-job",
+        "module-4:combat-correspondent",
+        "module-4:covert-operations",
+        "module-4:explorer",
+        "module-4:guerilla-insurgent",
+        "module-4:merchant",
+        "module-4:neer-do-well",
+        "module-4:organized-crime",
+        "module-4:clan-watch-operative",
+        "module-4:clan-warrior-washout",
+        "module-4:cloister-training",
+        "module-4:comstar-word-of-blake-service",
+        "module-4:dark-caste",
+        "module-4:goliath-scorpion-seeker",
+        "module-4:postgraduate-studies",
+        "module-4:protomech-pilot-training",
+        "module-4:scientist-caste-service",
+        "module-4:solaris-insider",
+        "module-4:solaris-vii-games",
+        "module-4:think-tank",
+        "module-4:tour-of-duty",
+        "module-4:star-league-department-of-mega-engineering-dome",
+        "module-4:to-serve-and-protect",
+        "module-4:travel",
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military",
+        "school:technical-college",
+        "school:trade-school",
+        "school:university",
+        "school:solaris-internship",
+        "school:police-academy",
+        "school:intelligence-operative-training",
+        "school:military-academy",
+        "school:military-enlistment",
+        "school:family-training",
+        "school:officer-candidate-school"
+      ]
+    },
+    "StatId": {
+      "enum": [
+        "attribute:strength",
+        "attribute:body",
+        "attribute:dexterity",
+        "attribute:reflexes",
+        "attribute:intelligence",
+        "attribute:willpower",
+        "attribute:charisma",
+        "attribute:edge",
+        "skill:acrobatics",
+        "skill:acting",
+        "skill:administration",
+        "skill:animal-handling",
+        "skill:appraisal",
+        "skill:archery",
+        "skill:art",
+        "skill:artillery",
+        "skill:career",
+        "skill:climbing",
+        "skill:communications",
+        "skill:computers",
+        "skill:cryptography",
+        "skill:demolitions",
+        "skill:disguise",
+        "skill:driving",
+        "skill:escape-artist",
+        "skill:forgery",
+        "skill:gunnery",
+        "skill:interest",
+        "skill:interrogation",
+        "skill:investigation",
+        "skill:language",
+        "skill:leadership",
+        "skill:martial-arts",
+        "skill:medtech",
+        "skill:melee-weapons",
+        "skill:navigation",
+        "skill:negotiation",
+        "skill:perception",
+        "skill:piloting",
+        "skill:prestidigitation",
+        "skill:protocol",
+        "skill:running",
+        "skill:science",
+        "skill:security-system",
+        "skill:sensor-operations",
+        "skill:small-arms",
+        "skill:stealth",
+        "skill:streetwise",
+        "skill:support-weapons",
+        "skill:surgery",
+        "skill:survival",
+        "skill:swimming",
+        "skill:tactics",
+        "skill:technician",
+        "skill:thrown-weapons",
+        "skill:tracking",
+        "skill:training",
+        "skill:zero-g-operations",
+        "skill:strategy",
+        "skill:scrounge",
+        "trait:alternative-id",
+        "trait:ambidextrous",
+        "trait:animal-empathy",
+        "trait:attractive",
+        "trait:citizenship",
+        "trait:trueborn",
+        "trait:combat-sense",
+        "trait:connections",
+        "trait:exceptional-attribute",
+        "trait:fast-learner",
+        "trait:fit",
+        "trait:g-tolerance",
+        "trait:good-hearing",
+        "trait:good-vision",
+        "trait:gregarious",
+        "trait:implant",
+        "trait:prosthetic",
+        "trait:natural-aptitude",
+        "trait:pain-resistance",
+        "trait:patient",
+        "trait:phenotype",
+        "trait:poison-resistance",
+        "trait:property",
+        "trait:rank",
+        "trait:sixth-sense",
+        "trait:tech-empathy",
+        "trait:thick-skinned",
+        "trait:title",
+        "trait:bloodname",
+        "trait:toughness",
+        "trait:animal-antipathy",
+        "trait:bloodmark",
+        "trait:combat-paralysis",
+        "trait:compulsion",
+        "trait:dark-secret",
+        "trait:enemy",
+        "trait:glass-jaw",
+        "trait:gremlins",
+        "trait:handicap",
+        "trait:illiterate",
+        "trait:impatient",
+        "trait:in-for-life",
+        "trait:introvert",
+        "trait:lost-limb",
+        "trait:poor-hearing",
+        "trait:poor-vision",
+        "trait:slow-learner",
+        "trait:thin-skinned",
+        "trait:tds",
+        "trait:unattractive",
+        "trait:unlucky",
+        "trait:equipped",
+        "trait:extra-income",
+        "trait:reputation",
+        "trait:wealth",
+        "trait:custom-vehicle",
+        "trait:design-quirk",
+        "trait:vehicle-level",
+        "trait:mutation",
+        "trait:dependent"
+      ],
+      "enumDescriptions": [
+        "Strength",
+        "Body",
+        "Dexterity",
+        "Reflexes",
+        "Intelligence",
+        "Willpower",
+        "Charisma",
+        "Edge",
+        "Acrobatics",
+        "Acting",
+        "Administration",
+        "Animal Handling",
+        "Appraisal",
+        "Archery",
+        "Art",
+        "Artillery",
+        "Career",
+        "Climbing",
+        "Communications",
+        "Computers",
+        "Cryptography",
+        "Demolitions",
+        "Disguise",
+        "Driving",
+        "Escape Artist",
+        "Forgery",
+        "Gunnery",
+        "Interest",
+        "Interrogation",
+        "Investigation",
+        "Language",
+        "Leadership",
+        "Martial Arts",
+        "MedTech",
+        "Melee Weapons",
+        "Navigation",
+        "Negotiation",
+        "Perception",
+        "Piloting",
+        "Prestidigitation",
+        "Protocol",
+        "Running",
+        "Science",
+        "Security System",
+        "Sensor Operations",
+        "Small Arms",
+        "Stealth",
+        "Streetwise",
+        "Support Weapons",
+        "Surgery",
+        "Survival",
+        "Swimming",
+        "Tactics",
+        "Technician",
+        "Thrown Weapons",
+        "Tracking",
+        "Training",
+        "Zero-G Operations",
+        "Strategy",
+        "Scrounge",
+        "Alternative ID",
+        "Ambidextrous",
+        "Animal Empathy",
+        "Attractive",
+        "Citizenship",
+        "Trueborn",
+        "Combat Sense",
+        "Connections",
+        "Exceptional Attribute",
+        "Fast Learner",
+        "Fit",
+        "G-Tolerance",
+        "Good Hearing",
+        "Good Vision",
+        "Gregarious",
+        "Implant",
+        "Prosthetic",
+        "Natural Aptitude",
+        "Pain Resistance",
+        "Patient",
+        "Phenotype",
+        "Poison Resistance",
+        "Property",
+        "Rank",
+        "Sixth Sense",
+        "Tech Empathy",
+        "Thick Skinned",
+        "Title",
+        "Bloodname",
+        "Toughness",
+        "Animal Antipathy",
+        "Bloodmark",
+        "Combat Paralysis",
+        "Compulsion",
+        "Dark Secret",
+        "Enemy",
+        "Glass Jaw",
+        "Gremlins",
+        "Handicap",
+        "Illiterate",
+        "Impatient",
+        "In For Life",
+        "Introvert",
+        "Lost Limb",
+        "Poor Hearing",
+        "Poor Vision",
+        "Slow Learner",
+        "Thin Skinned",
+        "TDS",
+        "Unattractive",
+        "Unlucky",
+        "Equipped",
+        "Extra Income",
+        "Reputation",
+        "Wealth",
+        "Custom Vehicle",
+        "Design Quirk",
+        "Vehicle Level",
+        "Mutation",
+        "Dependent"
+      ]
+    },
+    "Kind": {
+      "enum": [
+        "attribute",
+        "skill",
+        "trait"
+      ],
+      "enumDescriptions": [
+        "Attribute",
+        "Skill",
+        "Trait"
+      ]
+    },
+    "BindingId": {
+      "enum": [
+        "affiliation"
+      ],
+      "enumDescriptions": [
+        "The affiliation's sub-skill"
+      ]
+    },
+    "BookId": {
+      "enum": [
+        "book:a-time-of-war",
+        "book:a-time-of-war-companion",
+        "book:era-digest-age-of-war",
+        "book:era-digest-golden-century",
+        "book:era-report-2750",
+        "book:era-report-3052",
+        "book:era-report-3062",
+        "book:era-report-3145",
+        "book:house-arano",
+        "book:field-manual-3085",
+        "book:best-guess"
+      ],
+      "enumDescriptions": [
+        "A Time of War",
+        "A Time of War Companion",
+        "Era Digest: Age of War",
+        "Era Digest: Golden Century",
+        "Era Report: 2750",
+        "Era Report: 3052",
+        "Era Report: 3062",
+        "Era Report: 3145",
+        "House Arano",
+        "Field Manual: 3085",
+        "Best Guess"
+      ]
+    },
+    "ArchetypeId": {
+      "enum": [
+        "archetype:noble",
+        "archetype:mechwarrior",
+        "archetype:infantry",
+        "archetype:tanker",
+        "archetype:pilot",
+        "archetype:explorer",
+        "archetype:ships-officer",
+        "archetype:mercenary",
+        "archetype:pirate",
+        "archetype:cop",
+        "archetype:diplomat",
+        "archetype:corp-exec",
+        "archetype:journalist",
+        "archetype:scientist",
+        "archetype:engineer",
+        "archetype:technician",
+        "archetype:academic",
+        "archetype:artist",
+        "archetype:entertainer",
+        "archetype:thug"
+      ],
+      "enumDescriptions": [
+        "Noble",
+        "MechWarrior",
+        "Infantry",
+        "Tanker",
+        "Pilot",
+        "Explorer",
+        "Ship's Officer",
+        "Mercenary",
+        "Pirate",
+        "Cop",
+        "Diplomat",
+        "Corp Exec",
+        "Journalist",
+        "Scientist",
+        "Engineer",
+        "Technician",
+        "Academic",
+        "Artist",
+        "Entertainer",
+        "Thug"
+      ]
+    },
+    "AffiliationId": {
+      "enum": [
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns"
+      ],
+      "enumDescriptions": [
+        "affiliation:capellan-confideration",
+        "affiliation:draconis-combine",
+        "affiliation:federated-suns"
+      ]
+    },
+    "FieldId": {
+      "enum": [
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military"
+      ],
+      "enumDescriptions": [
+        "field:anthropologist",
+        "field:archaeologist",
+        "field:cartographer",
+        "field:communications",
+        "field:doctor",
+        "field:engineer",
+        "field:general-studies",
+        "field:hpg-technician",
+        "field:journalist",
+        "field:lawyer",
+        "field:manager",
+        "field:medical-assistant",
+        "field:merchant",
+        "field:merchant-marine",
+        "field:pilot-aerospace-civilian",
+        "field:pilot-aircraft-civilian",
+        "field:pilot-dropship",
+        "field:pilot-exoskeleton",
+        "field:pilot-industrialmech",
+        "field:pilot-jumpship",
+        "field:planetary-surveyor",
+        "field:politician",
+        "field:scientist",
+        "field:technician-aerospace",
+        "field:technician-civilian",
+        "field:technician-mech",
+        "field:technician-vehicle",
+        "field:analysis",
+        "field:covert-operations",
+        "field:detective",
+        "field:intelligence",
+        "field:police-officer",
+        "field:police-tactical-officer",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military"
+      ]
+    },
+    "LevelId": {
+      "enum": [
+        "basic",
+        "advanced",
+        "special"
+      ],
+      "enumDescriptions": [
+        "Basic",
+        "Advanced",
+        "Special"
+      ]
+    },
+    "Comparison": {
+      "enum": [
+        ">",
+        ">=",
+        "<",
+        "<=",
+        "="
+      ]
+    },
+    "Choose": {
+      "type": "object",
+      "properties": {
+        "Choose": {
+          "const": true
+        }
+      },
+      "required": [
+        "Choose"
+      ],
+      "additionalProperties": false,
+      "description": "The player picks the value."
+    },
+    "ChooseText": {
+      "type": "object",
+      "properties": {
+        "Choose": {
+          "anyOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "string",
+              "pattern": "^[^{}]*\\{\\}[^{}]*$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "Choose"
+      ],
+      "additionalProperties": false,
+      "description": "The player picks the value, or the part of a template where {} stands."
+    },
+    "Bind": {
+      "type": "object",
+      "properties": {
+        "Bind": {
+          "$ref": "#/$defs/BindingId"
+        }
+      },
+      "required": [
+        "Bind"
+      ],
+      "additionalProperties": false,
+      "description": "Filled from a value the character's choices supply."
+    },
+    "StatRefBase": {
+      "type": "object",
+      "properties": {
+        "Stat": {
+          "$ref": "#/$defs/StatId"
+        },
+        "Params": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "Stat"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "enum": [
+                  "attribute:strength",
+                  "attribute:body",
+                  "attribute:dexterity",
+                  "attribute:reflexes",
+                  "attribute:intelligence",
+                  "attribute:willpower",
+                  "attribute:charisma",
+                  "attribute:edge",
+                  "trait:alternative-id",
+                  "trait:ambidextrous",
+                  "trait:animal-empathy",
+                  "trait:attractive",
+                  "trait:citizenship",
+                  "trait:trueborn",
+                  "trait:combat-sense",
+                  "trait:connections",
+                  "trait:fast-learner",
+                  "trait:fit",
+                  "trait:g-tolerance",
+                  "trait:good-hearing",
+                  "trait:good-vision",
+                  "trait:gregarious",
+                  "trait:implant",
+                  "trait:prosthetic",
+                  "trait:pain-resistance",
+                  "trait:patient",
+                  "trait:poison-resistance",
+                  "trait:property",
+                  "trait:rank",
+                  "trait:sixth-sense",
+                  "trait:tech-empathy",
+                  "trait:thick-skinned",
+                  "trait:title",
+                  "trait:bloodname",
+                  "trait:toughness",
+                  "trait:animal-antipathy",
+                  "trait:bloodmark",
+                  "trait:combat-paralysis",
+                  "trait:dark-secret",
+                  "trait:glass-jaw",
+                  "trait:gremlins",
+                  "trait:handicap",
+                  "trait:illiterate",
+                  "trait:impatient",
+                  "trait:in-for-life",
+                  "trait:introvert",
+                  "trait:lost-limb",
+                  "trait:poor-hearing",
+                  "trait:poor-vision",
+                  "trait:slow-learner",
+                  "trait:thin-skinned",
+                  "trait:tds",
+                  "trait:unattractive",
+                  "trait:unlucky",
+                  "trait:equipped",
+                  "trait:extra-income",
+                  "trait:reputation",
+                  "trait:wealth",
+                  "trait:custom-vehicle",
+                  "trait:design-quirk",
+                  "trait:vehicle-level",
+                  "trait:mutation",
+                  "trait:dependent"
+                ]
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:acrobatics"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "free-fall",
+                          "gymnastics"
+                        ],
+                        "enumDescriptions": [
+                          "Free Fall",
+                          "Gymnastics"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "enum": [
+                  "skill:acting",
+                  "skill:administration",
+                  "skill:appraisal",
+                  "skill:archery",
+                  "skill:artillery",
+                  "skill:climbing",
+                  "skill:computers",
+                  "skill:cryptography",
+                  "skill:demolitions",
+                  "skill:disguise",
+                  "skill:escape-artist",
+                  "skill:forgery",
+                  "skill:interrogation",
+                  "skill:investigation",
+                  "skill:leadership",
+                  "skill:martial-arts",
+                  "skill:melee-weapons",
+                  "skill:negotiation",
+                  "skill:perception",
+                  "skill:running",
+                  "skill:sensor-operations",
+                  "skill:small-arms",
+                  "skill:stealth",
+                  "skill:support-weapons",
+                  "skill:swimming",
+                  "skill:training",
+                  "skill:zero-g-operations",
+                  "skill:strategy",
+                  "skill:scrounge"
+                ]
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:animal-handling"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "herding",
+                          "riding",
+                          "training"
+                        ],
+                        "enumDescriptions": [
+                          "Herding",
+                          "Riding",
+                          "Training"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "enum": [
+                  "skill:art",
+                  "skill:career",
+                  "skill:interest",
+                  "skill:language",
+                  "skill:protocol",
+                  "skill:science",
+                  "skill:streetwise",
+                  "skill:survival"
+                ]
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:communications"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "black-box",
+                          "conventional",
+                          "hyperpulse-generator"
+                        ],
+                        "enumDescriptions": [
+                          "Black Box",
+                          "Conventional",
+                          "Hyperpulse Generator"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:driving"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "ground",
+                          "rail",
+                          "sea"
+                        ],
+                        "enumDescriptions": [
+                          "Ground",
+                          "Rail",
+                          "Sea"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:gunnery"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "aerospace",
+                          "air",
+                          "battlesuit",
+                          "ground",
+                          "mech",
+                          "protomech",
+                          "sea",
+                          "spacecraft",
+                          "turret"
+                        ],
+                        "enumDescriptions": [
+                          "Aerospace",
+                          "Air",
+                          "Battlesuit",
+                          "Ground",
+                          "Mech",
+                          "ProtoMech",
+                          "Sea",
+                          "Spacecraft",
+                          "Turret"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "enum": [
+                  "skill:medtech",
+                  "skill:surgery"
+                ]
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "general",
+                          "veterinary"
+                        ],
+                        "enumDescriptions": [
+                          "General",
+                          "Veterinary"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:navigation"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "ground",
+                          "air",
+                          "sea",
+                          "space",
+                          "kf-jump"
+                        ],
+                        "enumDescriptions": [
+                          "Ground",
+                          "Air",
+                          "Sea",
+                          "Space",
+                          "KF Jump"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:piloting"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "aerospace",
+                          "aircraft",
+                          "battlesuit",
+                          "ground",
+                          "mech",
+                          "protomech",
+                          "railcraft",
+                          "seacraft",
+                          "spacecraft",
+                          "vtol"
+                        ],
+                        "enumDescriptions": [
+                          "Aerospace",
+                          "Aircraft",
+                          "Battlesuit",
+                          "Ground",
+                          "Mech",
+                          "ProtoMech",
+                          "Railcraft",
+                          "Seacraft",
+                          "Spacecraft",
+                          "VTOL"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:prestidigitation"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "pickpocket",
+                          "quickdraw",
+                          "sleight-of-hand"
+                        ],
+                        "enumDescriptions": [
+                          "Pickpocket",
+                          "Quickdraw",
+                          "Sleight of Hand"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:security-system"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "electrical",
+                          "mechanical"
+                        ],
+                        "enumDescriptions": [
+                          "Electrical",
+                          "Mechanical"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:tactics"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "infantry",
+                          "land",
+                          "sea",
+                          "air",
+                          "space"
+                        ],
+                        "enumDescriptions": [
+                          "Infantry",
+                          "Land",
+                          "Sea",
+                          "Air",
+                          "Space"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:technician"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "aeronautics",
+                          "cybernetics",
+                          "electronics",
+                          "jets",
+                          "mechanical",
+                          "myomer",
+                          "nuclear",
+                          "weapons"
+                        ],
+                        "enumDescriptions": [
+                          "Aeronautics",
+                          "Cybernetics",
+                          "Electronics",
+                          "Jets",
+                          "Mechanical",
+                          "Myomer",
+                          "Nuclear",
+                          "Weapons"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:thrown-weapons"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "blades",
+                          "blunt",
+                          "spear"
+                        ],
+                        "enumDescriptions": [
+                          "Blades",
+                          "Blunt",
+                          "Spear"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "skill:tracking"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "urban",
+                          "wilds"
+                        ],
+                        "enumDescriptions": [
+                          "Urban",
+                          "Wilds"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "speciality": {
+                    "description": "Speciality",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subskill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:exceptional-attribute"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "attribute": {
+                    "description": "Attribute",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "attribute:strength",
+                          "attribute:body",
+                          "attribute:dexterity",
+                          "attribute:reflexes",
+                          "attribute:intelligence",
+                          "attribute:willpower",
+                          "attribute:charisma",
+                          "attribute:edge"
+                        ],
+                        "enumDescriptions": [
+                          "Strength",
+                          "Body",
+                          "Dexterity",
+                          "Reflexes",
+                          "Intelligence",
+                          "Willpower",
+                          "Charisma",
+                          "Edge"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "attribute"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:natural-aptitude"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "skill": {
+                    "description": "Skill",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "skill:acrobatics",
+                          "skill:acting",
+                          "skill:administration",
+                          "skill:animal-handling",
+                          "skill:appraisal",
+                          "skill:archery",
+                          "skill:art",
+                          "skill:artillery",
+                          "skill:career",
+                          "skill:climbing",
+                          "skill:communications",
+                          "skill:computers",
+                          "skill:cryptography",
+                          "skill:demolitions",
+                          "skill:disguise",
+                          "skill:driving",
+                          "skill:escape-artist",
+                          "skill:forgery",
+                          "skill:gunnery",
+                          "skill:interest",
+                          "skill:interrogation",
+                          "skill:investigation",
+                          "skill:language",
+                          "skill:leadership",
+                          "skill:martial-arts",
+                          "skill:medtech",
+                          "skill:melee-weapons",
+                          "skill:navigation",
+                          "skill:negotiation",
+                          "skill:perception",
+                          "skill:piloting",
+                          "skill:prestidigitation",
+                          "skill:protocol",
+                          "skill:running",
+                          "skill:science",
+                          "skill:security-system",
+                          "skill:sensor-operations",
+                          "skill:small-arms",
+                          "skill:stealth",
+                          "skill:streetwise",
+                          "skill:support-weapons",
+                          "skill:surgery",
+                          "skill:survival",
+                          "skill:swimming",
+                          "skill:tactics",
+                          "skill:technician",
+                          "skill:thrown-weapons",
+                          "skill:tracking",
+                          "skill:training",
+                          "skill:zero-g-operations",
+                          "skill:strategy",
+                          "skill:scrounge"
+                        ],
+                        "enumDescriptions": [
+                          "Acrobatics",
+                          "Acting",
+                          "Administration",
+                          "Animal Handling",
+                          "Appraisal",
+                          "Archery",
+                          "Art",
+                          "Artillery",
+                          "Career",
+                          "Climbing",
+                          "Communications",
+                          "Computers",
+                          "Cryptography",
+                          "Demolitions",
+                          "Disguise",
+                          "Driving",
+                          "Escape Artist",
+                          "Forgery",
+                          "Gunnery",
+                          "Interest",
+                          "Interrogation",
+                          "Investigation",
+                          "Language",
+                          "Leadership",
+                          "Martial Arts",
+                          "MedTech",
+                          "Melee Weapons",
+                          "Navigation",
+                          "Negotiation",
+                          "Perception",
+                          "Piloting",
+                          "Prestidigitation",
+                          "Protocol",
+                          "Running",
+                          "Science",
+                          "Security System",
+                          "Sensor Operations",
+                          "Small Arms",
+                          "Stealth",
+                          "Streetwise",
+                          "Support Weapons",
+                          "Surgery",
+                          "Survival",
+                          "Swimming",
+                          "Tactics",
+                          "Technician",
+                          "Thrown Weapons",
+                          "Tracking",
+                          "Training",
+                          "Zero-G Operations",
+                          "Strategy",
+                          "Scrounge"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "skill"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:phenotype"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "phenotype": {
+                    "description": "Phenotype",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "aerospace",
+                          "elemental",
+                          "mechwarrior",
+                          "normal-human"
+                        ],
+                        "enumDescriptions": [
+                          "Aerospace",
+                          "Elemental",
+                          "MechWarrior",
+                          "Normal Human"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:compulsion"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "trigger": {
+                    "description": "Trigger",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "trigger"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Params"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:enemy"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "identity": {
+                    "description": "Identity",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "StatRef": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/StatRefBase"
+        }
+      ],
+      "properties": {},
+      "unevaluatedProperties": false
+    },
+    "Requirement": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StatRequirement"
+        },
+        {
+          "$ref": "#/$defs/SumRequirement"
+        },
+        {
+          "$ref": "#/$defs/TagRequirement"
+        },
+        {
+          "$ref": "#/$defs/And"
+        },
+        {
+          "$ref": "#/$defs/Or"
+        },
+        {
+          "$ref": "#/$defs/Not"
+        },
+        {
+          "$ref": "#/$defs/If"
+        }
+      ]
+    },
+    "StatRequirement": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/StatRefBase"
+        }
+      ],
+      "properties": {
+        "Op": {
+          "$ref": "#/$defs/Comparison"
+        },
+        "Level": {
+          "type": "integer"
+        },
+        "Exp": {
+          "type": "integer",
+          "description": "Compares XP instead of level."
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Op"
+      ],
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Level"
+          ]
+        },
+        {
+          "required": [
+            "Exp"
+          ]
+        }
+      ]
+    },
+    "SumRequirement": {
+      "type": "object",
+      "properties": {
+        "Sum": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          },
+          "minItems": 2,
+          "description": "The levels of these stats, added together."
+        },
+        "Op": {
+          "$ref": "#/$defs/Comparison"
+        },
+        "Level": {
+          "type": "integer"
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Sum",
+        "Op",
+        "Level"
+      ],
+      "additionalProperties": false
+    },
+    "TagRequirement": {
+      "type": "object",
+      "properties": {
+        "Tag": {
+          "$ref": "#/$defs/TagId"
+        },
+        "Count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Tag"
+      ],
+      "additionalProperties": false
+    },
+    "And": {
+      "type": "object",
+      "properties": {
+        "And": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          }
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "And"
+      ],
+      "additionalProperties": false
+    },
+    "Or": {
+      "type": "object",
+      "properties": {
+        "Or": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "minItems": 1
+        },
+        "Count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many must hold. Defaults to 1."
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Or"
+      ],
+      "additionalProperties": false
+    },
+    "Not": {
+      "type": "object",
+      "properties": {
+        "Not": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Not"
+      ],
+      "additionalProperties": false
+    },
+    "If": {
+      "type": "object",
+      "properties": {
+        "If": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          }
+        },
+        "Then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          }
+        },
+        "Else": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          }
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "If",
+        "Then"
+      ],
+      "additionalProperties": false
+    },
+    "OptionEntry": {
+      "anyOf": [
+        {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/StatRefBase"
+            }
+          ],
+          "properties": {
+            "Limit": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The most XP this option can take."
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "AnyOf": {
+              "$ref": "#/$defs/Kind",
+              "description": "Every stat of this kind."
+            },
+            "Limit": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The most XP this option can take."
+            }
+          },
+          "required": [
+            "AnyOf"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Experience": {
+      "anyOf": [
+        {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/StatRefBase"
+            }
+          ],
+          "properties": {
+            "Quantity": {
+              "type": "integer",
+              "description": "XP awarded."
+            },
+            "If": {
+              "$ref": "#/$defs/Requirement",
+              "description": "Awarded only when this holds."
+            }
+          },
+          "required": [
+            "Quantity"
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "minItems": 2
+            },
+            "Quantity": {
+              "type": "integer",
+              "description": "XP awarded."
+            },
+            "If": {
+              "$ref": "#/$defs/Requirement",
+              "description": "Awarded only when this holds."
+            }
+          },
+          "required": [
+            "Or",
+            "Quantity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Pick": {
+              "type": "object",
+              "properties": {
+                "Count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "Options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/OptionEntry"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "Count",
+                "Options"
+              ],
+              "additionalProperties": false
+            },
+            "Quantity": {
+              "type": "integer",
+              "description": "XP awarded."
+            },
+            "If": {
+              "$ref": "#/$defs/Requirement",
+              "description": "Awarded only when this holds."
+            }
+          },
+          "required": [
+            "Pick",
+            "Quantity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Set": {
+              "type": "object",
+              "properties": {
+                "Options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/OptionEntry"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "Options"
+              ],
+              "additionalProperties": false
+            },
+            "Quantity": {
+              "type": "integer",
+              "description": "XP awarded."
+            },
+            "If": {
+              "$ref": "#/$defs/Requirement",
+              "description": "Awarded only when this holds."
+            }
+          },
+          "required": [
+            "Set",
+            "Quantity"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FieldSkill": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StatRef"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "Or"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Pick": {
+              "type": "object",
+              "properties": {
+                "Count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "Options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/OptionEntry"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "Count",
+                "Options"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "Pick"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Citation": {
+      "type": "object",
+      "properties": {
+        "Book": {
+          "$ref": "#/$defs/BookId"
+        },
+        "Page": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "Book",
+        "Page"
+      ],
+      "additionalProperties": false
+    },
+    "AffiliationInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Cost": {
+          "type": "integer"
+        },
+        "Bindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/BindingId"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Values this choice supplies to { \"Bind\" } parameters, by binding id."
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        },
+        "FlexibleExperience": {
+          "type": "object",
+          "properties": {
+            "Quantity": {
+              "type": "integer"
+            },
+            "Options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "Quantity",
+            "Options"
+          ],
+          "additionalProperties": false
+        },
+        "PrimaryLanguage": {
+          "$ref": "#/$defs/StatRef"
+        },
+        "SecondaryLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          }
+        },
+        "Protocol": {
+          "$ref": "#/$defs/StatRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubaffiliationInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Cost": {
+          "type": "integer"
+        },
+        "Bindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/BindingId"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        },
+        "FlexibleExperience": {
+          "type": "object",
+          "properties": {
+            "Quantity": {
+              "type": "integer"
+            },
+            "Options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "Quantity",
+            "Options"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModuleInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Cost": {
+          "type": "integer"
+        },
+        "Duration": {
+          "type": "integer",
+          "description": "Years."
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModuleOptionInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        },
+        "Cost": {
+          "type": "integer"
+        },
+        "DurationModifier": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FieldInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldSkill"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SchoolInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Cost": {
+          "type": "integer"
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        },
+        "Levels": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/LevelId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Years; fractions allowed."
+              },
+              "Fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/FieldId"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "Duration",
+              "Fields"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "AffiliationEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/AffiliationInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/AffiliationInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Tags",
+                        "Prereq",
+                        "Citation",
+                        "ArchetypeScore",
+                        "Bindings",
+                        "FlexibleExperience",
+                        "PrimaryLanguage",
+                        "SecondaryLanguages",
+                        "Protocol"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/AffiliationInfo",
+                  "required": [
+                    "Label",
+                    "Cost",
+                    "Experience"
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Experience."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        }
+      },
+      "required": [
+        "Id",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    },
+    "SubaffiliationEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Parent": {
+          "$ref": "#/$defs/AffiliationId"
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/SubaffiliationInfo",
+                    "required": [
+                      "Label",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/SubaffiliationInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Tags",
+                        "Prereq",
+                        "Citation",
+                        "ArchetypeScore",
+                        "Cost",
+                        "Bindings",
+                        "FlexibleExperience"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/SubaffiliationInfo",
+                  "required": [
+                    "Label",
+                    "Experience"
+                  ],
+                  "description": "Available from this year, with at least Label, Experience."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        }
+      },
+      "required": [
+        "Id",
+        "Parent",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    },
+    "ModuleEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Stage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/ModuleInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Duration",
+                      "Experience"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Duration, Experience."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/ModuleInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Tags",
+                        "Prereq",
+                        "Citation",
+                        "ArchetypeScore"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/ModuleInfo",
+                  "required": [
+                    "Label",
+                    "Cost",
+                    "Duration",
+                    "Experience"
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Duration, Experience."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        },
+        "Options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "Timeline": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "From": {
+                          "type": "integer",
+                          "description": "The in-game year from which this applies."
+                        },
+                        "Add": {
+                          "$ref": "#/$defs/ModuleOptionInfo",
+                          "required": [
+                            "Label",
+                            "Experience"
+                          ],
+                          "description": "Available from this year, with at least Label, Experience."
+                        }
+                      },
+                      "required": [
+                        "From",
+                        "Add"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "From": {
+                          "type": "integer",
+                          "description": "The in-game year from which this applies."
+                        },
+                        "Remove": {
+                          "const": true,
+                          "description": "Unavailable from this year until a later Add brings it back."
+                        }
+                      },
+                      "required": [
+                        "From",
+                        "Remove"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "From": {
+                          "type": "integer",
+                          "description": "The in-game year from which this applies."
+                        },
+                        "Set": {
+                          "$ref": "#/$defs/ModuleOptionInfo",
+                          "description": "Keys that change from this year on."
+                        },
+                        "Unset": {
+                          "type": "array",
+                          "items": {
+                            "enum": [
+                              "Tags",
+                              "Prereq",
+                              "Citation",
+                              "ArchetypeScore",
+                              "Cost",
+                              "DurationModifier"
+                            ]
+                          },
+                          "uniqueItems": true,
+                          "description": "Optional keys dropped from this year on."
+                        }
+                      },
+                      "required": [
+                        "From"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "From": {
+                        "type": "integer",
+                        "description": "The in-game year from which this applies."
+                      },
+                      "Add": {
+                        "$ref": "#/$defs/ModuleOptionInfo",
+                        "required": [
+                          "Label",
+                          "Experience"
+                        ],
+                        "description": "Available from this year, with at least Label, Experience."
+                      }
+                    },
+                    "required": [
+                      "From",
+                      "Add"
+                    ],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "Changes by year. The first event is an Add."
+              }
+            },
+            "required": [
+              "Id",
+              "Timeline"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "AlsoOffered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Stage": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "When": {
+                "$ref": "#/$defs/Requirement"
+              },
+              "Duration": {
+                "type": "object",
+                "properties": {
+                  "UntilAge": {
+                    "type": "integer",
+                    "description": "The stage lasts until this age."
+                  }
+                },
+                "required": [
+                  "UntilAge"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Stage"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Other stages that also offer this module."
+        }
+      },
+      "required": [
+        "Id",
+        "Stage",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    },
+    "FieldEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/FieldInfo",
+                    "required": [
+                      "Label",
+                      "Skills"
+                    ],
+                    "description": "Available from this year, with at least Label, Skills."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/FieldInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Tags",
+                        "Prereq",
+                        "Citation",
+                        "ArchetypeScore"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/FieldInfo",
+                  "required": [
+                    "Label",
+                    "Skills"
+                  ],
+                  "description": "Available from this year, with at least Label, Skills."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        }
+      },
+      "required": [
+        "Id",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    },
+    "SchoolEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/SchoolInfo",
+                    "required": [
+                      "Label",
+                      "Cost",
+                      "Experience",
+                      "Levels"
+                    ],
+                    "description": "Available from this year, with at least Label, Cost, Experience, Levels."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/SchoolInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Tags",
+                        "Prereq",
+                        "Citation",
+                        "ArchetypeScore"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/SchoolInfo",
+                  "required": [
+                    "Label",
+                    "Cost",
+                    "Experience",
+                    "Levels"
+                  ],
+                  "description": "Available from this year, with at least Label, Cost, Experience, Levels."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        }
+      },
+      "required": [
+        "Id",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

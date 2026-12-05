@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "What every character starts with",
+  "type": "object",
+  "properties": {
+    "Citation": {
+      "$ref": "defs.schema.json#/$defs/Citation"
+    },
+    "Experience": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/Experience"
+      }
+    },
+    "Prereq": {
+      "$ref": "defs.schema.json#/$defs/Requirement"
+    },
+    "Stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Stage": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the player is asked to choose."
+          }
+        },
+        "required": [
+          "Stage",
+          "Title"
+        ],
+        "additionalProperties": false
+      },
+      "description": "How each stage is presented: \"Stage N - Title\"."
+    },
+    "Vitals": {
+      "type": "object",
+      "properties": {
+        "EarliestYear": {
+          "type": "integer"
+        },
+        "LatestYear": {
+          "type": "integer"
+        },
+        "MinimumAge": {
+          "type": "integer"
+        },
+        "StartingYear": {
+          "type": "integer"
+        },
+        "StartingAge": {
+          "type": "integer"
+        },
+        "TargetExperience": {
+          "type": "integer"
+        },
+        "MinimumTargetExperience": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "EarliestYear",
+        "LatestYear",
+        "MinimumAge",
+        "StartingYear",
+        "StartingAge",
+        "TargetExperience",
+        "MinimumTargetExperience"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "Experience",
+    "Vitals",
+    "Stages"
+  ],
+  "additionalProperties": false
+}

@@ -1,43 +1,63 @@
 <ul class="river-exp-list" riverExpColumnAlign>
-  @for (value of values; track $index) {
-    @if (resolveExperience(value); as exp) {
-      @if (isOr(exp); as or) {
-        <li [class.incomplete]="!orChoices.isComplete">
-          <app-or-exp #orChoices class="river-exp-list-entry" [options]="or ?? []" [quantity]="exp.Quantity" />
-        </li>
+  @for (row of rows; track $index) {
+    @switch (row.kind) {
+      @case ('or') {
+        @if (row.kind === 'or') {
+          <li [class.incomplete]="!orChoice.isComplete">
+            <app-or-exp #orChoice class="river-exp-list-entry" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
+          </li>
+        }
       }
-      @if (isStar(exp)) {
-        <li [class.incomplete]="!starChoices.isComplete">
-          <app-star-exp #starChoices class="river-exp-list-entry" [exp]="exp" />
-        </li>
+      @case ('choice') {
+        @if (row.kind === 'choice') {
+          <li [class.incomplete]="!statChoice.isComplete">
+            <app-stat-choice #statChoice class="river-exp-list-entry" [ref]="row.ref" [quantity]="row.quantity" (choice)="onChoice($event)" />
+          </li>
+        }
       }
-      @if (isPick(exp); as pick) {
-        <app-pick-exp #pickChoices [count]="pick!.Count" [options]="pick!.Options" [quantity]="pick!.Quantity" />
+      @case ('pick') {
+        @if (row.kind === 'pick') {
+          <app-pick-exp [count]="row.count" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
+        }
       }
-      @if (isSet(exp); as set) {
-        <app-set-exp #setChoices [limit]="set.Quantity" [options]="set.Options" [enlist]="true" />
+      @case ('set') {
+        @if (row.kind === 'set') {
+          <app-set-exp [limit]="row.quantity" [options]="row.options" [enlist]="true" (choice)="onChoice($event)" />
+        }
       }
-      @if (isStd(exp)) {
-        <li>
-          <div class="river-exp-row">
-            <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
-            <span class="river-exp-value river-exp-value-with-unit"><span>{{ exp.Quantity > 0 ? "+" : "" }}{{ exp.Quantity }}</span><span class="river-exp-unit"> EXP</span></span>
-          </div>
-        </li>
+      @case ('award') {
+        @if (row.kind === 'award') {
+          <li>
+            <div class="river-exp-row">
+              <span class="river-exp-label">{{ row.award | exp:'label' }}{{ ' ' }}</span>
+              <span class="river-exp-value river-exp-value-with-unit"><span>{{ row.award.Quantity > 0 ? "+" : "" }}{{ row.award.Quantity }}</span><span class="river-exp-unit"> EXP</span></span>
+            </div>
+          </li>
+        }
+      }
+      @case ('unbound') {
+        @if (row.kind === 'unbound') {
+          <li>
+            <div class="river-exp-row">
+              <span class="river-exp-label">{{ row.ref | stat }}{{ ' ' }}</span>
+              <span class="river-exp-value river-exp-value-with-unit"><span>{{ row.quantity > 0 ? "+" : "" }}{{ row.quantity }}</span><span class="river-exp-unit"> EXP</span></span>
+            </div>
+          </li>
+        }
       }
     }
   }
 </ul>
 
-@if(includesFlexibleExperience) {
+@if (includesFlexibleExperience) {
   <ul class="river-exp-list" riverExpColumnAlign>
-    <h4 class="river-exp-total"><span>Flexible Experience: </span><span class="river-exp-value">{{flexible.Quantity}} total</span></h4>
+    <h4 class="river-exp-total"><span>Flexible Experience: </span><span class="river-exp-value">{{ flexibleQuantity }} total</span></h4>
     <li>
-      <app-set-exp #setFlex
-        [limit]="flexible.Quantity"
-        [options]="flexible.Options"
-        [enlist]="true" 
-        />
+      <app-set-exp
+        [limit]="flexibleQuantity"
+        [options]="flexibleOptions"
+        [enlist]="true"
+        (choice)="onChoice($event)" />
     </li>
   </ul>
 }

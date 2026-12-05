@@ -53,7 +53,7 @@ export class RiverExpColumnAlignDirective implements AfterViewInit, OnDestroy {
     rows.forEach(row => row.style.removeProperty('--river-exp-label-width'));
 
     const visibleRows = rows.flatMap(row => {
-      const label = row.firstElementChild as HTMLElement | null;
+      const label = row.querySelector<HTMLElement>(':scope > :first-child');
       const value = row.querySelector<HTMLElement>('.river-exp-value');
       if (!label || !value || row.getBoundingClientRect().width === 0) return [];
       return [{ row, label, value }];

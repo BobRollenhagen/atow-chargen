@@ -1,0 +1,78 @@
+<h1><label [for]="'toggleVisibilityStage' + stage">{{ title }}</label>@if (hasHideButton) {
+  <input type="button" [title]="'toggleVisibilityStage' + stage" [value]="visible ? 'hide' : 'show'"
+    [id]="'toggleVisibilityStage' + stage" [name]="'toggleVisibilityStage' + stage" (click)="toggleVisibility(!visible)"/>
+}</h1>
+<section class="stage-timeline" aria-label="Stage timeline">
+  <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
+  <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
+</section>
+<div [hidden]="!visible">
+  @if (!currentModule) {
+    @if (prompt) { <p>{{ prompt }}</p> }
+  }
+
+  <div class="background-selection-row">
+    <span [class.incomplete]="!currentModule">
+      <form>
+        <label [for]="'bkg' + stage"><h3>Background</h3></label>
+        <select title="background" name="background" [id]="'bkg' + stage" [(ngModel)]="currentModuleId" (ngModelChange)="moduleChanged()">
+          <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
+          @for (module of modules; track module.Id) {
+            <option class="opt" [ngValue]="module.Id">{{ module.Label }}</option>
+          }
+        </select>
+      </form>
+    </span>
+  </div>
+
+  @if (currentModule) {
+    <div>
+      {{ currentModule.Citation | citation }}
+      <app-requirement-display [requirement]="moduleReq" />
+      @if (currentCost !== undefined) {
+        <p>Module Cost: {{ currentCost }} XP</p>
+      }
+      <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
+      <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+
+      @if (currentOptions.length > 0) {
+        <span [class.incomplete]="!currentOption"><form>
+          <label [for]="'bkgopt' + stage"><h3>Option</h3></label>
+          <select title="background option" name="background option" [id]="'bkgopt' + stage" [(ngModel)]="currentOptionId" (ngModelChange)="optionChanged()">
+            <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
+            @for (option of currentOptions; track option.Id) {
+              <option class="opt" [ngValue]="option.Id">{{ option.Label }}</option>
+            }
+          </select>
+        </form></span>
+        @if (currentOption) {
+          {{ currentOption.Citation | citation }}
+          <app-requirement-display [requirement]="optionReq" />
+          <h4 class="river-exp-total"><span>{{ currentOption.Label }} Subtotal: </span><span class="river-exp-value">{{ optionSubtotal }}</span></h4>
+          <app-exp #optionalexp [values]="optionExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+        }
+      }
+    </div>
+  }
+
+  <div [hidden]="!currentModule">
+    <app-random-life-event #rle
+      [stage]="stage"
+      [suggestedModifiers]="lifeEventModifiers"
+      (changed)="checkForComplete()"
+      (complete)="checkForComplete()" />
+  </div>
+
+  @if (currentModule) {
+    <h3><label [for]="'changeAff' + stage">Change affiliation?</label><input type="checkbox" [id]="'changeAff' + stage" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()"/></h3>
+    <p>This decision is optional.  Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />  For affiliation change rules {{ affChangeCitation | citation }}</p>
+    @if (changeAffState === 'on') {
+      <app-newaff #newaff
+        [excludedAffiliations]="excludedAffiliations"
+        [currentYear]="changeYear"
+        (changed)="checkForComplete()"
+        (complete)="onNewaffComplete()"
+        (affiliationChanged)="checkForComplete()" />
+    }
+  }
+</div>

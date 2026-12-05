@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Tags",
+  "type": "object",
+  "properties": {
+    "Tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Implies": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/TagId"
+            },
+            "uniqueItems": true,
+            "description": "Tags a character also holds whenever it holds this one."
+          },
+          "Planned": {
+            "type": "boolean",
+            "description": "Named by requirements, but nothing in the rule data grants it yet."
+          }
+        },
+        "required": [
+          "Id",
+          "Label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Exclusive": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Tags": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/TagId"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "Name",
+          "Tags"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Sets of tags of which a character may hold at most one."
+    }
+  },
+  "required": [
+    "Tags"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,43 @@
+{
+  "Citation": {"Book":"book:a-time-of-war","Page":52},
+  "Experience": [
+    {"Stat":"attribute:strength","Quantity":100},
+    {"Stat":"attribute:body","Quantity":100},
+    {"Stat":"attribute:dexterity","Quantity":100},
+    {"Stat":"attribute:reflexes","Quantity":100},
+    {"Stat":"attribute:intelligence","Quantity":100},
+    {"Stat":"attribute:willpower","Quantity":100},
+    {"Stat":"attribute:charisma","Quantity":100},
+    {"Stat":"attribute:edge","Quantity":100},
+    {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":20},
+    {"Stat":"skill:perception","Quantity":10}
+  ],
+  "Prereq": {
+    "And": [
+      {"Stat":"attribute:strength","Op":">","Level":0},
+      {"Stat":"attribute:body","Op":">","Level":0},
+      {"Stat":"attribute:dexterity","Op":">","Level":0},
+      {"Stat":"attribute:reflexes","Op":">","Level":0},
+      {"Stat":"attribute:intelligence","Op":">","Level":0},
+      {"Stat":"attribute:willpower","Op":">","Level":0},
+      {"Stat":"attribute:charisma","Op":">","Level":0},
+      {"Stat":"attribute:edge","Op":">","Level":0}
+    ]
+  },
+  "Stages": [
+    {"Stage":0,"Title":"Introduction"},
+    {"Stage":1,"Title":"Early Childhood","Prompt":"Select an early childhood background for your character."},
+    {"Stage":2,"Title":"Late Childhood","Prompt":"Select a late childhood background for your character."},
+    {"Stage":3,"Title":"Higher Education","Prompt":"Select an education background for your character."},
+    {"Stage":4,"Title":"Real Life","Prompt":"Select a background for your character."}
+  ],
+  "Vitals": {
+    "EarliestYear": 2398,
+    "LatestYear": 3175,
+    "MinimumAge": 16,
+    "StartingYear": 3076,
+    "StartingAge": 21,
+    "TargetExperience": 5000,
+    "MinimumTargetExperience": 3000
+  }
+}

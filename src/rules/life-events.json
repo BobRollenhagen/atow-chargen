@@ -1,0 +1,71 @@
+{
+  "Citation": {"Book":"book:a-time-of-war-companion","Page":77},
+  "Dice": 2,
+  "Outcomes": [
+    {
+      "Roll": 2,
+      "Label": "Catastrophic!",
+      "Experience": {"1":-100,"2":-200,"3":-400,"4":-500},
+      "Restricted": {"Fraction":2,"Kinds":["attribute","trait"]}
+    },
+    {
+      "Roll": 3,
+      "Label": "Horrific!",
+      "Experience": {"1":-75,"2":-150,"3":-300,"4":-375},
+      "Restricted": {"Fraction":3,"Kinds":["attribute","trait"]}
+    },
+    {"Roll":4,"Label":"Terrible!","Experience":{"1":-50,"2":-100,"3":-200,"4":-250}},
+    {"Roll":5,"Label":"Bad","Experience":{"1":-25,"2":-50,"3":-100,"4":-125}},
+    {"Roll":6,"Label":"Not So Bad","Experience":{"1":-10,"2":-20,"3":-50,"4":-60}},
+    {"Roll":7,"Label":"Mundane","Experience":{"1":0,"2":0,"3":0,"4":0}},
+    {"Roll":8,"Label":"Medicore","Experience":{"1":10,"2":20,"3":50,"4":60}},
+    {"Roll":9,"Label":"Pretty Good","Experience":{"1":25,"2":50,"3":100,"4":125}},
+    {"Roll":10,"Label":"Great!","Experience":{"1":50,"2":100,"3":200,"4":250}},
+    {
+      "Roll": 11,
+      "Label": "Awesome!",
+      "Experience": {"1":75,"2":150,"3":300,"4":375},
+      "Restricted": {"Fraction":3,"Kinds":["attribute","trait"]}
+    },
+    {
+      "Roll": 12,
+      "Label": "Blessed!",
+      "Experience": {"1":100,"2":200,"3":400,"4":500},
+      "Restricted": {"Fraction":2,"Kinds":["attribute","trait"]}
+    }
+  ],
+  "Modifiers": [
+    {
+      "From": 2398,
+      "Rules": [
+        {"Label":"Privileged Life","Value":1,"When":{"Tag":"upbringing:privileged"}},
+        {"Label":"Low-Class Life","Value":-1,"When":{"Tag":"upbringing:low-class"}},
+        {"Label":"Hard-Knock Life","Value":-2,"When":{"Tag":"upbringing:hard-knock"}},
+        {"Label":"Warrior Class","Value":1,"When":{"Tag":"class:warrior"}},
+        {"Label":"Great House or Inner Sphere Clan","Value":1,"When":{"Tag":"location:inner-sphere"}},
+        {
+          "Label": "Minor Periphery State or Homeworld Clan",
+          "Value": -1,
+          "When": {
+            "Or": [
+              {"Tag":"location:periphery"},
+              {"And":[{"Tag":"location:clan"},{"Not":{"Tag":"location:inner-sphere"}}]}
+            ]
+          }
+        },
+        {"Label":"Repeating Stage 3 one or more times","Value":-1,"When":{"Tag":"stage:3","Count":2}},
+        {
+          "Label": "Repeating Stage 4 one time",
+          "Value": -1,
+          "When": {"And":[{"Tag":"stage:4","Count":2},{"Not":{"Tag":"stage:4","Count":3}}]}
+        },
+        {"Label":"Repeating Stage 4 more than one time","Value":-2,"When":{"Tag":"stage:4","Count":3}},
+        {
+          "Label": "Character created with 7,000 XP or more",
+          "Value": -1,
+          "PerXp": {"Minimum":7000,"Over":6500,"Step":500}
+        }
+      ]
+    }
+  ]
+}

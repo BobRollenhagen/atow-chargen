@@ -2,38 +2,23 @@
   <div [class.river-exp-row]="showQuantity">
     <span class="river-exp-label">
       @if (isDirectFreeformOption) {
-        <app-star-exp #starChoices
+        <app-stat-choice
+          [ref]="options[0]"
+          [quantity]="quantity"
           [assignedIndex]="i"
           [showLabel]="true"
           [showQuantity]="false"
-          [exp]="asExp(pickedOption[i]!)" />
+          (choice)="onChoice($event)" />
       } @else {
-        <app-or-exp #pickerChoices
-          (choice)="onPickerChoice($event, i)"
+        <app-or-exp
           [options]="options"
           [quantity]="quantity"
+          [assignedIndex]="i"
           [showLabel]="true"
           [showQuantity]="false"
-          [disabledOptionIndexes]="disabledIndexes[i]"/>
-      }
-      @if (!isDirectFreeformOption) {
-        <span>
-          @if (extraType(pickedOption[i]) === 'text') {
-            <app-star-exp #starChoices
-              [assignedIndex]="i"
-              [showLabel]="false"
-              [showQuantity]="false"
-              [exp]="asExp(pickedOption[i]!)" />
-          }
-          @if (extraType(pickedOption[i]) === 'dropdown') {
-            <app-or-exp #orChoices
-              [assignedIndex]="i"
-              [options]="cachedSubOptions[i]"
-              [quantity]="quantity"
-              [showLabel]="false"
-              [showQuantity]="false" />
-          }
-        </span>
+          [disabledOptionIndexes]="disabledFor(i)"
+          (picked)="onPicked(i, $event)"
+          (choice)="onChoice($event)" />
       }
     </span>
     @if (showQuantity) {
@@ -42,10 +27,9 @@
   </div>
 </ng-template>
 
-
 @if (!enlist) {
   @for (i of indexes; track i) {
-    <ng-container *ngTemplateOutlet="body; context: {$implicit: i}" [class.incomplete]="!isIndexComplete(i)" />
+    <ng-container *ngTemplateOutlet="body; context: {$implicit: i}" />
   }
 } @else {
   @for (i of indexes; track i) {

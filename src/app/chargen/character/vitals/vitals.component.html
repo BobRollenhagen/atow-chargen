@@ -1,11 +1,11 @@
 <form>
-  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" (change)="nameChanged($event)"/></span>
-  <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="2398" [max]="3175" placeholder="3076" [valueAsNumber]="startingYear" class="num" (change)="startYearChanged($event)" #startYear /></span>
-  <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="16" placeholder="21" [valueAsNumber]="startingAge" class="num" (change)="ageChanged($event)" #startAge/></span>
-  <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="3000" placeholder="5000" [valueAsNumber]="targetExperience" class="num"/></span>
-  <span class="wrapper"><label for="birthYear">Birth Year</label><input id="birthYear" type="number" [max]="maxBirthYear" [min]="2382" [valueAsNumber]="yearOfBirth" (change)="yearOfBirthChanged($event)" #birthYear class="num" #birth></span>
+  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" #name (change)="nameChanged(name)"/></span>
+  <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="limits.EarliestYear + limits.MinimumAge" [max]="limits.LatestYear" [placeholder]="limits.StartingYear" [valueAsNumber]="startingYear" class="num" (change)="startYearChanged()" #startYear /></span>
+  <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="limits.MinimumAge" [placeholder]="limits.StartingAge" [valueAsNumber]="startingAge" class="num" (change)="ageChanged()" #startAge/></span>
+  <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="limits.MinimumTargetExperience" [placeholder]="limits.TargetExperience" [valueAsNumber]="targetExperience" class="num"/></span>
+  <span class="wrapper"><label for="birthYear">Birth Year</label><input id="birthYear" type="number" [max]="maxBirthYear" [min]="limits.EarliestYear" [valueAsNumber]="yearOfBirth" (change)="yearOfBirthChanged()" #birthYear class="num"></span>
   <span class="wrapper"><label for="archtype">Archtype</label>
-  <select name="archtype" id="archtype" #archtype (change)="currentArchtypeChanged($event)">
+  <select name="archtype" id="archtype" #archtype (change)="currentArchtypeChanged()">
     <option hidden disabled selected value> -- select an option -- </option>
     @for (archtype of archtypes; track archtype) {
       <option class="opt">{{ archtype | archtype }}</option>

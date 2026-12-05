@@ -1,152 +1,116 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
 import { Character } from '../../../character/character';
-import { Archtype, EnumMap, Eternal, clamp } from '../../../utils/common';
+import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
+import { RulesService } from '../../../rules-engine/rules.service';
+import { Year } from '../../../rules-engine/year';
 
 @Component({
-    selector: 'app-vitals',
-    templateUrl: './vitals.component.html',
-    styleUrls: ['./vitals.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-vitals',
+  templateUrl: './vitals.component.html',
+  styleUrls: ['./vitals.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class VitalsComponent implements OnInit {
   @Input({ required: true }) character!: Character;
-
   @ViewChild('startYear') startYear!: ElementRef<HTMLInputElement>;
   @ViewChild('startAge') startAge!: ElementRef<HTMLInputElement>;
   @ViewChild('birthYear') birthYear!: ElementRef<HTMLInputElement>;
   @ViewChild('archtype') archtype!: ElementRef<HTMLSelectElement>;
-
-  @Output() archtypeChanged = new EventEmitter<Archtype>();
+  @Output() archtypeChanged = new EventEmitter<ArchetypeId>();
   @Output() characterChanged = new EventEmitter<Character>();
-  @Output() startingYearChanged = new ReplaySubject<Eternal>();
-  @Output() birthYearChanged = new ReplaySubject<Eternal>();
+  @Output() startingYearChanged = new ReplaySubject<Year>(1);
+  @Output() birthYearChanged = new ReplaySubject<Year>(1);
 
-  _startingYear: number = 3076;
-  _startingAge: number = 21;
-  targetExperience: number = 5000;
-  characterName: string = ''
-  private _currentArchtype: Archtype | undefined = undefined;
+  readonly limits: Vitals;
+  targetExperience: number;
+  characterName = '';
+  currentArchtype?: ArchetypeId;
+  private _startingYear: number;
+  private _startingAge: number;
 
-  get startingYear(): Eternal {
-    return Math.max(this._startingYear, 2398+16) as Eternal;
+  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {
+    this.limits = rules.vitals;
+    this._startingYear = this.limits.StartingYear;
+    this._startingAge = this.limits.StartingAge;
+    this.targetExperience = this.limits.TargetExperience;
   }
 
+  /** The year play starts: late enough for a character of the minimum age, and within the setting's years. */
+  get startingYear(): Year {
+    return this.rules.clampYear(Math.max(this._startingYear, this.limits.EarliestYear + this.limits.MinimumAge));
+  }
   set startingYear(value: number) {
-    if(value < 0) return;
-    if(this._startingYear > value) {
-      this.startingAge -= (this.startingYear - value);
-    } else {
-      this.startingAge += value - this.startingYear;
-    }
+    if (!Number.isFinite(value)) return;
+    const previous = this.startingYear;
     this._startingYear = value;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
+    this.startingAge += this.startingYear - previous;
   }
 
+  /** At least the minimum age, and no older than the setting's earliest year allows. */
   get startingAge(): number {
-    return Math.max(16, this._startingAge);
+    return Math.min(Math.max(this.limits.MinimumAge, this._startingAge), this.startingYear - this.limits.EarliestYear);
   }
-
   set startingAge(value: number) {
-    this._startingAge = Math.max(value, 16);
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
+    if (!Number.isFinite(value)) return;
+    this._startingAge = Math.max(value, this.limits.MinimumAge);
   }
 
-  get archtypes(): number[] {
-    const vals = EnumMap(Archtype)
-    return vals;
+  get yearOfBirth(): Year {
+    return this.rules.clampYear(this.startingYear - this.startingAge);
   }
-
-  get yearOfBirth(): Eternal {
-    return this.startingYear-this.startingAge as Eternal;
-  }
-
   set yearOfBirth(value: number) {
-    this.startingAge = this.startingYear - Math.max(value, 2398);
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
+    if (!Number.isFinite(value)) return;
+    this.startingAge = this.startingYear - Math.max(value, this.limits.EarliestYear);
   }
 
   get maxBirthYear(): number {
-    return this.startingYear - 16;
+    return this.startingYear - this.limits.MinimumAge;
   }
 
-  get currentArchtype():  Archtype | undefined {
-    return this._currentArchtype;
+  get archtypes(): ArchetypeId[] {
+    return this.rules.archetypeIds;
   }
 
-  set currentArchtype(val: Archtype | undefined) {
-    this._currentArchtype = val;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-  }
-
-  constructor(private ref: ChangeDetectorRef) {
-  }
   ngOnInit(): void {
     this.startingYearChanged.next(this.startingYear);
     this.birthYearChanged.next(this.yearOfBirth);
   }
 
-
-  nameChanged(e: Event) {
-    this.characterName = (e.target as HTMLInputElement).value;
+  nameChanged(input: HTMLInputElement): void {
+    this.characterName = input.value;
     this.character.Name = this.characterName;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-
     this.characterChanged.emit(this.character);
   }
 
-  ageChanged(e: Event) {
+  ageChanged(): void {
     this.startingAge = this.startAge.nativeElement.valueAsNumber;
     this.startAge.nativeElement.valueAsNumber = this.startingAge;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-
     this.characterChanged.emit(this.character);
-    if(!isNaN(this.yearOfBirth)) this.birthYearChanged.next(this.yearOfBirth);
+    this.birthYearChanged.next(this.yearOfBirth);
+    this.ref.detectChanges();
   }
 
-  startYearChanged(e: Event) {
+  startYearChanged(): void {
     this.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.startingYear;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-
     this.characterChanged.emit(this.character);
-    if(!isNaN(this.startingYear)) this.startingYearChanged.next(this.startingYear);
+    this.startingYearChanged.next(this.startingYear);
+    this.ref.detectChanges();
   }
 
-  yearOfBirthChanged(e: Event) {
+  yearOfBirthChanged(): void {
     this.yearOfBirth = this.birthYear.nativeElement.valueAsNumber;
     this.birthYear.nativeElement.valueAsNumber = this.yearOfBirth;
-
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-
     this.characterChanged.emit(this.character);
-    if(!isNaN(this.yearOfBirth)) this.birthYearChanged.next(this.yearOfBirth);
+    this.birthYearChanged.next(this.yearOfBirth);
+    this.ref.detectChanges();
   }
 
-  currentArchtypeChanged(e: Event) {
-    this.ref.detectChanges();  
-    this.ref.markForCheck();
-    
-    const val = Archtype[this.archtype.nativeElement.selectedIndex-1] as keyof typeof Archtype
-    this.currentArchtype = Archtype[val];
-
+  currentArchtypeChanged(): void {
+    this.currentArchtype = this.archtypes[this.archtype.nativeElement.selectedIndex - 1];
+    if (this.currentArchtype) this.archtypeChanged.emit(this.currentArchtype);
     this.characterChanged.emit(this.character);
   }
 }
-

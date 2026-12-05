@@ -1,3 +1,65 @@
 {
-    "js/ts.tsdk.path": "node_modules\\typescript\\lib"
+    "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+    "json.schemas": [
+        {
+            "fileMatch": [
+                "/src/rules/affiliations.json"
+            ],
+            "url": "./src/rules/schema/affiliations.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/archetypes.json"
+            ],
+            "url": "./src/rules/schema/archetypes.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/books.json"
+            ],
+            "url": "./src/rules/schema/books.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/catalog.json"
+            ],
+            "url": "./src/rules/schema/catalog.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/defaults.json"
+            ],
+            "url": "./src/rules/schema/defaults.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/fields.json"
+            ],
+            "url": "./src/rules/schema/fields.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/life-event-modifiers.json"
+            ],
+            "url": "./src/rules/schema/life-event-modifiers.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/modules.json"
+            ],
+            "url": "./src/rules/schema/modules.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/schools.json"
+            ],
+            "url": "./src/rules/schema/schools.schema.json"
+        },
+        {
+            "fileMatch": [
+                "/src/rules/tags.json"
+            ],
+            "url": "./src/rules/schema/tags.schema.json"
+        }
+    ]
 }

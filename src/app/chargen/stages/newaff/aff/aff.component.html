@@ -1,22 +1,23 @@
-<span [class.incomplete]="affSel.selectedIndex === 0"><form>
+<span [class.incomplete]="currentAffiliationIndex === undefined"><form>
   <label for="aff"><h3>Affiliation</h3></label>
-  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged($event)" #affSel>
+  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged()">
     <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
-    @for (aff of affiliations; track $index) {
-      <option class="opt" [ngValue]="affiliations.indexOf(aff)">{{ aff.Name }}</option>
+    @for (aff of affiliations; track aff.Id) {
+      <option class="opt" [ngValue]="$index">{{ aff.Label }}</option>
     }
   </select>
   @if (currentAffiliation) {
     <div>
-      {{ currentAffiliation.Citation| citation }}
-      <app-requirement-display [requirement]="currentAffiliation.Prereq" />
+      {{ currentAffiliation.Citation | citation }}
+      <app-requirement-display [requirement]="affiliationReq" />
     </div>
   }
 </form></span>
 
 <div [hidden]="!currentAffiliation">
-  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{affSubTotal}}</span></h4>
-  <app-exp 
+  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ affSubTotal }}</span></h4>
+  <app-exp #exp
     [values]="currentExperience"
-    [flexible]="currentFlexibleExperience" #exp />
+    [flexible]="currentFlexibleExperience"
+    (choice)="choice.emit($event)" />
 </div>
