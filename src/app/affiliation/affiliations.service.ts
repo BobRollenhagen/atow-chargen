@@ -919,7 +919,7 @@ export class AffiliationsService {
           { Kind: Statistic.Trait, Trait: Trait.NaturalAptitude, Skill: Skill.Strategy, Op: '>', Level: 0 }
         ]}],
         Then: [
-          { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>', Level: 4 },
+          { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 4 },
         ]
       },
       Protocol: FedSunsProtocol,

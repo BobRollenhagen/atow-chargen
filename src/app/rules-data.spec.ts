@@ -4,7 +4,8 @@ import { AffiliationsService } from './affiliation/affiliations.service';
 import { BackgroundsService } from './background/backgrounds.service';
 import { EducationService } from './education/education.service';
 import { FieldService } from './education/field.service';
-import { Experience, Requirement } from './utils/common';
+import { Eternal, Experience, Requirement } from './utils/common';
+import { EducationType } from './education/education';
 import { requiredMatches } from './utils/reqs/requirements';
 
 /*
@@ -213,6 +214,22 @@ describe('rule data', () => {
       });
     }
     expect(problems.size, [...problems].sort().join('\n')).toBe(KNOWN_NAME_PROBLEMS);
+  });
+
+  it('lists only fields that exist in school levels', () => {
+    const education = new EducationService(new FieldService());
+    const problems = new Set<string>();
+    for (let year = FIRST_YEAR; year <= LAST_YEAR; year++) {
+      for (const school of education.Educations) {
+        const info = school.At((year - FIRST_YEAR) as Eternal);
+        for (const level of [EducationType.Basic, EducationType.Advanced, EducationType.Special]) {
+          for (const option of info?.[level]?.Options ?? []) {
+            if (!fieldNames.has(option.Name)) problems.add(`${info!.Name} ${EducationType[level]}: '${option.Name}'`);
+          }
+        }
+      }
+    }
+    expect([...problems]).toEqual([]);
   });
 
   it('has no prerequisite that every origin fails', () => {
