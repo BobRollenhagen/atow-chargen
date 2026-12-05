@@ -1,61 +1,29 @@
-import Ajv2020, { ValidateFunction } from 'ajv/dist/2020';
-import affiliations from '../../rules/schema/affiliations.schema.json';
-import archetypes from '../../rules/schema/archetypes.schema.json';
-import books from '../../rules/schema/books.schema.json';
-import catalog from '../../rules/schema/catalog.schema.json';
-import defaults from '../../rules/schema/defaults.schema.json';
-import defs from '../../rules/schema/defs.schema.json';
-import fields from '../../rules/schema/fields.schema.json';
-import lifeEvents from '../../rules/schema/life-events.schema.json';
-import modules from '../../rules/schema/modules.schema.json';
-import schools from '../../rules/schema/schools.schema.json';
-import tags from '../../rules/schema/tags.schema.json';
-import { RulesFiles } from './rules-data';
-import { bundledRules } from './rules-files';
-import { JsonSchema, RULE_FILES, SHARED_SCHEMA, rulesSchemas } from './schema';
-import { testRulesFiles } from './testing/fixtures';
-
-const committed: Record<string, unknown> = {
-  affiliations, archetypes, books, catalog, defaults, defs, fields,
-  'life-events': lifeEvents, modules, schools, tags
-};
-
-/** Validators for each rule file, as an editor would apply the schemas. */
-function validators(schemas: Record<string, JsonSchema>): Record<string, ValidateFunction> {
-  const base = 'https://rules.invalid/schema/';
-  const ajv = new Ajv2020({ allErrors: true, strictTypes: false, strictTuples: false });
-  ajv.addKeyword('enumDescriptions');
-  for (const [name, schema] of Object.entries(schemas)) ajv.addSchema(schema, `${base}${name}.schema.json`);
-  return Object.fromEntries(Object.keys(schemas)
-    .filter(name => name !== SHARED_SCHEMA)
-    .map(name => [name, ajv.getSchema(`${base}${name}.schema.json`)!]));
-}
-
-function problems(validate: ValidateFunction, data: unknown): string[] {
-  return validate(data) ? [] : (validate.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`);
-}
+import { RULE_FILE_KEYS, RulesFileError, RulesParser } from './parse';
+import { bundledRules, bundledSchemas } from './rules-files';
+import { rulesSchemas } from './schema';
+import { testRulesFiles, testWorld } from './testing/fixtures';
 
 describe('rule file schemas', () => {
   it('are up to date with the rule files (if not, run `npm run rules:schema`)', () => {
     const generated = rulesSchemas(bundledRules);
-    expect(Object.keys(committed).sort()).toEqual(Object.keys(generated).sort());
+    expect(Object.keys(bundledSchemas).sort()).toEqual(Object.keys(generated).sort());
     for (const [name, schema] of Object.entries(generated)) {
-      expect(committed[name], `src/rules/schema/${name}.schema.json`).toEqual(schema);
+      expect(bundledSchemas[name], `src/rules/schema/${name}.schema.json`).toEqual(schema);
     }
   });
 
   it('accept every bundled rule file', () => {
-    const validate = validators(rulesSchemas(bundledRules));
-    for (const [key, name] of Object.entries(RULE_FILES)) {
-      expect(problems(validate[name], bundledRules[key as keyof RulesFiles]).slice(0, 10), name).toEqual([]);
+    const parser = new RulesParser(rulesSchemas(bundledRules));
+    for (const key of RULE_FILE_KEYS) {
+      expect(parser.problems(key, bundledRules[key]).slice(0, 10), key).toEqual([]);
     }
   });
 
   describe('flag mistakes in', () => {
-    const validate = validators(rulesSchemas(testRulesFiles));
+    const parser = new RulesParser(rulesSchemas(testRulesFiles));
     const { Vitals } = testRulesFiles.defaults;
-    const experience = (...entries: unknown[]) => problems(validate[RULE_FILES.defaults], { Experience: entries, Vitals });
-    const requirement = (prereq: unknown) => problems(validate[RULE_FILES.defaults], { Experience: [], Prereq: prereq, Vitals });
+    const experience = (...entries: unknown[]) => parser.problems('defaults', { Experience: entries, Vitals });
+    const requirement = (prereq: unknown) => parser.problems('defaults', { Experience: [], Prereq: prereq, Vitals });
 
     it('nothing when the data is right', () => {
       expect(experience(
@@ -106,11 +74,21 @@ describe('rule file schemas', () => {
     });
 
     it('a timeline whose first change leaves out a key the entity needs', () => {
-      const modules = (set: object) => problems(validate[RULE_FILES.modules], {
+      const modules = (set: object) => parser.problems('modules', {
         Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [{ From: 1, Add: set }, { From: 5, Remove: true }] }]
       });
       expect(modules({ Label: 'Camp', Cost: 10, Duration: 2, Experience: [] })).toEqual([]);
       expect(modules({ Label: 'Camp', Cost: 10, Experience: [] })).not.toEqual([]);
     });
+  });
+
+  it('are what loading checks the rule files against', () => {
+    const parser = new RulesParser(rulesSchemas(testWorld));
+    expect(parser.parse(testWorld)).toEqual(testWorld);
+    const broken = { ...testWorld, books: { Books: [{ Id: 'book:core' }] } };
+    expect(() => parser.parse(broken)).toThrow(RulesFileError);
+    try { parser.parse(broken); } catch (error) {
+      expect(error instanceof RulesFileError && error.problems).toEqual(['books /Books/0 must have required property \'Label\'']);
+    }
   });
 });
