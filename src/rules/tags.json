@@ -1,0 +1,69 @@
+{
+  "Tags": [
+    {"Id":"location:clan","Label":"Clan"},
+    {"Id":"location:inner-sphere","Label":"Inner Sphere"},
+    {"Id":"location:periphery","Label":"Periphery"},
+    {"Id":"policy:child-labor","Label":"Child labor"},
+    {"Id":"upbringing:privileged","Label":"Privileged life"},
+    {"Id":"upbringing:low-class","Label":"Low-class life"},
+    {"Id":"upbringing:hard-knock","Label":"Hard-knock life"},
+    {"Id":"class:warrior","Label":"Warrior class"},
+    {"Id":"stage:1","Label":"Stage 1"},
+    {"Id":"stage:2","Label":"Stage 2"},
+    {"Id":"stage:3","Label":"Stage 3"},
+    {"Id":"stage:4","Label":"Stage 4"},
+    {"Id":"field-level:basic","Label":"Basic field"},
+    {"Id":"field-level:advanced","Label":"Advanced field"},
+    {"Id":"field-level:special","Label":"Special field"},
+    {"Id":"school-category:civilian","Label":"Civilian"},
+    {"Id":"school-category:intelligence-police","Label":"Intelligence / Police"},
+    {"Id":"school-category:military","Label":"Military"},
+    {"Id":"school-category:officer","Label":"Officer"},
+    {"Id":"affiliation:clan-blood-spirit","Label":"Clan Blood Spirit","Planned":true},
+    {"Id":"affiliation:clan-cloud-cobra","Label":"Clan Cloud Cobra","Planned":true},
+    {"Id":"affiliation:clan-diamond-shark","Label":"Clan Diamond Shark","Planned":true},
+    {"Id":"affiliation:clan-fire-mandrill","Label":"Clan Fire Mandrill","Planned":true},
+    {"Id":"affiliation:clan-ghost-bear","Label":"Clan Ghost Bear","Planned":true},
+    {"Id":"affiliation:clan-goliath-scorpion","Label":"Clan Goliath Scorpion","Planned":true},
+    {"Id":"affiliation:clan-hells-horses","Label":"Clan Hell's Horses","Planned":true},
+    {"Id":"affiliation:clan-sea-fox","Label":"Clan Sea Fox","Planned":true},
+    {"Id":"affiliation:clan-snow-raven","Label":"Clan Snow Raven","Planned":true},
+    {"Id":"affiliation:comstar","Label":"ComStar","Planned":true},
+    {"Id":"affiliation:free-rasalhague","Label":"Free Rasalhague","Planned":true},
+    {"Id":"affiliation:independent-mercenary","Label":"Independent/Mercenary","Planned":true},
+    {"Id":"affiliation:minor-periphery","Label":"Minor Periphery","Planned":true},
+    {"Id":"affiliation:sea-fox","Label":"Sea Fox","Planned":true},
+    {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
+    {"Id":"affiliation:terran-hegemony","Label":"Terran Hegemony","Planned":true},
+    {"Id":"affiliation:word-of-blake","Label":"Word of Blake","Planned":true},
+    {"Id":"field:clan-warrior","Label":"Clan Warrior","Planned":true},
+    {"Id":"field:clan-warrior-caste","Label":"Clan Warrior Caste","Planned":true},
+    {
+      "Id": "field:clan-warrior-scientist-or-technician-caste",
+      "Label": "Clan Warrior, Scientist, or Technician Caste",
+      "Planned": true
+    },
+    {
+      "Id": "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",
+      "Label": "Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist",
+      "Planned": true
+    },
+    {
+      "Id": "field:mechwarrior-cavalry-or-battle-armor-training",
+      "Label": "MechWarrior, Cavalry, or Battle Armor training",
+      "Planned": true
+    },
+    {"Id":"field:military-skill-field","Label":"Military Skill Field","Planned":true},
+    {
+      "Id": "field:natural-aptitude-in-one-of-the-eligible-fields",
+      "Label": "Natural Aptitude in one of the eligible Fields",
+      "Planned": true
+    },
+    {"Id":"field:protomech-warrior","Label":"ProtoMech Warrior","Planned":true},
+    {"Id":"field:scientist-caste","Label":"Scientist Caste","Planned":true},
+    {"Id":"field:warrior-or-merchant-caste","Label":"Warrior or Merchant Caste","Planned":true},
+    {"Id":"residence:solaris-vii","Label":"Solaris VII","Planned":true},
+    {"Id":"school:solaris-stable-internship","Label":"Solaris Stable Internship","Planned":true}
+  ],
+  "Exclusive": [{"Name":"Location","Tags":["location:inner-sphere","location:periphery"]}]
+}

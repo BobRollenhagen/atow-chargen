@@ -1,0 +1,658 @@
+{
+  "Levels": [{"Id":"basic","Label":"Basic"},{"Id":"advanced","Label":"Advanced"},{"Id":"special","Label":"Special"}],
+  "Schools": [
+    {
+      "Id": "school:technical-college",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technical College",
+            "Cost": 600,
+            "Tags": ["school-category:civilian"],
+            "Experience": [
+              {"Stat":"attribute:dexterity","Quantity":100},
+              {"Stat":"attribute:intelligence","Quantity":100},
+              {"Stat":"trait:equipped","Quantity":150},
+              {"Stat":"skill:computers","Quantity":20},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":30},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":200}
+            ],
+            "Levels": {
+              "basic": {
+                "Duration": 1,
+                "Fields": [
+                  "field:communications",
+                  "field:pilot-aerospace-civilian",
+                  "field:pilot-aircraft-civilian",
+                  "field:pilot-dropship",
+                  "field:pilot-exoskeleton",
+                  "field:technician-civilian"
+                ]
+              },
+              "advanced": {
+                "Duration": 2,
+                "Fields": [
+                  "field:cartographer",
+                  "field:engineer",
+                  "field:merchant-marine",
+                  "field:pilot-industrialmech",
+                  "field:pilot-jumpship",
+                  "field:technician-aerospace",
+                  "field:technician-mech",
+                  "field:technician-vehicle"
+                ]
+              }
+            },
+            "Citation": {"Book":"book:a-time-of-war","Page":72}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:trade-school",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Trade School",
+            "Cost": 560,
+            "Tags": ["school-category:civilian"],
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":50},
+              {
+                "Or": [
+                  {"Stat":"attribute:strength"},
+                  {"Stat":"attribute:body"},
+                  {"Stat":"attribute:dexterity"},
+                  {"Stat":"attribute:reflexes"},
+                  {"Stat":"attribute:willpower"},
+                  {"Stat":"attribute:charisma"},
+                  {"Stat":"attribute:edge"}
+                ],
+                "Quantity": 100
+              },
+              {"Stat":"trait:connections","Quantity":50},
+              {"Stat":"trait:equipped","Quantity":100},
+              {"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":20},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":200}
+            ],
+            "Levels": {
+              "basic": {"Duration":1,"Fields":["field:general-studies","field:merchant"]},
+              "advanced": {
+                "Duration": 2,
+                "Fields": [
+                  "field:analysis",
+                  "field:anthropologist",
+                  "field:archaeologist",
+                  "field:cartographer",
+                  "field:communications",
+                  "field:hpg-technician",
+                  "field:journalist",
+                  "field:manager",
+                  "field:medical-assistant",
+                  "field:merchant-marine"
+                ]
+              }
+            },
+            "Citation": {"Book":"book:a-time-of-war","Page":72}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:university",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "University",
+            "Cost": 710,
+            "Tags": ["school-category:civilian"],
+            "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":150},
+              {"Stat":"attribute:willpower","Quantity":75},
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 100,
+                "If": {
+                  "Not": {
+                    "Or": [
+                      {"Tag":"module-2:preparatory-school"},
+                      {"Tag":"module-1:nobility"},
+                      {"Tag":"module-1:white-collar"}
+                    ]
+                  }
+                }
+              },
+              {"Stat":"attribute:charisma","Quantity":25},
+              {"Stat":"attribute:edge","Quantity":25},
+              {
+                "Stat": "attribute:edge",
+                "Quantity": -100,
+                "If": {
+                  "Not": {
+                    "Or": [
+                      {"Tag":"module-2:preparatory-school"},
+                      {"Tag":"module-1:nobility"},
+                      {"Tag":"module-1:white-collar"}
+                    ]
+                  }
+                }
+              },
+              {"Stat":"trait:connections","Quantity":200},
+              {
+                "Stat": "trait:connections",
+                "Quantity": 200,
+                "If": {
+                  "Not": {
+                    "Or": [
+                      {"Tag":"module-2:preparatory-school"},
+                      {"Tag":"module-1:nobility"},
+                      {"Tag":"module-1:white-collar"}
+                    ]
+                  }
+                }
+              },
+              {"Stat":"trait:equipped","Quantity":50},
+              {"Stat":"trait:reputation","Quantity":75},
+              {
+                "Stat": "trait:reputation",
+                "Quantity": -100,
+                "If": {
+                  "Not": {
+                    "Or": [
+                      {"Tag":"module-2:preparatory-school"},
+                      {"Tag":"module-1:nobility"},
+                      {"Tag":"module-1:white-collar"}
+                    ]
+                  }
+                }
+              },
+              {"Stat":"trait:wealth","Quantity":-200},
+              {
+                "Stat": "trait:wealth",
+                "Quantity": -100,
+                "If": {
+                  "Not": {
+                    "Or": [
+                      {"Tag":"module-2:preparatory-school"},
+                      {"Tag":"module-1:nobility"},
+                      {"Tag":"module-1:white-collar"}
+                    ]
+                  }
+                }
+              },
+              {"Stat":"skill:computers","Quantity":25},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":20},
+              {"Stat":"skill:perception","Quantity":25},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":220}
+            ],
+            "Levels": {
+              "basic": {
+                "Duration": 1,
+                "Fields": [
+                  "field:cartographer",
+                  "field:communications",
+                  "field:general-studies",
+                  "field:manager",
+                  "field:scientist",
+                  "field:technician-civilian"
+                ]
+              },
+              "advanced": {
+                "Duration": 2,
+                "Fields": [
+                  "field:analysis",
+                  "field:anthropologist",
+                  "field:archaeologist",
+                  "field:detective",
+                  "field:engineer",
+                  "field:hpg-technician",
+                  "field:planetary-surveyor",
+                  "field:medical-assistant",
+                  "field:politician",
+                  "field:technician-aerospace",
+                  "field:technician-vehicle"
+                ]
+              },
+              "special": {
+                "Duration": 2,
+                "Fields": [
+                  "field:doctor",
+                  "field:lawyer",
+                  "field:military-scientist",
+                  "field:technician-mech",
+                  "field:technician-military"
+                ]
+              }
+            },
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 72,
+              "Notes": ["Additional exp found in Prereq section is not currently applied."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:solaris-internship",
+      "Timeline": [
+        {
+          "From": 2695,
+          "Set": {
+            "Label": "Solaris Internship",
+            "Cost": 700,
+            "Tags": ["school-category:civilian"],
+            "Prereq": {"And":[{"Tag":"residence:solaris-vii"},{"Stat":"trait:connections","Op":">=","Level":2}]},
+            "Experience": [
+              {"Stat":"attribute:charisma","Quantity":150},
+              {"Stat":"attribute:edge","Quantity":50},
+              {
+                "Or": [
+                  {"Stat":"attribute:strength"},
+                  {"Stat":"attribute:body"},
+                  {"Stat":"attribute:dexterity"},
+                  {"Stat":"attribute:reflexes"},
+                  {"Stat":"attribute:intelligence"},
+                  {"Stat":"attribute:willpower"}
+                ],
+                "Quantity": 50
+              },
+              {"Stat":"trait:connections","Quantity":100},
+              {"Stat":"trait:enemy","Quantity":-50},
+              {"Stat":"trait:reputation","Quantity":100},
+              {"Or":[{"Stat":"trait:equipped"},{"Stat":"trait:vehicle-level"}],"Quantity":100},
+              {"Stat":"skill:acting","Quantity":25},
+              {"Stat":"skill:interest","Params":{"subskill":"Solaris Games"},"Quantity":30},
+              {"Stat":"skill:perception","Quantity":20},
+              {"Stat":"skill:streetwise","Params":{"subskill":"Solaris"},"Quantity":25},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100}
+            ],
+            "Levels": {
+              "basic": {"Duration":2,"Fields":["field:communications","field:manager","field:technician-military"]},
+              "advanced": {
+                "Duration": 2,
+                "Fields": [
+                  "field:cavalry",
+                  "field:journalist",
+                  "field:mechwarrior",
+                  "field:pilot-battle-armor",
+                  "field:politician",
+                  "field:technician-mech"
+                ]
+              }
+            },
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 72,
+              "Notes": [
+                "Changed Streetwise skill to have Subskill of Solaris from any.",
+                "Changes introduction date based on data from sarna.net."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:police-academy",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Police Academy",
+            "Cost": 680,
+            "Tags": ["school-category:intelligence-police"],
+            "Experience": [
+              {"Stat":"attribute:reflexes","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"trait:connections","Quantity":50},
+              {"Stat":"trait:reputation","Quantity":100},
+              {"Stat":"skill:computers","Quantity":15},
+              {"Stat":"skill:driving","Params":{"subskill":"ground"},"Quantity":20},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":30},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":140}
+            ],
+            "Levels": {
+              "basic": {"Duration":0.5,"Fields":["field:police-officer"]},
+              "advanced": {
+                "Duration": 1,
+                "Fields": [
+                  "field:analysis",
+                  "field:communications",
+                  "field:detective",
+                  "field:intelligence",
+                  "field:technician-military"
+                ]
+              },
+              "special": {
+                "Duration": 2,
+                "Fields": [
+                  "field:covert-operations",
+                  "field:police-tactical-officer",
+                  "field:special-forces",
+                  "field:technician-aerospace",
+                  "field:technician-vehicle"
+                ]
+              }
+            },
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 72,
+              "Notes": ["Changed Driving skill to have Subskill of Ground from none given."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:intelligence-operative-training",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Intelligence Operative Training",
+            "Cost": 760,
+            "Tags": ["school-category:intelligence-police"],
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Stat":"attribute:willpower","Op":">=","Level":5},
+                {"Stat":"trait:connections","Op":">=","Level":2}
+              ]
+            },
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":150},
+              {
+                "Or": [
+                  {"Stat":"attribute:strength"},
+                  {"Stat":"attribute:body"},
+                  {"Stat":"attribute:dexterity"},
+                  {"Stat":"attribute:reflexes"},
+                  {"Stat":"attribute:charisma"},
+                  {"Stat":"attribute:edge"}
+                ],
+                "Quantity": 50
+              },
+              {"Stat":"trait:alternative-id","Quantity":50},
+              {"Stat":"trait:connections","Quantity":200},
+              {"Stat":"trait:in-for-life","Quantity":-300},
+              {"Stat":"trait:rank","Quantity":250},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:acting","Quantity":20},
+              {"Stat":"skill:computers","Quantity":20},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150}
+            ],
+            "Levels": {
+              "basic": {"Duration":1,"Fields":["field:basic-training"]},
+              "advanced": {
+                "Duration": 1,
+                "Fields": [
+                  "field:analysis",
+                  "field:covert-operations",
+                  "field:detective",
+                  "field:intelligence",
+                  "field:police-officer",
+                  "field:scout"
+                ]
+              },
+              "special": {"Duration":2,"Fields":["field:police-tactical-officer","field:special-forces"]}
+            },
+            "Citation": {"Book":"book:a-time-of-war","Page":72,"Notes":["Continued on page 73."]}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:military-academy",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Military Academy",
+            "Cost": 830,
+            "Tags": ["school-category:military","class:warrior"],
+            "Experience": [
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 100,
+                "If": {"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}}
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": -100,
+                "If": {"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}}
+              },
+              {
+                "Stat": "trait:connections",
+                "Quantity": 200,
+                "If": {"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}}
+              },
+              {
+                "Stat": "trait:reputation",
+                "Quantity": -100,
+                "If": {"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}}
+              },
+              {
+                "Stat": "trait:wealth",
+                "Quantity": -100,
+                "If": {"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}}
+              },
+              {"Stat":"attribute:strength","Quantity":50},
+              {"Stat":"attribute:body","Quantity":100},
+              {"Stat":"attribute:reflexes","Quantity":125},
+              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"trait:equipped","Quantity":100},
+              {"Stat":"trait:rank","Quantity":200},
+              {"Stat":"skill:leadership","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
+              {"Stat":"skill:swimming","Quantity":10},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100}
+            ],
+            "Levels": {
+              "basic": {"Duration":1,"Fields":["field:basic-training","field:basic-training-naval"]},
+              "advanced": {
+                "Duration": 1,
+                "Fields": [
+                  "field:analysis",
+                  "field:cavalry",
+                  "field:infantry",
+                  "field:marine",
+                  "field:mechwarrior",
+                  "field:pilot-aerospace-combat",
+                  "field:pilot-aircraft-combat",
+                  "field:pilot-dropship",
+                  "field:scientist",
+                  "field:scout",
+                  "field:ships-crew"
+                ]
+              },
+              "special": {
+                "Duration": 2,
+                "Fields": [
+                  "field:doctor",
+                  "field:infantry-anti-mech",
+                  "field:military-scientist",
+                  "field:pilot-battle-armor",
+                  "field:pilot-jumpship",
+                  "field:special-forces"
+                ]
+              }
+            },
+            "Citation": {"Book":"book:a-time-of-war","Page":73}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:military-enlistment",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Military Enlistment",
+            "Cost": 720,
+            "Tags": ["school-category:military","class:warrior"],
+            "Experience": [
+              {"Stat":"attribute:strength","Quantity":125},
+              {"Stat":"attribute:body","Quantity":125},
+              {"Stat":"attribute:reflexes","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"attribute:charisma","Quantity":-100},
+              {"Stat":"trait:equipped","Quantity":50},
+              {"Stat":"trait:rank","Quantity":100},
+              {"Stat":"skill:swimming","Quantity":10},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":200}
+            ],
+            "Levels": {
+              "basic": {"Duration":0.5,"Fields":["field:basic-training","field:basic-training-naval"]},
+              "advanced": {
+                "Duration": 1,
+                "Fields": [
+                  "field:cavalry",
+                  "field:infantry",
+                  "field:marine",
+                  "field:medical-assistant",
+                  "field:police-officer",
+                  "field:scout",
+                  "field:ships-crew",
+                  "field:technician-military"
+                ]
+              },
+              "special": {
+                "Duration": 2,
+                "Fields": [
+                  "field:police-tactical-officer",
+                  "field:infantry-anti-mech",
+                  "field:special-forces",
+                  "field:technician-aerospace",
+                  "field:technican-mech",
+                  "field:technician-vehicle"
+                ]
+              }
+            },
+            "Citation": {"Book":"book:a-time-of-war","Page":73}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:family-training",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Family Training",
+            "Cost": 570,
+            "Tags": ["school-category:military","class:warrior"],
+            "Prereq": {
+              "Or": [
+                {"Tag":"module-2:preparatory-school"},
+                {"Tag":"module-2:military-school"},
+                {"Stat":"trait:connections","Op":">=","Level":1}
+              ]
+            },
+            "Experience": [
+              {"Stat":"attribute:strength","Quantity":75},
+              {"Stat":"attribute:body","Quantity":75},
+              {"Stat":"attribute:reflexes","Quantity":50},
+              {"Stat":"attribute:willpower","Quantity":50},
+              {"Stat":"trait:equipped","Quantity":50},
+              {"Stat":"trait:rank","Quantity":100},
+              {"Stat":"skill:driving","Params":{"subskill":"ground"},"Quantity":15},
+              {"Stat":"skill:interest","Params":{"subskill":"Homeworld History"},"Quantity":20},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100}
+            ],
+            "Levels": {
+              "basic": {"Duration":0.5,"Fields":["field:basic-training","field:basic-training-naval"]},
+              "advanced": {
+                "Duration": 1,
+                "Fields": [
+                  "field:cavalry",
+                  "field:infantry",
+                  "field:marine",
+                  "field:mechwarrior",
+                  "field:pilot-aerospace-combat",
+                  "field:pilot-aircraft-combat",
+                  "field:pilot-dropship",
+                  "field:scout",
+                  "field:ships-crew"
+                ]
+              },
+              "special": {
+                "Duration": 2,
+                "Fields": ["field:infantry-anti-mech","field:special-forces","field:pilot-jumpship"]
+              }
+            },
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 73,
+              "Notes": [
+                "Changed Driving skill to have Subskill of Ground from none given.",
+                "Changed Survival skill to have Subskill of any from none given."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "school:officer-candidate-school",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Officer Candidate School",
+            "Cost": 550,
+            "Tags": ["school-category:officer","class:warrior"],
+            "Prereq": {
+              "And": [
+                {
+                  "Or": [
+                    {"Tag":"school:police-academy"},
+                    {"Tag":"school:intelligence-operative-training"},
+                    {"Tag":"school:military-academy"},
+                    {"Tag":"school:military-enlistment"},
+                    {"Tag":"school:family-training"}
+                  ]
+                },
+                {"Tag":"field-level:basic"},
+                {"Tag":"field-level:advanced"}
+              ]
+            },
+            "Experience": [
+              {"Stat":"attribute:charisma","Quantity":100},
+              {"Stat":"attribute:edge","Quantity":-200},
+              {"Stat":"trait:connections","Quantity":50},
+              {"Stat":"trait:equipped","Quantity":50},
+              {"Stat":"trait:rank","Quantity":250},
+              {"Stat":"trait:reputation","Quantity":50},
+              {"Stat":"trait:wealth","Quantity":100},
+              {"Stat":"skill:leadership","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":115}
+            ],
+            "Levels": {"basic":{"Duration":1,"Fields":["field:officer-training"]}},
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 73,
+              "Notes": [
+                "Changed Driving skill to have Subskill of Ground from none given.",
+                "Changed Survival skill to have Subskill of any from none given."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

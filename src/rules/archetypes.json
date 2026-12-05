@@ -1,0 +1,24 @@
+{
+  "Archetypes": [
+    {"Id":"archetype:noble","Label":"Noble"},
+    {"Id":"archetype:mechwarrior","Label":"MechWarrior"},
+    {"Id":"archetype:infantry","Label":"Infantry"},
+    {"Id":"archetype:tanker","Label":"Tanker"},
+    {"Id":"archetype:pilot","Label":"Pilot"},
+    {"Id":"archetype:explorer","Label":"Explorer"},
+    {"Id":"archetype:ships-officer","Label":"Ship's Officer"},
+    {"Id":"archetype:mercenary","Label":"Mercenary"},
+    {"Id":"archetype:pirate","Label":"Pirate"},
+    {"Id":"archetype:cop","Label":"Cop"},
+    {"Id":"archetype:diplomat","Label":"Diplomat"},
+    {"Id":"archetype:corp-exec","Label":"Corp Exec"},
+    {"Id":"archetype:journalist","Label":"Journalist"},
+    {"Id":"archetype:scientist","Label":"Scientist"},
+    {"Id":"archetype:engineer","Label":"Engineer"},
+    {"Id":"archetype:technician","Label":"Technician"},
+    {"Id":"archetype:academic","Label":"Academic"},
+    {"Id":"archetype:artist","Label":"Artist"},
+    {"Id":"archetype:entertainer","Label":"Entertainer"},
+    {"Id":"archetype:thug","Label":"Thug"}
+  ]
+}

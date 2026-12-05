@@ -3,7 +3,7 @@ import { EducationType } from '../education/education';
 import { Requirement } from './common';
 import { requirementGroupLabel } from './reqs/requirements';
 import { StatPipe } from './stat.pipe';
-import { TagRegistryService } from './tags/tag-registry.service';
+import { TagRegistryService } from '../rules-engine/tags/tag-registry.service';
 
 @Pipe({
   name: 'requirement',

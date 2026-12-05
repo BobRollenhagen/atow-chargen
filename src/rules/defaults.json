@@ -1,0 +1,27 @@
+{
+  "Citation": {"Book":"book:a-time-of-war","Page":52},
+  "Experience": [
+    {"Stat":"attribute:strength","Quantity":100},
+    {"Stat":"attribute:body","Quantity":100},
+    {"Stat":"attribute:dexterity","Quantity":100},
+    {"Stat":"attribute:reflexes","Quantity":100},
+    {"Stat":"attribute:intelligence","Quantity":100},
+    {"Stat":"attribute:willpower","Quantity":100},
+    {"Stat":"attribute:charisma","Quantity":100},
+    {"Stat":"attribute:edge","Quantity":100},
+    {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":20},
+    {"Stat":"skill:perception","Quantity":10}
+  ],
+  "Prereq": {
+    "And": [
+      {"Stat":"attribute:strength","Op":">","Level":0},
+      {"Stat":"attribute:body","Op":">","Level":0},
+      {"Stat":"attribute:dexterity","Op":">","Level":0},
+      {"Stat":"attribute:reflexes","Op":">","Level":0},
+      {"Stat":"attribute:intelligence","Op":">","Level":0},
+      {"Stat":"attribute:willpower","Op":">","Level":0},
+      {"Stat":"attribute:charisma","Op":">","Level":0},
+      {"Stat":"attribute:edge","Op":">","Level":0}
+    ]
+  }
+}

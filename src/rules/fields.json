@@ -1,0 +1,1469 @@
+{
+  "Fields": [
+    {
+      "Id": "field:anthropologist",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Anthropologist",
+            "Prereq": {"And":[{"Tag":"field:general-studies"},{"Stat":"attribute:intelligence","Op":">=","Level":4}]},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Anthropologist"}},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":"History of {}"}}},
+              {"Stat":"skill:investigation"},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:archaeologist",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Archaeologist",
+            "Prereq": {"And":[{"Tag":"field:general-studies"},{"Stat":"attribute:intelligence","Op":">=","Level":4}]},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Archaeologist"}},
+              {"Stat":"skill:appraisal"},
+              {"Stat":"skill:interest","Params":{"subskill":"Geology"}},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":"History of {}"}}},
+              {"Stat":"skill:navigation","Params":{"subskill":"ground"}},
+              {"Stat":"skill:perception"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:cartographer",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Cartographer",
+            "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Cartographer"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:navigation","Params":{"subskill":"air"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"ground"}},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:sensor-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:communications",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Communications",
+            "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:career","Params":{"subskill":"Communications"}},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:sensor-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:doctor",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Doctor",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:medical-assistant"},{"Tag":"field:scientist"}]},
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:intelligence","Op":">=","Level":5},
+                {"Stat":"attribute:willpower","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:career","Params":{"subskill":"Doctor"}},
+              {
+                "Or": [
+                  {"Stat":"skill:medtech","Params":{"subskill":"general"}},
+                  {"Stat":"skill:medtech","Params":{"subskill":"veterinary"}}
+                ]
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+              {
+                "Or": [
+                  {"Stat":"skill:surgery","Params":{"subskill":"general"}},
+                  {"Stat":"skill:surgery","Params":{"subskill":"veterinary"}}
+                ]
+              }
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": [
+                "Added subskill General for MedTech as none was provided.",
+                "Added subskill General for Surgery as none was provided."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:engineer",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Engineer",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:technician-civilian"},{"Tag":"field:technician-military"}]},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:appraisal"},
+              {"Stat":"skill:career","Params":{"subskill":"Engineer"}},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+              {
+                "Or": [
+                  {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+                ]
+              }
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": ["Removed subskill Nuclear for Technician so it is not duplicated."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:general-studies",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "General Studies",
+            "Prereq": {"And":[{"Stat":"attribute:intelligence","Op":">=","Level":3}]},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:hpg-technician",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "HPG Technician",
+            "Prereq": {
+              "And": [
+                {
+                  "Or": [{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"location:clan"}]
+                },
+                {"Tag":"field:communications"}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:communications","Params":{"subskill":"hyperpulse-generator"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:cryptography"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:journalist",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Journalist",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":3},
+                {"Stat":"attribute:charisma","Op":">=","Level":4},
+                {"Stat":"attribute:willpower","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:art","Params":{"subskill":"Writing"}},
+              {"Stat":"skill:career","Params":{"subskill":"Journalist"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:investigation"},
+              {"Stat":"skill:perception"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:lawyer",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Lawyer",
+            "Prereq": {
+              "And": [
+                {"Tag":"field:general-studies"},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Stat":"attribute:charisma","Op":">=","Level":4},
+                {"Stat":"attribute:willpower","Op":">=","Level":5}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:career","Params":{"subskill":"Lawyer"}},
+              {"Stat":"skill:interest","Params":{"subskill":"Law"}},
+              {"Stat":"skill:negotiation"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:manager",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Manager",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":5},
+                {"Stat":"attribute:charisma","Op":">=","Level":5}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:career","Params":{"subskill":"Management"}},
+              {"Stat":"skill:leadership"},
+              {"Stat":"skill:negotiation"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:training"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":82}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:medical-assistant",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Medical Assistant",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:dexterity","Op":">=","Level":3},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"MedTech"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:interest","Params":{"subskill":"Pharmacology"}},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"}},
+              {"Stat":"skill:perception"}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": ["Added subskill General for MedTech as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:merchant",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Merchant",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:charisma","Op":">=","Level":3},
+                {"Stat":"attribute:willpower","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:appraisal"},
+              {"Stat":"skill:career","Params":{"subskill":"Merchant"}},
+              {"Stat":"skill:negotiation"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": ["Added subskill General for MedTech as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:merchant-marine",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Merchant Marine",
+            "Prereq": {
+              "And": [{"Stat":"attribute:reflexes","Op":">=","Level":3},{"Stat":"trait:tds","Op":"=","Level":0}]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Merchant Marine"}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
+              {
+                "Or": [
+                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+                ]
+              },
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": ["Removed subskill Aeronautics for Technician so it is not duplicated."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-aerospace-civilian",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Aerospace (Civilian)",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:dexterity","Op":">=","Level":3},
+                {"Stat":"attribute:reflexes","Op":">=","Level":4},
+                {"Stat":"attribute:intelligence","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Aerospace Pilot"}},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"air"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}},
+              {"Stat":"skill:piloting","Params":{"subskill":"aerospace"}},
+              {"Stat":"skill:sensor-operations"}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 82,
+              "Notes": ["Removed subskill Aeronautics for Technician so it is not duplicated."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-aircraft-civilian",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Aircraft (Civilian)",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:dexterity","Op":">=","Level":3},
+                {"Stat":"attribute:reflexes","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Aircraft Pilot"}},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"air"}},
+              {
+                "Or": [
+                  {"Stat":"skill:piloting","Params":{"subskill":"aircraft"}},
+                  {"Stat":"skill:piloting","Params":{"subskill":"vtol"}}
+                ]
+              },
+              {"Stat":"skill:sensor-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-dropship",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - DropShip",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:intelligence","Op":">=","Level":3},
+                {"Stat":"attribute:willpower","Op":">=","Level":3},
+                {"Stat":"trait:tds","Op":"=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"DropShip Pilot"}},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}},
+              {"Stat":"skill:piloting","Params":{"subskill":"spacecraft"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-exoskeleton",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Exoskeleton",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:strength","Op":">=","Level":5},
+                {"Stat":"attribute:body","Op":">=","Level":5}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"myomer"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-industrialmech",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - IndustrialMech",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:dexterity","Op":">=","Level":3},
+                {"Stat":"attribute:reflexes","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:piloting","Params":{"subskill":"mech"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"myomer"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-jumpship",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - JumpShip",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":5},
+                {"Tag":"field:pilot-dropship"},
+                {"Stat":"trait:tds","Op":"=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:navigation","Params":{"subskill":"kf-jump"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:planetary-surveyor",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Planetary Surveyor",
+            "Prereq": {"And":[{"Stat":"attribute:intelligence","Op":">=","Level":6},{"Tag":"field:scientist"}]},
+            "Skills": [
+              {"Stat":"skill:appraisal"},
+              {
+                "Or": [
+                  {"Stat":"skill:driving","Params":{"subskill":"ground"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"rail"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"sea"}}
+                ]
+              },
+              {"Stat":"skill:navigation","Params":{"subskill":"ground"}},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:tracking","Params":{"subskill":"wilds"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:politician",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Politician",
+            "Prereq": {"And":[{"Stat":"attribute:charisma","Op":">=","Level":4},{"Tag":"field:manager"}]},
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:career","Params":{"subskill":"Politician"}},
+              {"Stat":"skill:leadership"},
+              {"Stat":"skill:negotiation"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:scientist",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Scientist",
+            "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Scientist"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:investigation"},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:science","Params":{"subskill":{"Choose":true}}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:technician-aerospace",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technician - Aerospace",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:technician-civilian"},{"Tag":"field:technician-military"}]},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+              {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:technician-civilian",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technician - Civilian",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":3},
+                {"Stat":"attribute:dexterity","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:appraisal"},
+              {"Stat":"skill:career","Params":{"subskill":"Technician"}},
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:technician-mech",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technician - 'Mech",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:technician-civilian"},{"Tag":"field:technician-military"}]},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:technician-vehicle",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technician - Vehicle",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:technician-civilian"},{"Tag":"field:technician-military"}]},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:analysis",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Analysis",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:willpower","Op":">=","Level":4},
+                {
+                  "Or": [
+                    {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                    {
+                      "And": [{"Tag":"field:police-officer"},{"Stat":"attribute:intelligence","Op":">=","Level":3}]
+                    }
+                  ]
+                }
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:cryptography"},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:strategy"},
+              {
+                "Or": [
+                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"sea"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"air"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"space"}}
+                ]
+              }
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:covert-operations",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Covert Operations",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:willpower","Op":">=","Level":4},
+                {
+                  "Or": [
+                    {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                    {
+                      "And": [{"Tag":"field:police-officer"},{"Stat":"attribute:intelligence","Op":">=","Level":3}]
+                    }
+                  ]
+                }
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:escape-artist"},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:strategy"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}}},
+              {
+                "Or": [
+                  {"Stat":"skill:tracking","Params":{"subskill":"urban"}},
+                  {"Stat":"skill:tracking","Params":{"subskill":"wilds"}}
+                ]
+              }
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:detective",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Detective",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:willpower","Op":">=","Level":4},
+                {
+                  "Or": [
+                    {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                    {
+                      "And": [{"Tag":"field:police-officer"},{"Stat":"attribute:intelligence","Op":">=","Level":3}]
+                    }
+                  ]
+                }
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Detective"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:interrogation"},
+              {"Stat":"skill:investigation"},
+              {"Stat":"skill:perception"},
+              {
+                "Or": [
+                  {"Stat":"skill:security-system","Params":{"subskill":"electrical"}},
+                  {"Stat":"skill:security-system","Params":{"subskill":"mechanical"}}
+                ]
+              },
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}}}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 83,
+              "Notes": ["Added subskill options for Security System as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:intelligence",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Intelligence",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:willpower","Op":">=","Level":4},
+                {
+                  "Or": [
+                    {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                    {
+                      "And": [{"Tag":"field:police-officer"},{"Stat":"attribute:intelligence","Op":">=","Level":3}]
+                    }
+                  ]
+                }
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:cryptography"},
+              {"Stat":"skill:investigation"},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:sensor-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:police-officer",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Police Officer",
+            "Prereq": {"Stat":"attribute:willpower","Op":">=","Level":3},
+            "Skills": [
+              {"Stat":"skill:acting"},
+              {"Stat":"skill:career","Params":{"subskill":"Police"}},
+              {
+                "Or": [
+                  {"Stat":"skill:driving","Params":{"subskill":"ground"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"rail"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"sea"}}
+                ]
+              },
+              {"Stat":"skill:martial-arts"},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"}},
+              {"Stat":"skill:small-arms"},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}}}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 83,
+              "Notes": ["Added subskill General for MedTech as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:police-tactical-officer",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Police Tactical Officer",
+            "Prereq": {"And":[{"Tag":"field:police-officer"},{"Stat":"attribute:reflexes","Op":">=","Level":4}]},
+            "Skills": [
+              {"Stat":"skill:climbing"},
+              {"Stat":"skill:demolitions"},
+              {"Stat":"skill:running"},
+              {"Stat":"skill:support-weapons"},
+              {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
+              {
+                "Pick": {
+                  "Count": 1,
+                  "Options": [
+                    {"Stat":"skill:thrown-weapons","Params":{"subskill":"blades"}},
+                    {"Stat":"skill:thrown-weapons","Params":{"subskill":"blunt"}},
+                    {"Stat":"skill:thrown-weapons","Params":{"subskill":"spear"}}
+                  ]
+                }
+              },
+              {"Stat":"skill:tracking","Params":{"subskill":"urban"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":83}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:basic-training",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Basic Training",
+            "Prereq": {
+              "And": [
+                {"Stat":"trait:rank","Op":">","Level":0},
+                {"Stat":"attribute:intelligence","Op":">=","Level":3},
+                {"Stat":"attribute:willpower","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Soldier"}},
+              {"Stat":"skill:martial-arts"},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"ground"}},
+              {"Stat":"skill:small-arms"}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 84,
+              "Notes": ["Added subskill General for MedTech as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:basic-training-naval",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Basic Training - Naval",
+            "Prereq": {
+              "And": [
+                {"Stat":"trait:rank","Op":">","Level":0},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Stat":"trait:tds","Op":"<=","Level":0}
+              ]
+            },
+            "Skills": [
+              {
+                "Or": [
+                  {"Stat":"skill:career","Params":{"subskill":"Pilot"}},
+                  {"Stat":"skill:career","Params":{"subskill":"Ship's Crew"}}
+                ]
+              },
+              {"Stat":"skill:martial-arts"},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}},
+              {"Stat":"skill:small-arms"},
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 84,
+              "Notes": ["Added subskill General for MedTech as none was provided."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:cavalry",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Cavalry",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:basic-training"},{"Tag":"school:solaris-internship"}]},
+                {"Stat":"attribute:dexterity","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:artillery"},
+              {
+                "Or": [
+                  {"Stat":"skill:driving","Params":{"subskill":"ground"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"rail"}},
+                  {"Stat":"skill:driving","Params":{"subskill":"sea"}}
+                ]
+              },
+              {"Stat":"skill:gunnery","Params":{"subskill":"ground"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 84,
+              "Notes": [
+                "Added subskill General for MedTech as none was provided.",
+                "Changed Gunnery subskill from \"Any Vehicle\" to Ground.",
+                "Removed Tactics subskill option of Sea."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:infantry",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Infantry",
+            "Prereq": {"Tag":"field:basic-training"},
+            "Skills": [
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}},
+              {"Stat":"skill:artillery"},
+              {"Stat":"skill:climbing"},
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:support-weapons"},
+              {"Stat":"skill:tactics","Params":{"subskill":"infantry"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:infantry-anti-mech",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Infantry - Anti 'Mech",
+            "Prereq": {"And":[{"Tag":"field:infantry"},{"Stat":"attribute:willpower","Op":">=","Level":5}]},
+            "Skills": [
+              {"Stat":"skill:acrobatics","Params":{"subskill":"gymnastics"}},
+              {"Stat":"skill:demolitions"},
+              {"Stat":"skill:perception"},
+              {"Stat":"skill:security-system","Params":{"subskill":"electrical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"myomer"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:marine",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Marine",
+            "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"<=","Level":0}]},
+            "Skills": [
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}},
+              {"Stat":"skill:demolitions"},
+              {"Stat":"skill:gunnery","Params":{"subskill":"spacecraft"}},
+              {
+                "Or": [
+                  {"Stat":"skill:security-system","Params":{"subskill":"electrical"}},
+                  {"Stat":"skill:security-system","Params":{"subskill":"mechanical"}}
+                ]
+              },
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:mechwarrior",
+      "Timeline": [
+        {
+          "From": 2439,
+          "Set": {
+            "Label": "MechWarrior",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:basic-training"},{"Tag":"school:solaris-internship"}]},
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:reflexes","Op":">=","Level":4}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:gunnery","Params":{"subskill":"mech"}},
+              {"Stat":"skill:piloting","Params":{"subskill":"mech"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+              {
+                "Or": [
+                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+                ]
+              }
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 84,
+              "Notes": [
+                "Removed Technican subskill options of Aeronautics and Cybernetics.",
+                "Changes introduction date based on data from sarna.net."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:military-scientist",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Military Scientist",
+            "Prereq": {"And":[{"Tag":"field:analysis"},{"Stat":"attribute:intelligence","Op":">=","Level":5}]},
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Military Scientist"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:cryptography"},
+              {"Stat":"skill:interest","Params":{"subskill":"Military History"}},
+              {"Stat":"skill:strategy"},
+              {
+                "Or": [
+                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"sea"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"air"}},
+                  {"Stat":"skill:tactics","Params":{"subskill":"space"}}
+                ]
+              }
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:officer-training",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Officer Training",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
+                {"Stat":"trait:rank","Op":">=","Level":1}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:administration"},
+              {"Stat":"skill:leadership"},
+              {"Stat":"skill:melee-weapons"},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:training"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-aerospace-combat",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Aerospace (Combat)",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:reflexes","Op":">=","Level":4},
+                {"Stat":"trait:tds","Op":"<=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:gunnery","Params":{"subskill":"aerospace"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"air"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}},
+              {"Stat":"skill:piloting","Params":{"subskill":"aerospace"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:tactics","Params":{"subskill":"space"}},
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84,"Notes":["Add requirement to not have TDS trait."]}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-aircraft-combat",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Aircraft (Combat)",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:reflexes","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:gunnery","Params":{"subskill":"air"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"air"}},
+              {
+                "Or": [
+                  {"Stat":"skill:piloting","Params":{"subskill":"aircraft"}},
+                  {"Stat":"skill:piloting","Params":{"subskill":"vtol"}}
+                ]
+              },
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:tactics","Params":{"subskill":"air"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-battle-armor",
+      "Timeline": [
+        {
+          "From": 2720,
+          "Set": {
+            "Label": "Pilot - Battle Armor",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:infantry"},{"Tag":"school:solaris-internship"}]},
+                {"Stat":"attribute:strength","Op":">=","Level":6},
+                {"Stat":"attribute:body","Op":">=","Level":5}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:climbing"},
+              {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},
+              {"Stat":"skill:martial-arts"},
+              {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},
+              {"Stat":"skill:sensor-operations"},
+              {"Stat":"skill:tactics","Params":{"subskill":"land"}}
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 84,
+              "Notes": ["Changes introduction date based on data from sarna.net."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:pilot-warship",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Pilot - Warship",
+            "Prereq": {
+              "And": [
+                {"Tag":"field:pilot-dropship"},
+                {"Stat":"attribute:dexterity","Op":">=","Level":4},
+                {"Stat":"attribute:intelligence","Op":">=","Level":6},
+                {"Stat":"trait:tds","Op":"<=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:leadership"},
+              {"Stat":"skill:navigation","Params":{"subskill":"kf-jump"}},
+              {"Stat":"skill:navigation","Params":{"subskill":"space"}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:strategy"},
+              {"Stat":"skill:tactics","Params":{"subskill":"space"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:scout",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Scout",
+            "Prereq": {
+              "And": [
+                {"Tag":"field:basic-training"},
+                {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Stat":"attribute:willpower","Op":">=","Level":3},
+                {"Stat":"trait:illiterate","Op":"<=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+              {"Stat":"skill:disguise"},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+              {
+                "Or": [
+                  {"Stat":"skill:security-system","Params":{"subskill":"electrical"}},
+                  {"Stat":"skill:security-system","Params":{"subskill":"mechanical"}}
+                ]
+              },
+              {"Stat":"skill:stealth"},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},
+              {
+                "Or": [
+                  {"Stat":"skill:tracking","Params":{"subskill":"urban"}},
+                  {"Stat":"skill:tracking","Params":{"subskill":"wilds"}}
+                ]
+              }
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:ships-crew",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Ship's Crew",
+            "Prereq": {
+              "And": [
+                {"Tag":"field:basic-training-naval"},
+                {"Stat":"attribute:reflexes","Op":">=","Level":3},
+                {"Stat":"trait:tds","Op":"<=","Level":0}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:career","Params":{"subskill":"Ship's Crew"}},
+              {"Stat":"skill:computers"},
+              {"Stat":"skill:gunnery","Params":{"subskill":"spacecraft"}},
+              {
+                "Or": [
+                  {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+                ]
+              },
+              {"Stat":"skill:zero-g-operations"}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:special-forces",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Special Forces",
+            "Prereq": {
+              "And": [
+                {"Or":[{"Tag":"field:infantry"},{"Tag":"field:mechwarrior"},{"Tag":"field:scout"}]},
+                {"Stat":"attribute:body","Op":">=","Level":4},
+                {"Stat":"attribute:reflexes","Op":">=","Level":4},
+                {"Stat":"attribute:willpower","Op":">=","Level":5}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}},
+              {"Stat":"skill:demolitions"},
+              {"Stat":"skill:small-arms"},
+              {"Stat":"skill:stealth"},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},
+              {
+                "Or": [
+                  {"Stat":"skill:tracking","Params":{"subskill":"urban"}},
+                  {"Stat":"skill:tracking","Params":{"subskill":"wilds"}}
+                ]
+              }
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    },
+    {
+      "Id": "field:technician-military",
+      "Timeline": [
+        {
+          "From": 2398,
+          "Set": {
+            "Label": "Technician - Military",
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":3},
+                {"Stat":"attribute:dexterity","Op":">=","Level":3}
+              ]
+            },
+            "Skills": [
+              {"Stat":"skill:appraisal"},
+              {"Stat":"skill:career","Params":{"subskill":"Technician"}},
+              {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
+              {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
+              {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
+              {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+            ],
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
+          }
+        }
+      ]
+    }
+  ]
+}

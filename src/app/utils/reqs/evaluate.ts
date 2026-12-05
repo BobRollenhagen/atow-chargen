@@ -1,6 +1,6 @@
 import { EducationType } from '../../education/education';
 import { Requirement, Stage } from '../common';
-import { TagId, TagRegistry, tagId, tagNamespace } from '../tags/tags';
+import { TagId, TagRegistry, tagId, tagNamespace } from '../../rules-engine/tags/tags';
 
 export function requiredMatches(requirement: Requirement): number {
   if (!('Or' in requirement)) {

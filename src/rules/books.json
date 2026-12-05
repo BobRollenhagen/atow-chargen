@@ -1,0 +1,15 @@
+{
+  "Books": [
+    {"Id":"book:a-time-of-war","Label":"A Time of War"},
+    {"Id":"book:a-time-of-war-companion","Label":"A Time of War Companion"},
+    {"Id":"book:era-digest-age-of-war","Label":"Era Digest: Age of War"},
+    {"Id":"book:era-digest-golden-century","Label":"Era Digest: Golden Century"},
+    {"Id":"book:era-report-2750","Label":"Era Report: 2750"},
+    {"Id":"book:era-report-3052","Label":"Era Report: 3052"},
+    {"Id":"book:era-report-3062","Label":"Era Report: 3062"},
+    {"Id":"book:era-report-3145","Label":"Era Report: 3145"},
+    {"Id":"book:house-arano","Label":"House Arano"},
+    {"Id":"book:field-manual-3085","Label":"Field Manual: 3085"},
+    {"Id":"book:best-guess","Label":"Best Guess"}
+  ]
+}

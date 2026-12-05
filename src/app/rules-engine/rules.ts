@@ -1,0 +1,154 @@
+import { Catalog } from './catalog';
+import {
+  AffiliationInfo, FieldInfo, Labelled, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement, RulesFiles,
+  SchoolInfo, SubaffiliationInfo, TimelineEntity
+} from './rules-data';
+import { TagId, TagRegistry } from './tags/tags';
+import { at } from './timeline';
+
+/* What the rest of the app sees: an entity as it stands in one year, with its id. */
+
+export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
+export type Affiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
+export type ModuleOption = ModuleOptionInfo & { Id: string };
+export type Module = ModuleInfo & {
+  Id: TagId,
+  Stage: number,
+  Options: ModuleOption[],
+  /** Set when the module is offered here from another stage: it is only available when this holds. */
+  OfferedWhen?: Requirement,
+  /** Set when the stage lasts until this age instead of the module's duration. */
+  UntilAge?: number
+};
+export type Field = FieldInfo & { Id: TagId };
+export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
+export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[] };
+export type LifeEventRule = { Label: string, Value: number, When: Requirement };
+
+function present<T extends object>(entity: TimelineEntity<T>, year: number): (T & { Id: TagId }) | undefined {
+  const info = at(entity.Timeline, year);
+  return info && { ...info, Id: entity.Id };
+}
+
+/** The first label an entity has, used to name its tag. */
+type LabelledEntity = { Id: TagId, Timeline: readonly { From: number, Set?: { Label?: string } }[] };
+
+function firstLabel(entity: LabelledEntity): string | undefined {
+  return entity.Timeline.find(event => event.Set?.Label)?.Set?.Label;
+}
+
+/**
+ * All rule data, queried by year. Holds the stat catalog and the tag registry;
+ * every entity's id is registered as a tag, so holding it means having chosen it.
+ */
+export class Rules {
+  readonly catalog: Catalog;
+  readonly tags: TagRegistry;
+  private readonly books: Map<string, string>;
+  private readonly archetypes: Map<string, string>;
+
+  constructor(readonly files: RulesFiles) {
+    this.catalog = new Catalog(files.catalog);
+    this.tags = new TagRegistry(files.tags.Tags, files.tags.Exclusive ?? []);
+    this.books = new Map(files.books.Books.map(book => [book.Id, book.Label]));
+    this.archetypes = new Map(files.archetypes.Archetypes.map(archetype => [archetype.Id, archetype.Label]));
+
+    const entities: LabelledEntity[] = [
+      ...files.affiliations.Affiliations,
+      ...files.affiliations.Subaffiliations,
+      ...files.modules.Modules,
+      ...files.fields.Fields,
+      ...files.schools.Schools
+    ];
+    for (const entity of entities) {
+      this.tags.define({ Id: entity.Id, Label: firstLabel(entity) ?? entity.Id });
+    }
+  }
+
+  get levels(): readonly Labelled[] {
+    return this.files.schools.Levels;
+  }
+
+  bookLabel(id: string): string {
+    return this.books.get(id) ?? id;
+  }
+
+  archetypeLabel(id: string): string {
+    return this.archetypes.get(id) ?? id;
+  }
+
+  get archetypeIds(): string[] {
+    return [...this.archetypes.keys()];
+  }
+
+  affiliations(year: number): Affiliation[] {
+    return this.files.affiliations.Affiliations.flatMap(entity => {
+      const affiliation = present(entity, year);
+      if (!affiliation) return [];
+      const subaffiliations = this.files.affiliations.Subaffiliations
+        .filter(sub => sub.Parent === entity.Id)
+        .flatMap(sub => {
+          const info = present(sub, year);
+          return info ? [{ ...info, Parent: sub.Parent }] : [];
+        });
+      return [{ ...affiliation, Subaffiliations: subaffiliations }];
+    });
+  }
+
+  /** The modules of a stage in a year, including those another stage offers here under a condition. */
+  modules(year: number, stage: number): Module[] {
+    return this.files.modules.Modules.flatMap(entity => {
+      const own = entity.Stage === stage ? [undefined] : [];
+      const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
+      return [...own, ...offered].flatMap(offer => {
+        const module = this.module(entity, year);
+        if (!module) return [];
+        return [{
+          ...module,
+          ...(offer ? { Stage: stage } : {}),
+          ...(offer?.When ? { OfferedWhen: offer.When } : {}),
+          ...(offer?.Duration ? { UntilAge: offer.Duration.UntilAge } : {})
+        }];
+      });
+    });
+  }
+
+  private module(entity: ModuleEntity, year: number): Module | undefined {
+    const info = present(entity, year);
+    if (!info) return undefined;
+    const options = (entity.Options ?? []).flatMap(option => {
+      const optionInfo = at(option.Timeline, year);
+      return optionInfo ? [{ ...optionInfo, Id: option.Id }] : [];
+    });
+    return { ...info, Stage: entity.Stage, Options: options };
+  }
+
+  fields(year: number): Field[] {
+    return this.files.fields.Fields.flatMap(entity => present(entity, year) ?? []);
+  }
+
+  /** Schools in a year, each level listing the fields as they stand that year. */
+  schools(year: number): School[] {
+    const fields = new Map(this.fields(year).map(field => [field.Id, field]));
+    return this.files.schools.Schools.flatMap(entity => {
+      const school = present(entity, year);
+      if (!school) return [];
+      const levels = this.levels.flatMap(level => {
+        const entry = school.Levels[level.Id];
+        if (!entry) return [];
+        return [{
+          Id: level.Id,
+          Label: level.Label,
+          Duration: entry.Duration,
+          Fields: entry.Fields.flatMap(id => fields.get(id) ?? [])
+        }];
+      });
+      return [{ ...school, Levels: levels }];
+    });
+  }
+
+  lifeEventRules(year: number): LifeEventRule[] {
+    const current = this.files.lifeEventModifiers.Timeline.filter(entry => entry.From <= year).pop();
+    return current?.Rules ?? [];
+  }
+}

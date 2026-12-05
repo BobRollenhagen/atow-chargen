@@ -14,7 +14,9 @@ export type TagDefinition = {
   /** Text shown to the player, for example in a requirement list. */
   Label: string,
   /** Tags a character also holds whenever it holds this one. */
-  Implies?: TagId[]
+  Implies?: TagId[],
+  /** Named by requirements already, but nothing in the rule data grants it yet. */
+  Planned?: boolean
 };
 
 /** A set of tags of which a character may hold at most one. */

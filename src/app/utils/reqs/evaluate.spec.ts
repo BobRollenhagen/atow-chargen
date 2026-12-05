@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EducationType } from '../../education/education';
 import { Attribute, Requirement, Statistic } from '../common';
-import { TagRegistry } from '../tags/tags';
+import { TagRegistry } from '../../rules-engine/tags/tags';
 import { EvaluationContext, evaluate, fromLegacy, legacyContext } from './evaluate';
 
 const registry = new TagRegistry([

@@ -1,0 +1,392 @@
+{
+  "Kinds": [
+    {"Id":"attribute","Label":"Attribute"},
+    {
+      "Id": "skill",
+      "Label": "Skill",
+      "Params": {"speciality":{"Label":"Speciality","Open":true,"Prefix":" (","Suffix":")"}}
+    },
+    {"Id":"trait","Label":"Trait"}
+  ],
+  "Stats": [
+    {"Id":"attribute:strength","Label":"Strength"},
+    {"Id":"attribute:body","Label":"Body"},
+    {"Id":"attribute:dexterity","Label":"Dexterity"},
+    {"Id":"attribute:reflexes","Label":"Reflexes"},
+    {"Id":"attribute:intelligence","Label":"Intelligence"},
+    {"Id":"attribute:willpower","Label":"Willpower"},
+    {"Id":"attribute:charisma","Label":"Charisma"},
+    {"Id":"attribute:edge","Label":"Edge"},
+    {
+      "Id": "skill:acrobatics",
+      "Label": "Acrobatics",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"free-fall","Label":"Free Fall"},{"Id":"gymnastics","Label":"Gymnastics"}]
+        }
+      }
+    },
+    {"Id":"skill:acting","Label":"Acting"},
+    {"Id":"skill:administration","Label":"Administration"},
+    {
+      "Id": "skill:animal-handling",
+      "Label": "Animal Handling",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"herding","Label":"Herding"},
+            {"Id":"riding","Label":"Riding"},
+            {"Id":"training","Label":"Training"}
+          ]
+        }
+      }
+    },
+    {"Id":"skill:appraisal","Label":"Appraisal"},
+    {"Id":"skill:archery","Label":"Archery"},
+    {"Id":"skill:art","Label":"Art","Params":{"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}},
+    {"Id":"skill:artillery","Label":"Artillery"},
+    {
+      "Id": "skill:career",
+      "Label": "Career",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:climbing","Label":"Climbing"},
+    {
+      "Id": "skill:communications",
+      "Label": "Communications",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"black-box","Label":"Black Box"},
+            {"Id":"conventional","Label":"Conventional"},
+            {"Id":"hyperpulse-generator","Label":"Hyperpulse Generator"}
+          ]
+        }
+      }
+    },
+    {"Id":"skill:computers","Label":"Computers"},
+    {"Id":"skill:cryptography","Label":"Cryptography"},
+    {"Id":"skill:demolitions","Label":"Demolitions"},
+    {"Id":"skill:disguise","Label":"Disguise"},
+    {
+      "Id": "skill:driving",
+      "Label": "Driving",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"ground","Label":"Ground"},{"Id":"rail","Label":"Rail"},{"Id":"sea","Label":"Sea"}]
+        }
+      }
+    },
+    {"Id":"skill:escape-artist","Label":"Escape Artist"},
+    {"Id":"skill:forgery","Label":"Forgery"},
+    {
+      "Id": "skill:gunnery",
+      "Label": "Gunnery",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"aerospace","Label":"Aerospace"},
+            {"Id":"air","Label":"Air"},
+            {"Id":"battlesuit","Label":"Battlesuit"},
+            {"Id":"ground","Label":"Ground"},
+            {"Id":"mech","Label":"Mech"},
+            {"Id":"protomech","Label":"ProtoMech"},
+            {"Id":"sea","Label":"Sea"},
+            {"Id":"spacecraft","Label":"Spacecraft"},
+            {"Id":"turret","Label":"Turret"}
+          ]
+        }
+      }
+    },
+    {
+      "Id": "skill:interest",
+      "Label": "Interest",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:interrogation","Label":"Interrogation"},
+    {"Id":"skill:investigation","Label":"Investigation"},
+    {
+      "Id": "skill:language",
+      "Label": "Language",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:leadership","Label":"Leadership"},
+    {"Id":"skill:martial-arts","Label":"Martial Arts"},
+    {
+      "Id": "skill:medtech",
+      "Label": "MedTech",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"general","Label":"General"},{"Id":"veterinary","Label":"Veterinary"}]
+        }
+      }
+    },
+    {"Id":"skill:melee-weapons","Label":"Melee Weapons"},
+    {
+      "Id": "skill:navigation",
+      "Label": "Navigation",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"ground","Label":"Ground"},
+            {"Id":"air","Label":"Air"},
+            {"Id":"sea","Label":"Sea"},
+            {"Id":"space","Label":"Space"},
+            {"Id":"kf-jump","Label":"KF Jump"}
+          ]
+        }
+      }
+    },
+    {"Id":"skill:negotiation","Label":"Negotiation"},
+    {"Id":"skill:perception","Label":"Perception"},
+    {
+      "Id": "skill:piloting",
+      "Label": "Piloting",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"aerospace","Label":"Aerospace"},
+            {"Id":"aircraft","Label":"Aircraft"},
+            {"Id":"battlesuit","Label":"Battlesuit"},
+            {"Id":"ground","Label":"Ground"},
+            {"Id":"mech","Label":"Mech"},
+            {"Id":"protomech","Label":"ProtoMech"},
+            {"Id":"railcraft","Label":"Railcraft"},
+            {"Id":"seacraft","Label":"Seacraft"},
+            {"Id":"spacecraft","Label":"Spacecraft"},
+            {"Id":"vtol","Label":"VTOL"}
+          ]
+        }
+      }
+    },
+    {
+      "Id": "skill:prestidigitation",
+      "Label": "Prestidigitation",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"pickpocket","Label":"Pickpocket"},
+            {"Id":"quickdraw","Label":"Quickdraw"},
+            {"Id":"sleight-of-hand","Label":"Sleight of Hand"}
+          ]
+        }
+      }
+    },
+    {
+      "Id": "skill:protocol",
+      "Label": "Protocol",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:running","Label":"Running"},
+    {
+      "Id": "skill:science",
+      "Label": "Science",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {
+      "Id": "skill:security-system",
+      "Label": "Security System",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"electrical","Label":"Electrical"},{"Id":"mechanical","Label":"Mechanical"}]
+        }
+      }
+    },
+    {"Id":"skill:sensor-operations","Label":"Sensor Operations"},
+    {"Id":"skill:small-arms","Label":"Small Arms"},
+    {"Id":"skill:stealth","Label":"Stealth"},
+    {
+      "Id": "skill:streetwise",
+      "Label": "Streetwise",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:support-weapons","Label":"Support Weapons"},
+    {
+      "Id": "skill:surgery",
+      "Label": "Surgery",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"general","Label":"General"},{"Id":"veterinary","Label":"Veterinary"}]
+        }
+      }
+    },
+    {
+      "Id": "skill:survival",
+      "Label": "Survival",
+      "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
+    },
+    {"Id":"skill:swimming","Label":"Swimming"},
+    {
+      "Id": "skill:tactics",
+      "Label": "Tactics",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"infantry","Label":"Infantry"},
+            {"Id":"land","Label":"Land"},
+            {"Id":"sea","Label":"Sea"},
+            {"Id":"air","Label":"Air"},
+            {"Id":"space","Label":"Space"}
+          ]
+        }
+      }
+    },
+    {
+      "Id": "skill:technician",
+      "Label": "Technician",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [
+            {"Id":"aeronautics","Label":"Aeronautics"},
+            {"Id":"cybernetics","Label":"Cybernetics"},
+            {"Id":"electronics","Label":"Electronics"},
+            {"Id":"jets","Label":"Jets"},
+            {"Id":"mechanical","Label":"Mechanical"},
+            {"Id":"myomer","Label":"Myomer"},
+            {"Id":"nuclear","Label":"Nuclear"},
+            {"Id":"weapons","Label":"Weapons"}
+          ]
+        }
+      }
+    },
+    {
+      "Id": "skill:thrown-weapons",
+      "Label": "Thrown Weapons",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"blades","Label":"Blades"},{"Id":"blunt","Label":"Blunt"},{"Id":"spear","Label":"Spear"}]
+        }
+      }
+    },
+    {
+      "Id": "skill:tracking",
+      "Label": "Tracking",
+      "Params": {
+        "subskill": {
+          "Label": "Sub-skill",
+          "Required": true,
+          "Options": [{"Id":"urban","Label":"Urban"},{"Id":"wilds","Label":"Wilds"}]
+        }
+      }
+    },
+    {"Id":"skill:training","Label":"Training"},
+    {"Id":"skill:zero-g-operations","Label":"Zero-G Operations"},
+    {"Id":"skill:strategy","Label":"Strategy"},
+    {"Id":"skill:scrounge","Label":"Scrounge"},
+    {"Id":"trait:alternative-id","Label":"Alternative ID"},
+    {"Id":"trait:ambidextrous","Label":"Ambidextrous"},
+    {"Id":"trait:animal-empathy","Label":"Animal Empathy"},
+    {"Id":"trait:attractive","Label":"Attractive"},
+    {"Id":"trait:citizenship","Label":"Citizenship"},
+    {"Id":"trait:trueborn","Label":"Trueborn"},
+    {"Id":"trait:combat-sense","Label":"Combat Sense"},
+    {"Id":"trait:connections","Label":"Connections"},
+    {
+      "Id": "trait:exceptional-attribute",
+      "Label": "Exceptional Attribute",
+      "Params": {"attribute":{"Label":"Attribute","Required":true,"Ref":"attribute"}}
+    },
+    {"Id":"trait:fast-learner","Label":"Fast Learner"},
+    {"Id":"trait:fit","Label":"Fit"},
+    {"Id":"trait:g-tolerance","Label":"G-Tolerance"},
+    {"Id":"trait:good-hearing","Label":"Good Hearing"},
+    {"Id":"trait:good-vision","Label":"Good Vision"},
+    {"Id":"trait:gregarious","Label":"Gregarious"},
+    {"Id":"trait:implant","Label":"Implant"},
+    {"Id":"trait:prosthetic","Label":"Prosthetic"},
+    {
+      "Id": "trait:natural-aptitude",
+      "Label": "Natural Aptitude",
+      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"}}
+    },
+    {"Id":"trait:pain-resistance","Label":"Pain Resistance"},
+    {"Id":"trait:patient","Label":"Patient"},
+    {
+      "Id": "trait:phenotype",
+      "Label": "Phenotype",
+      "Params": {
+        "phenotype": {
+          "Label": "Phenotype",
+          "Options": [
+            {"Id":"aerospace","Label":"Aerospace"},
+            {"Id":"elemental","Label":"Elemental"},
+            {"Id":"mechwarrior","Label":"MechWarrior"},
+            {"Id":"normal-human","Label":"Normal Human"}
+          ]
+        }
+      }
+    },
+    {"Id":"trait:poison-resistance","Label":"Poison Resistance"},
+    {"Id":"trait:property","Label":"Property"},
+    {"Id":"trait:rank","Label":"Rank"},
+    {"Id":"trait:sixth-sense","Label":"Sixth Sense"},
+    {"Id":"trait:tech-empathy","Label":"Tech Empathy"},
+    {"Id":"trait:thick-skinned","Label":"Thick Skinned"},
+    {"Id":"trait:title","Label":"Title"},
+    {"Id":"trait:bloodname","Label":"Bloodname"},
+    {"Id":"trait:toughness","Label":"Toughness"},
+    {"Id":"trait:animal-antipathy","Label":"Animal Antipathy"},
+    {"Id":"trait:bloodmark","Label":"Bloodmark"},
+    {"Id":"trait:combat-paralysis","Label":"Combat Paralysis"},
+    {
+      "Id": "trait:compulsion",
+      "Label": "Compulsion",
+      "Params": {"trigger":{"Label":"Trigger","Required":true,"Open":true}}
+    },
+    {"Id":"trait:dark-secret","Label":"Dark Secret"},
+    {"Id":"trait:enemy","Label":"Enemy","Params":{"identity":{"Label":"Identity","Open":true,"Hidden":true}}},
+    {"Id":"trait:glass-jaw","Label":"Glass Jaw"},
+    {"Id":"trait:gremlins","Label":"Gremlins"},
+    {"Id":"trait:handicap","Label":"Handicap"},
+    {"Id":"trait:illiterate","Label":"Illiterate"},
+    {"Id":"trait:impatient","Label":"Impatient"},
+    {"Id":"trait:in-for-life","Label":"In For Life"},
+    {"Id":"trait:introvert","Label":"Introvert"},
+    {"Id":"trait:lost-limb","Label":"Lost Limb"},
+    {"Id":"trait:poor-hearing","Label":"Poor Hearing"},
+    {"Id":"trait:poor-vision","Label":"Poor Vision"},
+    {"Id":"trait:slow-learner","Label":"Slow Learner"},
+    {"Id":"trait:thin-skinned","Label":"Thin Skinned"},
+    {"Id":"trait:tds","Label":"TDS"},
+    {"Id":"trait:unattractive","Label":"Unattractive"},
+    {"Id":"trait:unlucky","Label":"Unlucky"},
+    {"Id":"trait:equipped","Label":"Equipped"},
+    {"Id":"trait:extra-income","Label":"Extra Income"},
+    {"Id":"trait:reputation","Label":"Reputation"},
+    {"Id":"trait:wealth","Label":"Wealth"},
+    {"Id":"trait:custom-vehicle","Label":"Custom Vehicle"},
+    {"Id":"trait:design-quirk","Label":"Design Quirk"},
+    {"Id":"trait:vehicle-level","Label":"Vehicle Level"},
+    {"Id":"trait:mutation","Label":"Mutation"},
+    {"Id":"trait:dependent","Label":"Dependent"}
+  ],
+  "Bindings": [{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
+}

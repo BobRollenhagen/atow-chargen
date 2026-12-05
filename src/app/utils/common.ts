@@ -1,4 +1,4 @@
-import { TagId } from './tags/tags';
+import { TagId } from '../rules-engine/tags/tags';
 import { EducationType } from "../education/education";
 
 export function EnumMap(values: object): number[] {
