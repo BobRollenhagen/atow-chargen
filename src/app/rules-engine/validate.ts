@@ -1,5 +1,5 @@
 import { StatRef } from './catalog';
-import { Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
+import { ArchetypeId, Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
 import { Rules } from './rules';
 import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
@@ -19,7 +19,6 @@ export function validateRules(rules: Rules): string[] {
   const fieldIds = new Set(files.fields.Fields.map(field => field.Id));
   const affiliationIds = new Set(files.affiliations.Affiliations.map(affiliation => affiliation.Id));
   const books = new Set(files.books.Books.map(book => book.Id));
-  const archetypes = new Set(rules.archetypeIds);
 
   const stat = (ref: StatRef, where: string) => problems.push(...rules.catalog.validate(ref, where));
   const tag = (id: TagId, where: string) => {
@@ -64,14 +63,14 @@ export function validateRules(rules: Rules): string[] {
   };
   /** Checks shared by every kind of choice, for each event that sets them. */
   const choice = (info: Partial<{
-    Tags: TagId[], Prereq: Requirement, Citation: Citation, ArchetypeScore: Record<string, number>,
+    Tags: TagId[], Prereq: Requirement, Citation: Citation, ArchetypeScore: Partial<Record<ArchetypeId, number>>,
     Experience: Experience[], Bindings: Record<string, string>
   }>, where: string) => {
     info.Tags?.forEach(id => tag(id, where));
     if (info.Prereq) requirement(info.Prereq, where);
     citation(info.Citation, where);
     Object.keys(info.ArchetypeScore ?? {}).forEach(id => {
-      if (!archetypes.has(id)) problems.push(`${where}: unknown archetype '${id}'`);
+      if (!rules.archetype(id)) problems.push(`${where}: unknown archetype '${id}'`);
     });
     if (info.Experience) experience(info.Experience, where);
     Object.keys(info.Bindings ?? {}).forEach(id => {

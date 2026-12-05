@@ -369,7 +369,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Bindings: array(closed({ Id: kindId, Label: text }, ['Id', 'Label']))
     }, ['Kinds', 'Stats']),
     [RULE_FILES.books]: file('Books', { Books: labelledList(NAMESPACED) }, ['Books']),
-    [RULE_FILES.archetypes]: file('Archetypes', { Archetypes: labelledList(NAMESPACED) }, ['Archetypes']),
+    [RULE_FILES.archetypes]: file('Archetypes', { Archetypes: labelledList(`^archetype:${SLUG}$`) }, ['Archetypes']),
     [RULE_FILES.tags]: file('Tags', {
       Tags: array(closed({
         Id: { type: 'string', pattern: NAMESPACED },

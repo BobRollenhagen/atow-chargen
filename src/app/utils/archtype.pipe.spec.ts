@@ -9,4 +9,11 @@ describe('ArchtypePipe', () => {
     expect(pipe.transform('archetype:hero')).toBe('Hero');
     expect(pipe.transform('archetype:unknown')).toBe('archetype:unknown');
   });
+
+  it('turns text into an archetype id only when the rules define it', () => {
+    const rules = testRules();
+    expect(rules.archetype('archetype:hero')).toBe('archetype:hero');
+    expect(rules.archetype('archetype:villain')).toBeUndefined();
+    expect(rules.archetype('hero')).toBeUndefined();
+  });
 });

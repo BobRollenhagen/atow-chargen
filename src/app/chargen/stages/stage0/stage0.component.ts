@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { StatRef } from '../../../rules-engine/catalog';
 import { Award } from '../../../rules-engine/experience';
-import { Requirement } from '../../../rules-engine/rules-data';
+import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { resolveBindings } from '../../../rules-engine/xp';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
@@ -19,7 +19,8 @@ import { DefaultExpComponent } from './default-exp/default-exp.component';
 })
 export class Stage0Component {
   @Input({ required: true }) startingYear!: number;
-  @Input() archtype?: string;
+  /** Not a requirement yet; it will drive suggestions. */
+  @Input() archtype?: ArchetypeId;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();

@@ -1,6 +1,6 @@
 import { Catalog } from './catalog';
 import {
-  AffiliationInfo, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
+  AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
   RulesFiles, SchoolInfo, SchoolLevelDefinition, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
@@ -42,7 +42,7 @@ export class Rules {
   readonly catalog: Catalog;
   readonly tags: TagRegistry;
   private readonly books: Map<string, string>;
-  private readonly archetypes: Map<string, string>;
+  private readonly archetypes: Map<ArchetypeId, string>;
 
   constructor(readonly files: RulesFiles) {
     this.catalog = new Catalog(files.catalog);
@@ -87,12 +87,17 @@ export class Rules {
     return this.books.get(id) ?? id;
   }
 
-  archetypeLabel(id: string): string {
+  archetypeLabel(id: ArchetypeId): string {
     return this.archetypes.get(id) ?? id;
   }
 
-  get archetypeIds(): string[] {
+  get archetypeIds(): ArchetypeId[] {
     return [...this.archetypes.keys()];
+  }
+
+  /** The archetype with this id, if the rule files define one: how text from outside becomes an ArchetypeId. */
+  archetype(id: string): ArchetypeId | undefined {
+    return this.archetypeIds.find(known => known === id);
   }
 
   affiliations(year: number): Affiliation[] {

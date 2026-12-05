@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { ArchetypeId } from '../rules-engine/rules-data';
 import { RulesService } from '../rules-engine/rules.service';
 
 @Pipe({
@@ -8,7 +9,7 @@ import { RulesService } from '../rules-engine/rules.service';
 export class ArchtypePipe implements PipeTransform {
   constructor(private readonly rules: RulesService) {}
 
-  transform(value: string): string {
+  transform(value: ArchetypeId): string {
     return this.rules.archetypeLabel(value);
   }
 }

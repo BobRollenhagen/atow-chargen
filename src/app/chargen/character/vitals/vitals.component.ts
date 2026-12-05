@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
 import { Character } from '../../../character/character';
-import { Vitals } from '../../../rules-engine/rules-data';
+import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 
 @Component({
@@ -17,7 +17,7 @@ export class VitalsComponent implements OnInit {
   @ViewChild('startAge') startAge!: ElementRef<HTMLInputElement>;
   @ViewChild('birthYear') birthYear!: ElementRef<HTMLInputElement>;
   @ViewChild('archtype') archtype!: ElementRef<HTMLSelectElement>;
-  @Output() archtypeChanged = new EventEmitter<string>();
+  @Output() archtypeChanged = new EventEmitter<ArchetypeId>();
   @Output() characterChanged = new EventEmitter<Character>();
   @Output() startingYearChanged = new ReplaySubject<number>(1);
   @Output() birthYearChanged = new ReplaySubject<number>(1);
@@ -25,7 +25,7 @@ export class VitalsComponent implements OnInit {
   readonly limits: Vitals;
   targetExperience: number;
   characterName = '';
-  currentArchtype?: string;
+  currentArchtype?: ArchetypeId;
   private _startingYear: number;
   private _startingAge: number;
 
@@ -63,7 +63,7 @@ export class VitalsComponent implements OnInit {
     return this.startingYear - this.limits.MinimumAge;
   }
 
-  get archtypes(): string[] {
+  get archtypes(): ArchetypeId[] {
     return this.rules.archetypeIds;
   }
 

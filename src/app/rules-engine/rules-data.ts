@@ -73,13 +73,17 @@ export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
 
 export type Labelled = { Id: string, Label: string };
 
+/** An archetype's id. Archetypes are defined in archetypes.json, so the type guards the namespace. */
+export type ArchetypeId = `archetype:${string}`;
+export type Archetype = { Id: ArchetypeId, Label: string };
+
 type Choice = {
   Label: string,
   /** Tags a character gets from this choice, besides the choice's own id. */
   Tags?: TagId[],
   Prereq?: Requirement,
   Citation?: Citation,
-  ArchetypeScore?: Record<string, number>
+  ArchetypeScore?: Partial<Record<ArchetypeId, number>>
 };
 
 export type AffiliationInfo = Choice & {
@@ -170,7 +174,7 @@ export type Vitals = {
 export type RulesFiles = {
   catalog: CatalogData,
   books: { Books: Labelled[] },
-  archetypes: { Archetypes: Labelled[] },
+  archetypes: { Archetypes: Archetype[] },
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
     Affiliations: TimelineEntity<AffiliationInfo>[],
