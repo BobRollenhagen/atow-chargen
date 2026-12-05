@@ -40,9 +40,10 @@ export class SubaffComponent {
     return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false);
   }
 
-  get reqs(): Requirement[] {
+  /** The chosen subaffiliation's prerequisite, with its bindings filled. */
+  get subaffiliationReq(): Requirement | undefined {
     const prereq = this.currentSubaffiliation?.Prereq;
-    return prereq ? [bindRequirement(prereq, this.allBindings)] : [];
+    return prereq && bindRequirement(prereq, this.allBindings);
   }
 
   get currentExperience(): Experience[] {

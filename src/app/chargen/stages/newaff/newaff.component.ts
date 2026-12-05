@@ -72,7 +72,7 @@ export class NewaffComponent {
   }
 
   get reqs(): Requirement[] {
-    return [...(this.aff?.reqs ?? []), ...(this.subaff?.reqs ?? [])];
+    return [this.aff?.affiliationReq, this.subaff?.subaffiliationReq].flatMap(req => req ? [req] : []);
   }
 
   onAffiliationChanged(): void {

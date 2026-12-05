@@ -34,9 +34,10 @@ export class AffComponent {
     return !!this.currentAffiliation && (this.exp?.isComplete ?? false);
   }
 
-  get reqs(): Requirement[] {
+  /** The chosen affiliation's prerequisite, with its bindings filled. */
+  get affiliationReq(): Requirement | undefined {
     const affiliation = this.currentAffiliation;
-    return affiliation?.Prereq ? [bindRequirement(affiliation.Prereq, affiliation.Bindings ?? {})] : [];
+    return affiliation?.Prereq && bindRequirement(affiliation.Prereq, affiliation.Bindings ?? {});
   }
 
   get currentExperience(): Experience[] {
