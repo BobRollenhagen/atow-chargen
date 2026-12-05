@@ -58,8 +58,8 @@ export class OrExpComponent {
     return this.disabledOptionIndexes.includes(index);
   }
 
-  onOrChanged(event: Event): void {
-    this.selectedIndex = (event.target as HTMLSelectElement).selectedIndex;
+  onOrChanged(select: HTMLSelectElement): void {
+    this.selectedIndex = select.selectedIndex;
     this.picked.emit(this.selectedIndex - 1);
     this.update();
   }

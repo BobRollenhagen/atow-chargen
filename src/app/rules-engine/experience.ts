@@ -63,9 +63,17 @@ export function applicable(entries: readonly Experience[], context: EvaluationCo
   return entries.flatMap(entry => {
     if (!entry.If) return [entry];
     if (evaluate(entry.If, context) !== true) return [];
-    const { If: _, ...rest } = entry;
-    return [rest as Experience];
+    return [withoutCondition(entry)];
   });
+}
+
+/** The same entry with no `If`. */
+export function withoutCondition(entry: Experience): Experience {
+  const { Quantity } = entry;
+  if ('Or' in entry) return { Or: entry.Or, Quantity };
+  if ('Pick' in entry) return { Pick: entry.Pick, Quantity };
+  if ('Set' in entry) return { Set: entry.Set, Quantity };
+  return { Stat: entry.Stat, ...(entry.Params ? { Params: entry.Params } : {}), Quantity };
 }
 
 /** The XP a list of entries is worth: a Pick counts once for each stat picked. */
@@ -75,7 +83,7 @@ export function experienceTotal(entries: readonly Experience[]): number {
 
 /** A field's skills as experience, each worth the same XP. */
 export function fieldExperience(skills: readonly FieldSkill[], quantity: number): Experience[] {
-  return skills.map(skill => ({ ...skill, Quantity: quantity }) as Experience);
+  return skills.map((skill): Experience => ({ ...skill, Quantity: quantity }));
 }
 
 /* ---------- parameters still to choose ---------- */
@@ -117,9 +125,12 @@ export function fillTemplate(param: OpenParam, text: string): string {
 /** The award for a stat, or undefined while it has parameters left to choose or bind. */
 export function toAward(catalog: Catalog, ref: StatRef, quantity: number): Award | undefined {
   if (openParams(catalog, ref).length) return undefined;
-  if (Object.values(ref.Params ?? {}).some(value => isBinding(value) || isChoice(value))) return undefined;
-  const params = ref.Params as Record<string, string> | undefined;
-  return { Stat: ref.Stat, ...(params && Object.keys(params).length ? { Params: params } : {}), Quantity: quantity };
+  const params: Record<string, string> = {};
+  for (const [name, value] of Object.entries(ref.Params ?? {})) {
+    if (typeof value !== 'string') return undefined;
+    params[name] = value;
+  }
+  return { Stat: ref.Stat, ...(Object.keys(params).length ? { Params: params } : {}), Quantity: quantity };
 }
 
 /** The same award with the opposite amount, to take it back. */
@@ -133,7 +144,7 @@ export function negate(award: Award): Award {
 export function expandOptions(catalog: Catalog, entries: readonly OptionEntry[]): StatOption[] {
   return entries.flatMap(entry => {
     const limit = entry.Limit !== undefined ? { Limit: entry.Limit } : {};
-    if (!('AnyOf' in entry)) return [entry as StatOption];
+    if (!('AnyOf' in entry)) return [entry];
     return catalog.statsOfKind(entry.AnyOf).map(stat => ({ Stat: stat.Id, ...limit }));
   });
 }

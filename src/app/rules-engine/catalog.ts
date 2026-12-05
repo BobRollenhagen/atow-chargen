@@ -11,6 +11,11 @@
 /** A namespaced stat id whose namespace is the stat's kind, such as `skill:craft`. */
 export type StatId = `${string}:${string}`;
 
+/** Whether a string has the shape of a stat id, `kind:name`. */
+export function isStatId(value: string): value is StatId {
+  return value.includes(':');
+}
+
 export type ParamOption = { Id: string, Label: string };
 
 type ParamDomainBase = {
@@ -148,9 +153,10 @@ export class Catalog {
    */
   key(ref: StatRef): string {
     const params = this.params(ref.Stat)
-      .map(([name]) => [name, ref.Params?.[name]] as const)
-      .filter(([, value]) => value !== undefined)
-      .map(([name, value]) => `${name}=${typeof value === 'string' ? value : JSON.stringify(value)}`);
+      .flatMap(([name]) => {
+        const value = ref.Params?.[name];
+        return value === undefined ? [] : [`${name}=${typeof value === 'string' ? value : JSON.stringify(value)}`];
+      });
     return params.length ? `${ref.Stat}{${params.join(',')}}` : ref.Stat;
   }
 
@@ -173,7 +179,7 @@ export class Catalog {
     if (isChoice(value)) return value.Choose === true ? '*' : value.Choose.replace('{}', '*');
     if (isBinding(value)) return '!';
     if ('Options' in domain) return domain.Options.find(option => option.Id === value)?.Label ?? value;
-    if ('Ref' in domain) return this.stats.get(value as StatId)?.Label ?? value;
+    if ('Ref' in domain) return (isStatId(value) ? this.stats.get(value) : undefined)?.Label ?? value;
     return value;
   }
 
@@ -215,7 +221,7 @@ export class Catalog {
       return domain.Options.some(option => option.Id === value) ? [] : [`has no option '${value}'`];
     }
     if ('Ref' in domain) {
-      const target = this.stats.get(value as StatId);
+      const target = isStatId(value) ? this.stats.get(value) : undefined;
       if (!target) return [`refers to unknown stat '${value}'`];
       return kindOf(target.Id) === domain.Ref ? [] : [`must refer to a ${domain.Ref}, not '${value}'`];
     }

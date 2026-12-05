@@ -257,7 +257,7 @@ export const testWorld: RulesFiles = {
 
 /** Rules over the test setting, typed as the app's service. */
 export function testRules(files: RulesFiles = testWorld): RulesService {
-  return new Rules(files) as RulesService;
+  return new Rules(files);
 }
 
 /** Provides the test setting in place of the bundled rules. */

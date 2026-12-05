@@ -80,13 +80,13 @@ export class StatChoiceComponent {
     return this.values[param.name] ?? '';
   }
 
-  onText(param: OpenParam, event: Event): void {
-    const text = (event.target as HTMLInputElement).value.trim();
+  onText(param: OpenParam, input: HTMLInputElement): void {
+    const text = input.value.trim();
     this.set(param, text ? fillTemplate(param, text) : undefined);
   }
 
-  onSelect(param: OpenParam, event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  onSelect(param: OpenParam, select: HTMLSelectElement): void {
+    const value = select.value;
     this.set(param, value || undefined);
   }
 

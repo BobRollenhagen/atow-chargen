@@ -35,6 +35,14 @@ describe('ExpComponent', () => {
     expect(component.isComplete).toBe(false);
   });
 
+  it('shows a stat waiting on a binding but gives no XP for it', async () => {
+    fixture.componentRef.setInput('values', [{ Stat: 'skill:lore', Params: { subskill: { Bind: 'home' } }, Quantity: 10 }]);
+    fixture.detectChanges();
+    expect(component.rows.map(row => row.kind)).toEqual(['unbound']);
+    expect(one(fixture, '.river-exp-row').textContent).toContain('+10 EXP');
+    expect(component.experience).toEqual([]);
+  });
+
   it('is complete once every choice is made', async () => {
     await choose(fixture, 'app-stat-choice select', 1);
     const [or, pick] = all<HTMLSelectElement>(fixture, 'select[title="or"]');

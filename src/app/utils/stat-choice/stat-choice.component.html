@@ -5,7 +5,7 @@
     }
     @for (param of params; track param.name) {
       @if (options(param); as list) {
-        <select [id]="inputId(param)" [title]="param.domain.Label ?? param.name" [required]="true" (change)="onSelect(param, $event)">
+        <select [id]="inputId(param)" [title]="param.domain.Label ?? param.name" [required]="true" #paramSelect (change)="onSelect(param, paramSelect)">
           <option value="" hidden> -- select an option -- </option>
           @for (option of list; track option.Id) {
             <option [value]="option.Id" [selected]="value(param) === option.Id">{{ option.Label }}</option>
@@ -13,7 +13,7 @@
         </select>
       } @else {
         <input [id]="inputId(param)" type="text" [placeholder]="placeholder(param)"
-          (blur)="onText(param, $event)" [required]="true" [minLength]="1" />
+          #paramText (blur)="onText(param, paramText)" [required]="true" [minLength]="1" />
       }
     }
   </span>

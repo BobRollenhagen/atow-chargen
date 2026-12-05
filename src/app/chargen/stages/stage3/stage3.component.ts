@@ -5,7 +5,7 @@ import { Award, experienceTotal, fieldExperience } from '../../../rules-engine/e
 import { Citation, Experience, Requirement, SchoolLevelDefinition } from '../../../rules-engine/rules-data';
 import { Field, School, SchoolLevelView } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
-import { TagId } from '../../../rules-engine/tags/tags';
+import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
@@ -109,7 +109,9 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
 
   private fieldTags(selection: FieldSelection): TagId[] {
     const field = this.selectedField(selection);
-    return field ? [field.Id, ...(field.Tags ?? []), `field-level:${selection.level}` as TagId] : [];
+    if (!field) return [];
+    const level = `field-level:${selection.level}`;
+    return [field.Id, ...(field.Tags ?? []), ...(isTagId(level) ? [level] : [])];
   }
 
   fieldDuration(levelId: string): number {

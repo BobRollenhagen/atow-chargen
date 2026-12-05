@@ -1,5 +1,5 @@
 <form>
-  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" (change)="nameChanged($event)"/></span>
+  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" #name (change)="nameChanged(name)"/></span>
   <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="limits.EarliestYear + limits.MinimumAge" [max]="limits.LatestYear" [placeholder]="limits.StartingYear" [valueAsNumber]="startingYear" class="num" (change)="startYearChanged()" #startYear /></span>
   <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="limits.MinimumAge" [placeholder]="limits.StartingAge" [valueAsNumber]="startingAge" class="num" (change)="ageChanged()" #startAge/></span>
   <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="limits.MinimumTargetExperience" [placeholder]="limits.TargetExperience" [valueAsNumber]="targetExperience" class="num"/></span>

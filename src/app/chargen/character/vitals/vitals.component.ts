@@ -78,8 +78,8 @@ export class VitalsComponent implements OnInit {
     this.birthYearChanged.next(this.yearOfBirth);
   }
 
-  nameChanged(event: Event): void {
-    this.characterName = (event.target as HTMLInputElement).value;
+  nameChanged(input: HTMLInputElement): void {
+    this.characterName = input.value;
     this.character.Name = this.characterName;
     this.characterChanged.emit(this.character);
   }

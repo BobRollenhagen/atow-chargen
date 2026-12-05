@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Directive, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
 import { EvaluationContext, evaluate, isSatisfied, residual } from '../../rules-engine/evaluate';
-import { Award, Bindings, bindExperience, bindRequirement } from '../../rules-engine/experience';
+import { Award, Bindings, applicable, bindExperience, bindRequirement } from '../../rules-engine/experience';
 import { SuggestedModifier } from '../../rules-engine/life-events';
 import { Citation, Experience, Requirement, StageText } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -123,12 +123,7 @@ export abstract class StageComponent {
   /** Experience as the stage shows it: bindings filled, and only entries whose condition holds. */
   shown(entries: readonly Experience[]): Experience[] {
     const context = this.context;
-    return bindExperience(entries, this.bindings).filter(entry => !entry.If || evaluate(entry.If, context) === true)
-      .map(entry => {
-        if (!entry.If) return entry;
-        const { If: _, ...rest } = entry;
-        return rest as Experience;
-      });
+    return applicable(bindExperience(entries, this.bindings), context);
   }
 
   get experience(): Award[] {

@@ -35,6 +35,16 @@
           </li>
         }
       }
+      @case ('unbound') {
+        @if (row.kind === 'unbound') {
+          <li>
+            <div class="river-exp-row">
+              <span class="river-exp-label">{{ row.ref | stat }}{{ ' ' }}</span>
+              <span class="river-exp-value river-exp-value-with-unit"><span>{{ row.quantity > 0 ? "+" : "" }}{{ row.quantity }}</span><span class="river-exp-unit"> EXP</span></span>
+            </div>
+          </li>
+        }
+      }
     }
   }
 </ul>

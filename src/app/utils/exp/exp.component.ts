@@ -11,6 +11,8 @@ import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
 /** How one experience entry is shown. */
 type Row =
   | { kind: 'award', award: Award }
+  /** A stat waiting on a binding the character's choices haven't filled; it gives no XP until they do. */
+  | { kind: 'unbound', ref: StatRef, quantity: number }
   | { kind: 'choice', ref: StatRef, quantity: number }
   | { kind: 'or', options: StatRef[], quantity: number }
   | { kind: 'pick', count: number, options: StatOption[], quantity: number }
@@ -106,6 +108,6 @@ export class ExpComponent {
     if (award) return { kind: 'award', award };
     return openParams(catalog, ref).length
       ? { kind: 'choice', ref, quantity: Quantity }
-      : { kind: 'award', award: { ...(ref as Award), Quantity } };
+      : { kind: 'unbound', ref, quantity: Quantity };
   }
 }

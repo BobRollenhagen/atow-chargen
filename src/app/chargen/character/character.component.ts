@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, E
 import { Character } from '../../character/character';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
-import { Award } from '../../rules-engine/experience';
+import { Award, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -130,11 +130,7 @@ export class CharacterComponent implements AfterViewInit {
           kinds.indexOf(kindOf(left.entry.Ref.Stat)) - kinds.indexOf(kindOf(right.entry.Ref.Stat)) ||
           stats.indexOf(left.entry.Ref.Stat) - stats.indexOf(right.entry.Ref.Stat) ||
           left.index - right.index)
-        .map(({ entry }): Award => ({
-          Stat: entry.Ref.Stat,
-          ...(entry.Ref.Params ? { Params: entry.Ref.Params as Record<string, string> } : {}),
-          Quantity: entry.Xp
-        }));
+        .flatMap(({ entry }) => toAward(this.rules.catalog, entry.Ref, entry.Xp) ?? []);
       this.experienceCache = { ledger, experience };
     }
     return this.experienceCache.experience;

@@ -2,12 +2,17 @@ import { ComponentFixture } from '@angular/core/testing';
 
 /* Small helpers for driving component templates in specs. */
 
+function root(fixture: ComponentFixture<unknown>): HTMLElement {
+  const element: HTMLElement = fixture.nativeElement;
+  return element;
+}
+
 export function all<T extends Element = HTMLElement>(fixture: ComponentFixture<unknown>, selector: string): T[] {
-  return [...(fixture.nativeElement as HTMLElement).querySelectorAll<T>(selector)];
+  return [...root(fixture).querySelectorAll<T>(selector)];
 }
 
 export function one<T extends Element = HTMLElement>(fixture: ComponentFixture<unknown>, selector: string): T {
-  const element = (fixture.nativeElement as HTMLElement).querySelector<T>(selector);
+  const element = root(fixture).querySelector<T>(selector);
   if (!element) throw new Error(`Nothing matches '${selector}'`);
   return element;
 }
