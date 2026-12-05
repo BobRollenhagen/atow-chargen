@@ -2,9 +2,11 @@ import { AfterViewInit, ChangeDetectorRef, Component, ViewChild, EventEmitter, I
 import { Experience, Stat, Statistic, Trait } from '../common';
 import { OrExpComponent } from '../or-exp/or-exp.component';
 import { StarExpComponent } from '../star-exp/star-exp.component';
-import { Subscription } from 'rxjs';
+import { startWith, Subscription } from 'rxjs';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 import { SetExpComponent } from '../set-exp/set-exp.component';
+import { ExperienceContext, resolveConditionalExperience } from '../reqs/requirements';
+import { resolveAffExperiencePlaceholder } from '../aff-placeholder';
 
 @Component({
     selector: 'app-exp',
@@ -15,6 +17,7 @@ import { SetExpComponent } from '../set-exp/set-exp.component';
 })
 export class ExpComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) values!: Experience[];
+  @Input() context?: ExperienceContext;
   @Input({ required: false}) flexible!: { Quantity: number, Options: Stat[] };
   @ViewChildren(OrExpComponent) orChoices!: QueryList<OrExpComponent>;
   @ViewChildren(StarExpComponent) starChoices!: QueryList<StarExpComponent>;
@@ -45,7 +48,10 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
 
   get experience(): Experience[] {
     return [
-      ...this.values.filter(exp => this.isStd(exp)), 
+      ...this.values.flatMap(value => {
+        const exp = this.resolveExperience(value);
+        return exp && this.isStd(exp) ? [exp] : [];
+      }),
       // if we try to access these values at the wrong time then or and star might not be initialized yet
       ...[
         ...(this.orChoices ?? []), 
@@ -70,7 +76,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.subscriptions.push(this.orChoices.changes.subscribe((choice: QueryList<OrExpComponent>) => {
+    this.subscriptions.push(this.orChoices.changes.pipe(startWith(this.orChoices)).subscribe((choice: QueryList<OrExpComponent>) => {
       [...this.orSubs].forEach(_ => {
         this.orSubs.shift()?.unsubscribe();
       });
@@ -80,7 +86,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
         }));
       });
     }));
-    this.subscriptions.push(this.starChoices.changes.subscribe((choice: QueryList<StarExpComponent>) => {
+    this.subscriptions.push(this.starChoices.changes.pipe(startWith(this.starChoices)).subscribe((choice: QueryList<StarExpComponent>) => {
       [...this.starSubs].forEach(_ => {
         this.starSubs.shift()?.unsubscribe();
       });
@@ -90,7 +96,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
         }));
       });
     }));
-    this.subscriptions.push(this.pickChoices.changes.subscribe((choice: QueryList<PickExpComponent>) => {
+    this.subscriptions.push(this.pickChoices.changes.pipe(startWith(this.pickChoices)).subscribe((choice: QueryList<PickExpComponent>) => {
       [...this.pickSubs].forEach(_ => {
         this.pickSubs.shift()?.unsubscribe();
       });
@@ -108,7 +114,7 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
         }));
       });
     }));
-    this.subscriptions.push(this.setChoices.changes.subscribe((choice: QueryList<SetExpComponent>) => {
+    this.subscriptions.push(this.setChoices.changes.pipe(startWith(this.setChoices)).subscribe((choice: QueryList<SetExpComponent>) => {
       [...this.setSubs].forEach(_ => {
         this.setSubs.shift()?.unsubscribe();
       });
@@ -169,14 +175,15 @@ export class ExpComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  isIf(exp: Experience): { exp: Experience, isActive: boolean } | undefined{
-    return ('If' in exp) ? { 
-      exp: exp, 
-      isActive: false //TODO implement this
-    } : undefined;
+  resolveExperience(experience: Experience): Experience | undefined {
+    const subskill = this.context?.affiliationSubskill;
+    const award = subskill === undefined
+      ? experience
+      : resolveAffExperiencePlaceholder(experience, subskill);
+    return resolveConditionalExperience(award, this.context);
   }
 
   isStd(exp: Experience): boolean {
-    return !(this.isOr(exp) || this.isStar(exp) || this.isPick(exp) || this.isSet(exp) || this.isIf(exp));
+    return !('If' in exp || this.isOr(exp) || this.isStar(exp) || this.isPick(exp) || this.isSet(exp));
   }
 }

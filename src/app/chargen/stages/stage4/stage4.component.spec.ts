@@ -4,10 +4,11 @@ import { Stage4Component } from './stage4.component';
 import { AppModule } from '../../../app.module';
 import { ReplaySubject } from 'rxjs';
 import { AffiliationInfo } from '../../../affiliation/affiliation';
+import { AffiliationsService } from '../../../affiliation/affiliations.service';
 import { BackgroundInfo, BackgroundOption } from '../../../background/background';
 import { BackgroundsService } from '../../../background/backgrounds.service';
 import { RngService } from '../../../utils/rng.service';
-import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic, Trait } from '../../../utils/common';
+import { Archtype, Attribute, Book, Eternal, Experience, Skill, Statistic, Tactics, Trait } from '../../../utils/common';
 import { EducationType } from '../../../education/education';
 
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -130,7 +131,7 @@ describe('Stage4Component', () => {
       Experience: [],
       Citation: { Book: Book.ATimeOfWar, Page: 1 }
     });
-    component.currentBackgroundIndex = 0;
+    selectBackground();
 
     expect(component.backgrounds.map(option => option.Name)).toEqual([
       'Test background',
@@ -167,7 +168,7 @@ describe('Stage4Component', () => {
         Citation: { Book: Book.ATimeOfWar, Page: 1 }
       }
     );
-    component.currentBackgroundIndex = 0;
+    selectBackground();
     affiliation.IsInner = true;
     affiliation.IsPeriphery = false;
 
@@ -241,6 +242,113 @@ describe('Stage4Component', () => {
     expect(changedBackground).toBe(background);
   });
 
+  it('keeps Covert Operations awards from the affiliation at background selection', () => {
+    const affiliations = TestBed.inject(AffiliationsService).At(3050);
+    const covertOperations = new BackgroundsService().At(3050, 4)
+      .find(option => option.Name === 'Covert Operations')!;
+    const capellan = affiliations.find(option => option.Protocol.Subskill === 'Capellan')!;
+    const draconis = affiliations.find(option => option.Name === 'Draconis Combine')!;
+    const dexterity = { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Quantity: 25 };
+    const compulsion = {
+      Kind: Statistic.Trait,
+      Trait: Trait.Compulsion,
+      Trigger: 'Loyalty to House Kurita',
+      Quantity: -50
+    };
+
+    component.availableBackgrounds = [covertOperations, alternateBackground];
+    component.selectedBackgrounds = { 3: ['Military Academy'], 4: [] };
+    component.affiliation = capellan;
+    fixture.detectChanges();
+    selectBackground();
+
+    const fixedLabels = () => Array.from(
+      fixture.nativeElement.querySelectorAll('app-exp > ul > li > .river-exp-row > .river-exp-label'),
+      (label: Element) => label.textContent?.trim()
+    );
+    expect(fixedLabels()).toContain('Dexterity');
+    expect(fixture.nativeElement.textContent).not.toContain('Loyalty to House Kurita');
+    expect(component.exp!.orChoices.length).toBe(1);
+    expect(component.experience).toContainEqual(dexterity);
+    expect(component.subtotal).toBe(885);
+
+    const selectChoice = (index: number) => {
+      const choices = fixture.nativeElement.querySelectorAll('app-or-exp.river-exp-list-entry select');
+      const choice = choices[index] as HTMLSelectElement;
+      choice.selectedIndex = 1;
+      choice.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const capellanTactics = {
+      Kind: Statistic.Skill,
+      Skill: Skill.Tactics,
+      Subskill: Tactics.Infantry,
+      Quantity: 30
+    };
+    selectChoice(0);
+    expect(component.experience).toContainEqual(capellanTactics);
+
+    const changeAffiliation = fixture.nativeElement.querySelector('#changeAff') as HTMLInputElement;
+    changeAffiliation.click();
+    fixture.detectChanges();
+    const affiliationSelect = fixture.nativeElement.querySelector('app-newaff #aff') as HTMLSelectElement;
+    const draconisIndex = Array.from(affiliationSelect.options)
+      .findIndex(option => option.textContent?.trim() === draconis.Name);
+    expect(draconisIndex).toBeGreaterThan(0);
+    select('app-newaff #aff', draconisIndex);
+
+    expect(component.currentAffiliation.Name).toBe(draconis.Name);
+    expect(fixedLabels()).toContain('Dexterity');
+    expect(fixture.nativeElement.textContent).not.toContain('Loyalty to House Kurita');
+    expect(component.experience).toContainEqual(dexterity);
+    expect(component.experience).toContainEqual(capellanTactics);
+    expect(component.subtotal).toBe(885);
+
+    selectBackground(2);
+    selectBackground();
+    expect(fixture.nativeElement.textContent).toContain('Loyalty to House Kurita');
+    expect(fixedLabels()).not.toContain('Dexterity');
+    expect(component.exp!.orChoices.length).toBe(2);
+    expect(component.experience).not.toContainEqual(dexterity);
+    expect(component.experience).toContainEqual({
+      Kind: Statistic.Skill,
+      Skill: Skill.Protocol,
+      Subskill: draconis.Protocol.Subskill,
+      Quantity: 40
+    });
+    expect(component.subtotal).toBe(880);
+    expect(component.exp!.orChoices.toArray().every(choice => !choice.isComplete)).toBe(true);
+
+    selectChoice(0);
+    expect(component.experience).toContainEqual(compulsion);
+    changeAffiliation.click();
+    fixture.detectChanges();
+
+    expect(component.currentAffiliation.Name).toBe(capellan.Name);
+    expect(component.experience).toContainEqual(compulsion);
+    expect(component.experience).not.toContainEqual(dexterity);
+    expect(component.subtotal).toBe(880);
+  });
+
+  it('retains the award when the earlier module history changes', () => {
+    const history: string[] = [];
+    const bonus = { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity, Quantity: 25 } satisfies Experience;
+    background.Experience.push({ ...bonus, If: { Not: { Stage: 4, Name: "Ne'er-Do-Well" } } });
+    component.selectedBackgrounds = { 4: history };
+    selectBackground();
+    expect(component.experience).toContainEqual(bonus);
+
+    history.push("Ne'er-Do-Well");
+    fixture.detectChanges();
+    expect(component.experience).toContainEqual(bonus);
+    expect(component.subtotal).toBe(80);
+
+    selectBackground(2);
+    selectBackground();
+    expect(component.experience).not.toContainEqual(bonus);
+    expect(component.subtotal).toBe(55);
+  });
+
   it('updates the optional selection, subtotal, and experience', () => {
     let changedBackground: BackgroundInfo | undefined;
     component.backgroundChanged.subscribe(value => changedBackground = value);
@@ -249,7 +357,7 @@ describe('Stage4Component', () => {
 
     expect(component.currengBackgroundOption?.Name).toBe('Option A');
     expect(component.optionSubtotal).toBe(24);
-    expect(component.fixedOptionExperience).toContainEqual({
+    expect(component.optionalexp?.experience ?? []).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
       Subskill: 'Starting protocol',
@@ -267,14 +375,13 @@ describe('Stage4Component', () => {
     selectBackground();
     select('#bkgopt', 2);
     expect(component.currengBackgroundOption?.Name).toBe('Option B');
-    expect(component.fixedOptionExperience).toEqual([{ Kind: Statistic.Trait, Trait: Trait.Fit, Quantity: 6 }]);
+    expect(component.optionalexp?.experience ?? []).toEqual([{ Kind: Statistic.Trait, Trait: Trait.Fit, Quantity: 6 }]);
 
     selectBackground(2);
 
     expect(component.currentBackground).toBe(alternateBackground);
-    expect(component.currentBackgroundOptionIndex).toBeUndefined();
     expect(component.currengBackgroundOption).toBeUndefined();
-    expect(component.fixedOptionExperience).toEqual([]);
+    expect(component.optionalexp?.experience ?? []).toEqual([]);
   });
 
   it('allows backgrounds to exceed the ending year and computes the affiliation year', () => {
@@ -292,7 +399,7 @@ describe('Stage4Component', () => {
   it('resolves background and option subselection placeholders to the affiliation', () => {
     selectBackground();
 
-    expect(component.fixedBackgroundExperience).toContainEqual({
+    expect(component.exp?.experience ?? []).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Protocol,
       Subskill: 'Starting protocol',
@@ -307,13 +414,13 @@ describe('Stage4Component', () => {
     });
     fixture.detectChanges();
 
-    expect(component.fixedBackgroundExperience).toContainEqual({
+    expect(component.exp?.experience ?? []).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
       Subskill: 'Starting protocol',
       Quantity: 20
     });
-    expect(component.fixedOptionExperience).toContainEqual({
+    expect(component.optionalexp?.experience ?? []).toContainEqual({
       Kind: Statistic.Skill,
       Skill: Skill.Language,
       Subskill: 'Starting protocol',

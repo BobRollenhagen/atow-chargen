@@ -1,28 +1,30 @@
 <ul class="river-exp-list" riverExpColumnAlign>
-  @for (exp of values; track $index) {
-    @if (isOr(exp); as or) {
-      <li [class.incomplete]="!orChoices.isComplete">
-        <app-or-exp #orChoices class="river-exp-list-entry" [options]="or ?? []" [quantity]="exp.Quantity" />
-      </li>
-    }
-    @if (isStar(exp)) {
-      <li [class.incomplete]="!starChoices.isComplete">
-        <app-star-exp #starChoices class="river-exp-list-entry" [exp]="exp" />
-      </li>
-    }
-    @if (isPick(exp); as pick) {
-      <app-pick-exp #pickChoices [count]="pick!.Count" [options]="pick!.Options" [quantity]="pick!.Quantity" />
-    }
-    @if (isSet(exp); as set) {
-      <app-set-exp #setChoices [limit]="set.Quantity" [options]="set.Options" [enlist]="true" />
-    }
-    @if (isStd(exp)) {
-    <li>
-      <div class="river-exp-row">
-        <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
-        <span class="river-exp-value river-exp-value-with-unit"><span>{{ exp.Quantity > 0 ? "+" : "" }}{{ exp.Quantity }}</span><span class="river-exp-unit"> EXP</span></span>
-      </div>
-    </li>
+  @for (value of values; track $index) {
+    @if (resolveExperience(value); as exp) {
+      @if (isOr(exp); as or) {
+        <li [class.incomplete]="!orChoices.isComplete">
+          <app-or-exp #orChoices class="river-exp-list-entry" [options]="or ?? []" [quantity]="exp.Quantity" />
+        </li>
+      }
+      @if (isStar(exp)) {
+        <li [class.incomplete]="!starChoices.isComplete">
+          <app-star-exp #starChoices class="river-exp-list-entry" [exp]="exp" />
+        </li>
+      }
+      @if (isPick(exp); as pick) {
+        <app-pick-exp #pickChoices [count]="pick!.Count" [options]="pick!.Options" [quantity]="pick!.Quantity" />
+      }
+      @if (isSet(exp); as set) {
+        <app-set-exp #setChoices [limit]="set.Quantity" [options]="set.Options" [enlist]="true" />
+      }
+      @if (isStd(exp)) {
+        <li>
+          <div class="river-exp-row">
+            <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>
+            <span class="river-exp-value river-exp-value-with-unit"><span>{{ exp.Quantity > 0 ? "+" : "" }}{{ exp.Quantity }}</span><span class="river-exp-unit"> EXP</span></span>
+          </div>
+        </li>
+      }
     }
   }
 </ul>
