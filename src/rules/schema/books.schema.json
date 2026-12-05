@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Books",
+  "type": "object",
+  "properties": {
+    "Books": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "Id",
+          "Label"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "Books"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Experience every character starts with",
+  "type": "object",
+  "properties": {
+    "Citation": {
+      "$ref": "defs.schema.json#/$defs/Citation"
+    },
+    "Experience": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/Experience"
+      }
+    },
+    "Prereq": {
+      "$ref": "defs.schema.json#/$defs/Requirement"
+    }
+  },
+  "required": [
+    "Experience"
+  ],
+  "additionalProperties": false
+}

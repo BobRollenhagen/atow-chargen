@@ -1,4 +1,5 @@
 import { CatalogData } from '../catalog';
+import { RulesFiles } from '../rules-data';
 
 /** A small, setting-free catalog for specs. */
 export const testCatalog: CatalogData = {
@@ -21,4 +22,21 @@ export const testCatalog: CatalogData = {
     { Id: 'trait:rival', Label: 'Rival', Params: { identity: { Label: 'Identity', Open: true, Hidden: true } } }
   ],
   Bindings: [{ Id: 'home', Label: 'Home' }]
+};
+
+/** A minimal, setting-free set of rule files around testCatalog. */
+export const testRulesFiles: RulesFiles = {
+  catalog: testCatalog,
+  books: { Books: [{ Id: 'book:core', Label: 'Core' }] },
+  archetypes: { Archetypes: [{ Id: 'archetype:hero', Label: 'Hero' }] },
+  tags: {
+    Tags: [{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }],
+    Exclusive: [{ Name: 'Origin', Tags: ['origin:coast', 'origin:hills'] }]
+  },
+  affiliations: { Affiliations: [], Subaffiliations: [] },
+  modules: { Modules: [] },
+  fields: { Fields: [] },
+  schools: { Levels: [{ Id: 'basic', Label: 'Basic' }], Schools: [] },
+  defaults: { Experience: [] },
+  lifeEventModifiers: { Timeline: [] }
 };

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Life event modifiers",
+  "type": "object",
+  "properties": {
+    "Timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "From": {
+            "type": "integer",
+            "description": "The in-game year from which this applies."
+          },
+          "Rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Value": {
+                  "type": "integer"
+                },
+                "When": {
+                  "$ref": "defs.schema.json#/$defs/Requirement"
+                }
+              },
+              "required": [
+                "Label",
+                "Value",
+                "When"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "From",
+          "Rules"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "Timeline"
+  ],
+  "additionalProperties": false
+}

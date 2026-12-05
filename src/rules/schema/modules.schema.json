@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Life modules",
+  "type": "object",
+  "properties": {
+    "Modules": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/ModuleEntity"
+      }
+    }
+  },
+  "required": [
+    "Modules"
+  ],
+  "additionalProperties": false
+}

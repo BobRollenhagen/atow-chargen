@@ -1,6 +1,7 @@
 import { StatRef } from './catalog';
 import { Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
 import { Rules } from './rules';
+import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
 import { checkTimeline } from './timeline';
 
@@ -88,7 +89,7 @@ export function validateRules(rules: Rules): string[] {
 
   for (const entity of files.affiliations.Affiliations) {
     unique(entity.Id);
-    problems.push(...checkTimeline(entity.Timeline, ['Label', 'Cost', 'Experience'], entity.Id));
+    problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.affiliation, entity.Id));
     for (const { from, set } of sets(entity)) {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
@@ -99,7 +100,7 @@ export function validateRules(rules: Rules): string[] {
   for (const entity of files.affiliations.Subaffiliations) {
     unique(entity.Id);
     if (!affiliationIds.has(entity.Parent)) problems.push(`${entity.Id}: unknown parent '${entity.Parent}'`);
-    problems.push(...checkTimeline(entity.Timeline, ['Label', 'Experience'], entity.Id));
+    problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.subaffiliation, entity.Id));
     for (const { from, set } of sets(entity)) {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
@@ -108,14 +109,14 @@ export function validateRules(rules: Rules): string[] {
   }
   for (const entity of files.modules.Modules) {
     unique(entity.Id);
-    problems.push(...checkTimeline(entity.Timeline, ['Label', 'Cost', 'Duration', 'Experience'], entity.Id));
+    problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
     for (const { from, set } of sets(entity)) choice(set, `${entity.Id} (${from})`);
     const optionIds = new Set<string>();
     for (const option of entity.Options ?? []) {
       const where = `${entity.Id} / ${option.Id}`;
       if (optionIds.has(option.Id)) problems.push(`${where}: option id is used twice`);
       optionIds.add(option.Id);
-      problems.push(...checkTimeline(option.Timeline, ['Label', 'Experience'], where));
+      problems.push(...checkTimeline(option.Timeline, REQUIRED_KEYS.moduleOption, where));
       for (const { from, set } of sets(option)) choice(set, `${where} (${from})`);
     }
     for (const offer of entity.AlsoOffered ?? []) {
@@ -124,7 +125,7 @@ export function validateRules(rules: Rules): string[] {
   }
   for (const entity of files.fields.Fields) {
     unique(entity.Id);
-    problems.push(...checkTimeline(entity.Timeline, ['Label', 'Skills'], entity.Id));
+    problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.field, entity.Id));
     for (const { from, set } of sets(entity)) {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
@@ -133,7 +134,7 @@ export function validateRules(rules: Rules): string[] {
   }
   for (const entity of files.schools.Schools) {
     unique(entity.Id);
-    problems.push(...checkTimeline(entity.Timeline, ['Label', 'Cost', 'Experience', 'Levels'], entity.Id));
+    problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.school, entity.Id));
     for (const { from, set } of sets(entity)) {
       const where = `${entity.Id} (${from})`;
       choice(set, where);

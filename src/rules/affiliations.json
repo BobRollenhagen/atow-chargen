@@ -201,7 +201,6 @@
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":10}
             ],
-            "FlexibleExperience": {"Quantity":0,"Options":[]},
             "SecondaryLanguages": [
               {"Stat":"skill:language","Params":{"subskill":"Arabic"}},
               {"Stat":"skill:language","Params":{"subskill":"English"}},
@@ -210,7 +209,8 @@
             ],
             "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"}},
             "Citation": {"Book":"book:era-report-3145","Page":184}
-          }
+          },
+          "Unset": ["FlexibleExperience"]
         }
       ]
     },
@@ -1023,7 +1023,7 @@
               {"Stat":"attribute:willpower","Quantity":25},
               {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":-50},
-              {"Or":[{"Stat":"skill:language","Params":{"subskill":"TODO"}}],"Quantity":15},
+              {"Stat":"skill:language","Params":{"subskill":"TODO"},"Quantity":15},
               {
                 "Or": [
                   {"Stat":"skill:language","Params":{"subskill":"English"}},

@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
+  "title": "Stat catalog",
+  "type": "object",
+  "properties": {
+    "Kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Progression": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "PerLevel": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "XP per level; only fully paid levels count."
+                  }
+                },
+                "required": [
+                  "PerLevel"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "Thresholds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1,
+                    "description": "Total XP each level needs, from level 0."
+                  }
+                },
+                "required": [
+                  "Thresholds"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "Params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "Label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Required": {
+                  "type": "boolean",
+                  "description": "Every use of the stat must give this parameter."
+                },
+                "Prefix": {
+                  "type": "string",
+                  "description": "Text before the value in the stat's label. Defaults to '/'."
+                },
+                "Suffix": {
+                  "type": "string",
+                  "description": "Text after the value in the stat's label. Defaults to ''."
+                },
+                "Hidden": {
+                  "type": "boolean",
+                  "description": "Leave the value out of the stat's label."
+                },
+                "Options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "Label": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "Id",
+                      "Label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "Open": {
+                  "const": true,
+                  "description": "Free text."
+                },
+                "Ref": {
+                  "$ref": "defs.schema.json#/$defs/Kind",
+                  "description": "A stat of this kind."
+                }
+              },
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "Options"
+                  ]
+                },
+                {
+                  "required": [
+                    "Open"
+                  ]
+                },
+                {
+                  "required": [
+                    "Ref"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "Id",
+          "Label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Stats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "Label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Required": {
+                  "type": "boolean",
+                  "description": "Every use of the stat must give this parameter."
+                },
+                "Prefix": {
+                  "type": "string",
+                  "description": "Text before the value in the stat's label. Defaults to '/'."
+                },
+                "Suffix": {
+                  "type": "string",
+                  "description": "Text after the value in the stat's label. Defaults to ''."
+                },
+                "Hidden": {
+                  "type": "boolean",
+                  "description": "Leave the value out of the stat's label."
+                },
+                "Options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "Label": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "Id",
+                      "Label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "Open": {
+                  "const": true,
+                  "description": "Free text."
+                },
+                "Ref": {
+                  "$ref": "defs.schema.json#/$defs/Kind",
+                  "description": "A stat of this kind."
+                }
+              },
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "Options"
+                  ]
+                },
+                {
+                  "required": [
+                    "Open"
+                  ]
+                },
+                {
+                  "required": [
+                    "Ref"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "Id",
+          "Label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "Label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "Id",
+          "Label"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "Kinds",
+    "Stats"
+  ],
+  "additionalProperties": false
+}
