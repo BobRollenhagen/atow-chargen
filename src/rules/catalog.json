@@ -1,12 +1,13 @@
 {
   "Kinds": [
-    {"Id":"attribute","Label":"Attribute"},
+    {"Id":"attribute","Label":"Attribute","Progression":{"PerLevel":100}},
     {
       "Id": "skill",
       "Label": "Skill",
+      "Progression": {"Thresholds":[20,30,50,80,120,170,230,300,380,470,570]},
       "Params": {"speciality":{"Label":"Speciality","Open":true,"Prefix":" (","Suffix":")"}}
     },
-    {"Id":"trait","Label":"Trait"}
+    {"Id":"trait","Label":"Trait","Progression":{"PerLevel":100}}
   ],
   "Stats": [
     {"Id":"attribute:strength","Label":"Strength"},

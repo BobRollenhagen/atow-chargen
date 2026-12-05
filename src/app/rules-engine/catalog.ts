@@ -31,9 +31,16 @@ export type ParamDomain = ParamDomainBase & (
   | { Ref: string }
 );
 
+/**
+ * How XP turns into a level: a fixed amount per level (only fully paid levels
+ * count), or a table of the total XP each level needs, starting at level 0.
+ */
+export type Progression = { PerLevel: number } | { Thresholds: number[] };
+
 export type KindDefinition = {
   Id: string,
   Label: string,
+  Progression?: Progression,
   /** Parameters every stat of this kind takes, after the stat's own. */
   Params?: Record<string, ParamDomain>
 };
@@ -110,6 +117,17 @@ export class Catalog {
 
   statsOfKind(kind: string): StatDefinition[] {
     return this.allStats.filter(stat => kindOf(stat.Id) === kind);
+  }
+
+  /**
+   * The level a stat has with this much XP. Below a table's first entry the
+   * level is -1 (not yet trained). Undefined when its kind has no progression.
+   */
+  level(id: StatId, xp: number): number | undefined {
+    const progression = this.kinds.get(kindOf(id))?.Progression;
+    if (!progression) return undefined;
+    if ('PerLevel' in progression) return Math.trunc(xp / progression.PerLevel);
+    return progression.Thresholds.filter(threshold => xp >= threshold).length - 1;
   }
 
   /** A stat's parameters in display order: its own, then those of its kind. */
