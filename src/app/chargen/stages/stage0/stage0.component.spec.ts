@@ -67,13 +67,6 @@ describe('Stage0Component', () => {
     expect(component.languages).toEqual([]);
     expect(component.isComplete).toBe(false);
     expect(component.experience).toHaveLength(10);
-    expect(Array.from(
-      fixture.nativeElement.querySelectorAll('.stage-timeline p'),
-      (paragraph: Element) => paragraph.textContent?.trim()
-    )).toEqual([
-      'Start year: 3051 - End year: 3051',
-      'Age at completion: 0'
-    ]);
   });
 
   it('renders default reqs through the dedicated component', () => {
@@ -189,7 +182,7 @@ describe('Stage0Component', () => {
     selectLanguage();
 
     const toggle = fixture.nativeElement.querySelector('#toggleVisibilityStage0') as HTMLInputElement;
-    const stageContent = fixture.nativeElement.querySelector('.stage-timeline + div') as HTMLDivElement;
+    const stageContent = fixture.nativeElement.querySelector('h1 + div') as HTMLDivElement;
     expect(toggle.value).toBe('hide');
     toggle.click();
     fixture.detectChanges();
