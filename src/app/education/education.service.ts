@@ -251,8 +251,8 @@ export class EducationService {
         ],
         [EducationType.Basic]: { Duration: 1, Options: asOpts(['Basic Training', 'Basic Training - Naval'])},
         [EducationType.Advanced]: { Duration: 1, Options: asOpts([
-          'Analysis', 'Cavalry', 'Infantry', 'Marine', "MechWarrior", 'Pilot - Aerospace (Combat)', 'Pilot - Aircraft (Combat)', 'Pilot - Dropship', 'Scientist', 'Scout', "Ship's Crew"])},
-        [EducationType.Special]: { Duration: 2, Options: asOpts(['Doctor', "Infantry - Anti 'Mech", 'Military Scientist', 'Pilot - Battle Armor', 'Pilot - Jumpship', 'Special Forces'])},
+          'Analysis', 'Cavalry', 'Infantry', 'Marine', "MechWarrior", 'Pilot - Aerospace (Combat)', 'Pilot - Aircraft (Combat)', 'Pilot - DropShip', 'Scientist', 'Scout', "Ship's Crew"])},
+        [EducationType.Special]: { Duration: 2, Options: asOpts(['Doctor', "Infantry - Anti 'Mech", 'Military Scientist', 'Pilot - Battle Armor', 'Pilot - JumpShip', 'Special Forces'])},
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 73 }
@@ -278,7 +278,7 @@ export class EducationService {
         [EducationType.Advanced]: { Duration: 1, Options: asOpts([
           'Cavalry', 'Infantry', 'Marine', 'Medical Assistant', 'Police Officer', 'Scout', "Ship's Crew", 'Technician - Military'])},
         [EducationType.Special]: { Duration: 2, Options: asOpts(['Police Tactical Officer', "Infantry - Anti 'Mech", 'Special Forces',
-          'Technician - Aerospace', "Technican - 'Mech", 'Technician - Vehicle'])},
+          'Technician - Aerospace', "Technician - 'Mech", 'Technician - Vehicle'])},
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 73 }
@@ -306,8 +306,8 @@ export class EducationService {
         ],
         [EducationType.Basic]: { Duration: 0.5, Options: asOpts(['Basic Training', 'Basic Training - Naval'])},
         [EducationType.Advanced]: { Duration: 1, Options: asOpts(['Cavalry', 'Infantry', 'Marine', 'MechWarrior', 
-          'Pilot - Aerospace (Combat)', 'Pilot - Aircraft (Combat)', 'Pilot - Dropship', 'Scout', "Ship's Crew"])},
-        [EducationType.Special]: { Duration: 2, Options: asOpts(["Infantry - Anti 'Mech", 'Special Forces', 'Pilot - Jumpship'])},
+          'Pilot - Aerospace (Combat)', 'Pilot - Aircraft (Combat)', 'Pilot - DropShip', 'Scout', "Ship's Crew"])},
+        [EducationType.Special]: { Duration: 2, Options: asOpts(["Infantry - Anti 'Mech", 'Special Forces', 'Pilot - JumpShip'])},
         Citation: {
           Book: Book.ATimeOfWar,
           Page: 73,

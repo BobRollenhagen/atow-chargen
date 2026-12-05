@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Experience, Requirement, Skill, Statistic } from './common';
+import { Experience, OpenSubskillSkills, Requirement, Skill, Statistic } from './common';
 import {
   resolveAffExperiencePlaceholder,
   resolveAffReq
@@ -69,5 +69,19 @@ describe('aff placeholder resolution', () => {
 
     expect(resolveAffExperiencePlaceholder(experience, 'Capellan'))
       .toMatchObject({ Subskill: 'Capellan' });
+  });
+
+  it('fills the placeholder for every skill with free-text sub-skills, including Science', () => {
+    for (const skill of OpenSubskillSkills) {
+      const experience = {
+        Kind: Statistic.Skill,
+        Skill: skill,
+        Subskill: '!',
+        Quantity: 10
+      } as Experience;
+
+      expect(resolveAffExperiencePlaceholder(experience, 'Affiliation Subskill'))
+        .toMatchObject({ Subskill: 'Affiliation Subskill' });
+    }
   });
 });

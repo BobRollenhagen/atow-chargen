@@ -1,4 +1,4 @@
-import { Experience, Requirement, Stat, Statistic, Skill } from './common';
+import { Experience, Requirement, Stat, Statistic, hasOpenSubskill } from './common';
 
 type ReqNode = Exclude<Requirement, Record<'Not', Requirement>>;
 type ReqChild = ReqNode | Record<'Not', ReqNode>;
@@ -13,20 +13,9 @@ export function resolveAffStatPlaceholder(
     ? { ...stat, Speciality: affSubskill }
     : stat;
 
-  switch (resolved.Skill) {
-    case Skill.Language:
-    case Skill.Career:
-    case Skill.Protocol:
-    case Skill.Streetwise:
-    case Skill.Survival:
-    case Skill.Art:
-    case Skill.Interest:
-      return resolved.Subskill === '!'
-        ? { ...resolved, Subskill: affSubskill }
-        : resolved;
-    default:
-      return resolved;
-  }
+  return hasOpenSubskill(resolved.Skill) && 'Subskill' in resolved && resolved.Subskill === '!'
+    ? { ...resolved, Subskill: affSubskill } as Stat
+    : resolved;
 }
 
 export function resolveAffStatPlaceholders(

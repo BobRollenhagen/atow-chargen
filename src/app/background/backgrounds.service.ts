@@ -1346,9 +1346,12 @@ export class BackgroundsService {
           Book: Book.ATimeOfWar,
           Page: 76 }
       }), new Background(2398, { Name: "Explorer", //INCOMPLETE
+        // Clan characters of one caste may also take this module, but no
+        // requirement kind can test for a caste yet.
         Prereq: { And: [{ Kind: Statistic.Trait, Trait: Trait.TDS, Op: '<=', Level: 0 },
-          { Or: [{ And: [{ IsInner: true}, { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Exp: 150 }]}]},
-                 { IsPerifphery: true }]}, //Incomplete
+          { Or: [
+            { And: [{ IsInner: true }, { Kind: Statistic.Trait, Trait: Trait.Connections, Op: '>=', Exp: 150 }]},
+            { IsPerifphery: true }]}]},
         Cost: 900,
         Duration: 6,
         Experience: [
@@ -2526,10 +2529,7 @@ export class BackgroundsService {
       Name: 'Sea Fox Warrior-Merchant',
       Prereq: { And: [
         { IsClanner: true },
-        { Or: [
-          { Affiliation: 'Clan Sea Fox' },
-          { Affiliation: 'Sea Fox' }
-        ] },
+        { Affiliation: 'Clan Sea Fox' },
         { Field: 'Warrior or Merchant Caste' },
         { Not: { Kind: Statistic.Trait, Trait: Trait.TDS, Op: '>', Level: 0 } }
       ] }
