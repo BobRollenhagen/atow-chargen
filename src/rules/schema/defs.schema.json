@@ -3226,8 +3226,7 @@
               "Duration": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "multipleOf": 0.5,
-                "description": "Years; half years allowed."
+                "description": "Years; fractions allowed."
               },
               "Fields": {
                 "type": "array",

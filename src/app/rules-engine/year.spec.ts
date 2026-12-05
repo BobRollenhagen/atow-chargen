@@ -4,9 +4,10 @@ import { clampYear, isYear, toYear } from './year';
 const range = { earliest: 2398, latest: 3151 };
 
 describe('Year', () => {
-  it('is a finite year inside the range, halves included', () => {
+  it('is a finite year inside the range, fractions included', () => {
     expect(isYear(3050, range)).toBe(true);
     expect(isYear(3050.5, range)).toBe(true);
+    expect(isYear(3050.25, range)).toBe(true);
     expect(isYear(2397, range)).toBe(false);
     expect(isYear(3152, range)).toBe(false);
     expect(isYear(-1, range)).toBe(false);

@@ -220,7 +220,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Levels: {
         type: 'object',
         propertyNames: def('LevelId'),
-        additionalProperties: closed({ Duration: { type: 'number', exclusiveMinimum: 0, multipleOf: 0.5, description: 'Years; half years allowed.' }, Fields: array(def('FieldId'), { uniqueItems: true }) }, ['Duration', 'Fields'])
+        additionalProperties: closed({ Duration: { type: 'number', exclusiveMinimum: 0, description: 'Years; fractions allowed.' }, Fields: array(def('FieldId'), { uniqueItems: true }) }, ['Duration', 'Fields'])
       }
     }
   } satisfies Record<string, Record<string, JsonSchema>>;

@@ -2,8 +2,8 @@ declare const yearBrand: unique symbol;
 
 /**
  * An in-game year inside the setting's range. Only isYear() makes one, so a
- * Year is always finite and in range. It may fall mid-year: some schools
- * take half a year. Sums such as "start + duration" are plain numbers until
+ * Year is always finite and in range. It may fall mid-year: a school can take
+ * any fraction of a year. Sums such as "start + duration" are plain numbers until
  * checked again.
  */
 export type Year = number & { readonly [yearBrand]: true };
