@@ -6,7 +6,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { resolveBindings } from '../../../rules-engine/xp';
 import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
-import { AffiliationChoice, affiliationTags } from '../affiliation-choice';
+import { Affiliation, affiliationTags } from '../affiliation';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { stageTitle } from '../stage';
 import { DefaultExpComponent } from './default-exp/default-exp.component';
@@ -45,7 +45,7 @@ export class Stage0Component {
     return this.rules.affiliationLanguageXp;
   }
 
-  get currentAffiliation(): AffiliationChoice | undefined {
+  get currentAffiliation(): Affiliation | undefined {
     return this.aff?.currentAffiliation;
   }
 
@@ -55,7 +55,7 @@ export class Stage0Component {
 
   /** The languages the affiliation offers, with its bindings filled. */
   get languages(): StatRef[] {
-    const affiliation = this.currentAffiliation?.affiliation;
+    const affiliation = this.currentAffiliation?.primary;
     if (!affiliation) return [];
     return [affiliation.PrimaryLanguage, ...(affiliation.SecondaryLanguages ?? [])]
       .flatMap(language => language ? [resolveBindings(language, this.aff?.bindings ?? {})] : []);

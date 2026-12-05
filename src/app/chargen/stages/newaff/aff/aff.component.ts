@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewCh
 import { StatRef } from '../../../../rules-engine/catalog';
 import { Award, AwardChange, bindExperience, bindRequirement, experienceTotal } from '../../../../rules-engine/experience';
 import { Experience, Requirement } from '../../../../rules-engine/rules-data';
-import { Affiliation } from '../../../../rules-engine/rules';
+import { PrimaryAffiliation } from '../../../../rules-engine/rules';
 import { resolveBindings } from '../../../../rules-engine/xp';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
@@ -14,15 +14,15 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class AffComponent {
-  @Input({ required: true }) affiliations!: Affiliation[];
-  @Output() affiliationChanged = new EventEmitter<Affiliation | undefined>();
+  @Input({ required: true }) affiliations!: PrimaryAffiliation[];
+  @Output() affiliationChanged = new EventEmitter<PrimaryAffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 
   @ViewChild('exp') exp?: ExpComponent;
 
   currentAffiliationIndex?: number;
 
-  get currentAffiliation(): Affiliation | undefined {
+  get currentAffiliation(): PrimaryAffiliation | undefined {
     return this.currentAffiliationIndex !== undefined ? this.affiliations[this.currentAffiliationIndex] : undefined;
   }
 

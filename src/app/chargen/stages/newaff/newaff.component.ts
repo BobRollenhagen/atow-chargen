@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
-import { Affiliation } from '../../../rules-engine/rules';
+import { PrimaryAffiliation } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
-import { AffiliationChoice, affiliationBindings } from '../affiliation-choice';
+import { Affiliation, affiliationBindings } from '../affiliation';
 import { AffComponent } from './aff/aff.component';
 import { SubaffComponent } from './subaff/subaff.component';
 
@@ -25,16 +25,16 @@ export class NewaffComponent {
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
-  @Output() affiliationChanged = new EventEmitter<AffiliationChoice | undefined>();
+  @Output() affiliationChanged = new EventEmitter<Affiliation | undefined>();
 
   @ViewChild('aff') aff?: AffComponent;
   @ViewChild('subaff') subaff?: SubaffComponent;
 
-  private cache?: { key: string, affiliations: Affiliation[] };
+  private cache?: { key: string, affiliations: PrimaryAffiliation[] };
 
   constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
 
-  get affiliations(): Affiliation[] {
+  get affiliations(): PrimaryAffiliation[] {
     const year = this.currentYear;
     const key = JSON.stringify([year, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
@@ -48,16 +48,16 @@ export class NewaffComponent {
   }
 
   /** The same object while the choice stays the same, so bindings to it don't change on every check. */
-  get currentAffiliation(): AffiliationChoice | undefined {
+  get currentAffiliation(): Affiliation | undefined {
     const affiliation = this.aff?.currentAffiliation;
     if (!affiliation) return this.choice = undefined;
     const subaffiliation = this.subaff?.currentSubaffiliation;
-    if (this.choice?.affiliation !== affiliation || this.choice.subaffiliation !== subaffiliation) {
-      this.choice = { affiliation, subaffiliation };
+    if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation) {
+      this.choice = { primary: affiliation, subaffiliation };
     }
     return this.choice;
   }
-  private choice?: AffiliationChoice;
+  private choice?: Affiliation;
 
   get bindings() {
     return affiliationBindings(this.currentAffiliation);

@@ -10,7 +10,7 @@ import { Year, YearRange, clampYear, toYear } from './year';
 /* What the rest of the app sees: an entity as it stands in one year, with its id. */
 
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
-export type Affiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
+export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
 export type ModuleOption = ModuleOptionInfo & { Id: string };
 export type Module = ModuleInfo & {
   Id: TagId,
@@ -126,7 +126,7 @@ export class Rules {
     return this.archetypeIds.find(known => known === id);
   }
 
-  affiliations(year: Year): Affiliation[] {
+  affiliations(year: Year): PrimaryAffiliation[] {
     return this.files.affiliations.Affiliations.flatMap(entity => {
       const affiliation = present(entity, year);
       if (!affiliation) return [];

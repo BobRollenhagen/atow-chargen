@@ -7,7 +7,7 @@ import { Citation, Experience, Requirement, StageText } from '../../rules-engine
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
-import { AffiliationChoice, affiliationBindings, affiliationTags } from './affiliation-choice';
+import { Affiliation, affiliationBindings, affiliationTags } from './affiliation';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
 
@@ -29,14 +29,14 @@ export function stageTitle(stage: number, text: StageText | undefined): string {
 export abstract class StageComponent {
   @Input() lifeEventModifiers: SuggestedModifier[] = [];
   /** The affiliation the character holds when the stage starts. */
-  @Input({ required: true }) affiliation!: AffiliationChoice;
+  @Input({ required: true }) affiliation!: Affiliation;
   /** Tags the character's earlier stages granted, besides its affiliation's. */
   @Input() priorTags: readonly TagId[] = [];
   @Input({ required: true }) birthYear!: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
-  @Output() affiliationChanged = new EventEmitter<AffiliationChoice>();
+  @Output() affiliationChanged = new EventEmitter<Affiliation>();
   /** The year the stage ends, as the next stage's start; undefined if it ends outside the setting's years. */
   @Output() affYearChanged = new ReplaySubject<Year | undefined>(1);
 
@@ -95,7 +95,7 @@ export abstract class StageComponent {
   }
 
   /** The affiliation at the end of the stage. */
-  get currentAffiliation(): AffiliationChoice {
+  get currentAffiliation(): Affiliation {
     return (this.changeAffState === 'on' ? this.newaff?.currentAffiliation : undefined) ?? this.affiliation;
   }
 
@@ -150,7 +150,7 @@ export abstract class StageComponent {
   }
 
   get excludedAffiliations(): TagId[] {
-    return [this.affiliation.affiliation.Id];
+    return [this.affiliation.primary.Id];
   }
 
   toggleVisibility(visible: boolean): void {

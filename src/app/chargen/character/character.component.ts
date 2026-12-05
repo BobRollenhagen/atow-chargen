@@ -9,7 +9,7 @@ import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
-import { AffiliationChoice, affiliationTags } from '../stages/affiliation-choice';
+import { Affiliation, affiliationTags } from '../stages/affiliation';
 import { ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
 import { StageComponent } from '../stages/stage';
@@ -67,7 +67,7 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   /** The character's affiliation at the end of its latest stage. */
-  get currentAffiliation(): AffiliationChoice | undefined {
+  get currentAffiliation(): Affiliation | undefined {
     const stages = this.stages;
     return stages.length ? stages[stages.length - 1].currentAffiliation : this.stageZero?.currentAffiliation;
   }
@@ -87,7 +87,7 @@ export class CharacterComponent implements AfterViewInit {
     let held = this.stageZero.affiliationExperience;
     for (const stage of this.stages) {
       const share = this.rules.affiliationChangeXp(stage.stage);
-      const changed = stage.currentAffiliation.affiliation.Id !== stage.affiliation.affiliation.Id;
+      const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
       if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
     }
     return held;
@@ -154,7 +154,7 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   /** The life-event roll modifiers for a stage starting in a year with an affiliation. */
-  modifiersFor(year: Year | undefined, affiliation: AffiliationChoice | undefined): SuggestedModifier[] {
+  modifiersFor(year: Year | undefined, affiliation: Affiliation | undefined): SuggestedModifier[] {
     if (year === undefined) return [];
     const context: EvaluationContext = {
       registry: this.rules.tags,

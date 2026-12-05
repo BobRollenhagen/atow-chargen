@@ -139,7 +139,7 @@ describe('CharacterComponent', () => {
       { Stat: 'skill:running', Quantity: 5 },
       { Stat: 'attribute:wit', Quantity: 25 }
     ]);
-    expect(component.currentAffiliation?.affiliation.Id).toBe('affiliation:south');
+    expect(component.currentAffiliation?.primary.Id).toBe('affiliation:south');
     expect(component.ReqsForDisplay).toContainEqual({ Stat: 'attribute:wit', Op: '>=', Level: 2 });
   });
 

@@ -21,7 +21,7 @@ describe('Stage3Component', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(100));
     fixture.componentRef.setInput('endingYear', endingYear);
-    fixture.componentRef.setInput('affiliation', { affiliation: north });
+    fixture.componentRef.setInput('affiliation', { primary: north });
     fixture.componentRef.setInput('priorTags', priorTags);
     fixture.componentRef.setInput('birthYear', 82);
     await settle(fixture);

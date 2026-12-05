@@ -9,7 +9,7 @@ import { provideTestRules, testRules, testWorld, year } from '../../../rules-eng
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
-import { AffiliationChoice } from '../affiliation-choice';
+import { Affiliation } from '../affiliation';
 import { ModuleStageComponent } from './module-stage.component';
 
 describe('ModuleStageComponent', () => {
@@ -18,9 +18,9 @@ describe('ModuleStageComponent', () => {
   let completions: Award[][];
 
   const [north, south] = testRules().affiliations(year(100));
-  const northCoast: AffiliationChoice = { affiliation: north, subaffiliation: north.Subaffiliations[0] };
+  const northCoast: Affiliation = { primary: north, subaffiliation: north.Subaffiliations[0] };
 
-  type Setup = { affiliation?: AffiliationChoice, priorTags?: TagId[], startingYear?: number, birthYear?: number };
+  type Setup = { affiliation?: Affiliation, priorTags?: TagId[], startingYear?: number, birthYear?: number };
   const create = async (stage: number, setup: Setup = {}) => {
     fixture = TestBed.createComponent(ModuleStageComponent);
     component = fixture.componentInstance;
@@ -51,7 +51,7 @@ describe('ModuleStageComponent', () => {
   it('offers the modules the character’s tags allow', async () => {
     await create(1);
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm', 'Manor', 'Harbour']);
-    await create(1, { affiliation: { affiliation: south } });
+    await create(1, { affiliation: { primary: south } });
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm']);
   });
 
@@ -113,7 +113,7 @@ describe('ModuleStageComponent', () => {
 
   it('can change affiliation at the end of the stage', async () => {
     await create(1);
-    const changed: AffiliationChoice[] = [];
+    const changed: Affiliation[] = [];
     component.affiliationChanged.subscribe(choice => changed.push(choice));
     await chooseText(fixture, '#bkg1', 'Farm');
     one<HTMLInputElement>(fixture, '#changeAff1').dispatchEvent(new Event('change'));
@@ -123,8 +123,8 @@ describe('ModuleStageComponent', () => {
     expect(optionTexts(one(fixture, 'app-newaff #aff'))).toEqual(['South']);
 
     await chooseText(fixture, 'app-newaff #aff', 'South');
-    expect(component.currentAffiliation.affiliation.Id).toBe('affiliation:south');
-    expect(changed.at(-1)?.affiliation.Id).toBe('affiliation:south');
+    expect(component.currentAffiliation.primary.Id).toBe('affiliation:south');
+    expect(changed.at(-1)?.primary.Id).toBe('affiliation:south');
     expect(component.affiliationExperience).toEqual([{ Stat: 'attribute:wit', Quantity: 50 }]);
     expect(component.reqs).toEqual([{ Stat: 'attribute:wit', Op: '>=', Level: 2 }]);
     expect(all(fixture, 'app-newaff').length).toBe(1);
@@ -152,7 +152,7 @@ describe('ModuleStageComponent', () => {
       await create(4);
       await chooseText(fixture, '#bkg4', 'Errand');
       expect(component.moduleExperience).toContainEqual(bonus);
-      await create(4, { affiliation: { affiliation: south } });
+      await create(4, { affiliation: { primary: south } });
       await chooseText(fixture, '#bkg4', 'Errand');
       expect(component.moduleExperience).not.toContainEqual(bonus);
     });
@@ -163,7 +163,7 @@ describe('ModuleStageComponent', () => {
       one<HTMLInputElement>(fixture, '#changeAff4').dispatchEvent(new Event('change'));
       await settle(fixture);
       await chooseText(fixture, 'app-newaff #aff', 'South');
-      expect(component.currentAffiliation.affiliation.Id).toBe('affiliation:south');
+      expect(component.currentAffiliation.primary.Id).toBe('affiliation:south');
       expect(component.moduleExperience).toContainEqual(bonus);
     });
   });

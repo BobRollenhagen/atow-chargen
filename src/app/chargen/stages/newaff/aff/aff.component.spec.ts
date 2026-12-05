@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../../app.module';
-import { Affiliation } from '../../../../rules-engine/rules';
+import { PrimaryAffiliation } from '../../../../rules-engine/rules';
 import { provideTestRules, testRules, year } from '../../../../rules-engine/testing/fixtures';
 import { chooseText, one } from '../../../../testing/dom';
 import { AffComponent } from './aff.component';
@@ -9,14 +9,14 @@ import { AffComponent } from './aff.component';
 describe('AffComponent', () => {
   let fixture: ComponentFixture<AffComponent>;
   let component: AffComponent;
-  let changes: (Affiliation | undefined)[];
+  let changes: (PrimaryAffiliation | undefined)[];
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
     fixture = TestBed.createComponent(AffComponent);
     component = fixture.componentInstance;
     const affiliations = testRules().affiliations(year(100));
-    const flexible: Affiliation = { ...affiliations[1], FlexibleExperience: { Quantity: 40, Options: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }] } };
+    const flexible: PrimaryAffiliation = { ...affiliations[1], FlexibleExperience: { Quantity: 40, Options: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }] } };
     fixture.componentRef.setInput('affiliations', [affiliations[0], flexible]);
     changes = [];
     component.affiliationChanged.subscribe(affiliation => changes.push(affiliation));
