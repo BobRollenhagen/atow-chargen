@@ -575,7 +575,7 @@ export class BackgroundsService {
           { Kind: Statistic.Skill, Skill: Skill.Strategy, Quantity: 10 },
           { Kind: Statistic.Skill, Skill: Skill.Swimming, Quantity: 30 },
           { Set: { Options: [
-            ...EnumMap(Skill).map<Stat>(skill => { return { Kind: Statistic.Skill, Skill: skill, Limit: 35 }})
+            ...EnumMap(Skill).map<Stat>(skill => { return { Kind: Statistic.Skill, Skill: skill }})
           ]}, Quantity: 40 }
         ],
         Duration: 6, 
