@@ -258,11 +258,11 @@ describe('CharacterComponent', () => {
     expect(fixture.nativeElement.querySelector('label[for="showReqs"]').textContent).toBe('show reqs?');
     const reqItems = fixture.nativeElement.querySelectorAll('.req-item');
     expect(reqItems).toHaveLength(3);
-    expect(reqItems[0].querySelector('.compact-label')?.textContent).toBe('Strength');
+    expect(reqItems[0].querySelector('.compact-label')?.textContent?.trim()).toBe('Strength');
     expect(reqItems[0].querySelector('.compact-operator')?.textContent).toBe('>= 5');
     expect(reqItems[1].textContent).toContain('One of:');
     expect(reqItems[1].textContent).not.toContain('-');
-    expect(reqItems[1].querySelector('.compact-label')?.textContent).toBe('Body');
+    expect(reqItems[1].querySelector('.compact-label')?.textContent?.trim()).toBe('Body');
     expect(reqItems[1].querySelector('.compact-operator')?.textContent).toBe('>= 5');
     expect((reqItems[1].querySelector('.compact-stat') as HTMLElement).style.paddingLeft).toBe('0.75rem');
     expect(reqItems[2].textContent).toContain('Stage 1: Fugitives');

@@ -109,7 +109,14 @@ export class FieldService {
       }), new Field(2398, { Name: 'General Studies',
         Prereq: { And: [
           { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op:'>=', Level: 3 },
-          //TODO: this isnt quite right, but I don't have a better way to represent it yet.
+          // "At least one related Skill": one of this field's own skills at level 1+.
+          { Or: [
+            { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: '*', Op: '>=', Level: 1 },
+            { Kind: Statistic.Skill, Skill: Skill.Computers, Op: '>=', Level: 1 },
+            { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Op: '>=', Level: 1 },
+            { Kind: Statistic.Skill, Skill: Skill.Perception, Op: '>=', Level: 1 },
+            { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Op: '>=', Level: 1 }
+          ] }
         ] },
         Skills: [
           { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: '*' },

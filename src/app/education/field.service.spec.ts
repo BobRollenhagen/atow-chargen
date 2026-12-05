@@ -82,7 +82,13 @@ describe('FieldService', () => {
     expect(fields.get('General Studies')?.Prereq).toEqual({
       And: [
         { Kind: Statistic.Attribute, Attribute: Attribute.Intelligence, Op: '>=', Level: 3 },
-        { AnySkill: { Level: 1 } }
+        { Or: [
+          { Kind: Statistic.Skill, Skill: Skill.Career, Subskill: '*', Op: '>=', Level: 1 },
+          { Kind: Statistic.Skill, Skill: Skill.Computers, Op: '>=', Level: 1 },
+          { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*', Op: '>=', Level: 1 },
+          { Kind: Statistic.Skill, Skill: Skill.Perception, Op: '>=', Level: 1 },
+          { Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!', Op: '>=', Level: 1 }
+        ] }
       ]
     });
     expect(fields.get('Journalist')?.Prereq).toEqual({
