@@ -1,77 +1,47 @@
-import { Optional, Pipe, PipeTransform } from '@angular/core';
-import { EducationType } from '../education/education';
-import { Requirement } from './common';
+import { Pipe, PipeTransform } from '@angular/core';
+import { Requirement } from '../rules-engine/rules-data';
+import { RulesService } from '../rules-engine/rules.service';
 import { requirementGroupLabel } from './reqs/requirements';
-import { StatPipe } from './stat.pipe';
-import { TagRegistryService } from '../rules-engine/tags/tag-registry.service';
 
+/** A requirement as text. With 'label' and 'operator', the two halves of a stat requirement. */
 @Pipe({
   name: 'requirement',
   standalone: false
 })
 export class ReqPipe implements PipeTransform {
-  private readonly statPipe = new StatPipe();
-
-  constructor(@Optional() private readonly tags?: TagRegistryService) {}
+  constructor(private readonly rules: RulesService) {}
 
   transform(requirement: Requirement, part?: 'label' | 'operator'): string {
     if (part) {
-      if ('Kind' in requirement) {
-        if (part === 'label') return this.statPipe.transform(requirement);
-        const target = 'Level' in requirement ? requirement.Level : requirement.Exp;
-        const unit = 'Exp' in requirement ? ' XP' : '';
-        return `${requirement.Op} ${target}${unit}`;
-      }
+      if ('Stat' in requirement || 'Sum' in requirement) return part === 'label' ? this.label(requirement) : this.operator(requirement);
       return part === 'label' ? this.transform(requirement) : '';
     }
-
-    if ('Not' in requirement) {
-      return `Not:\n${this.indent(this.transform(requirement.Not))}`;
-    }
-    if ('And' in requirement) {
-      return `All of:\n${requirement.And.map(value => this.indent(this.transform(value))).join('\n')}`;
-    }
+    if ('Not' in requirement) return `Not:\n${this.indent(this.transform(requirement.Not))}`;
+    if ('And' in requirement) return `All of:\n${requirement.And.map(child => this.indent(this.transform(child))).join('\n')}`;
     if ('Or' in requirement) {
-      const options = requirement.Or
-        .map(value => this.indent(this.transform(value)))
-        .join('\n');
-      return `${requirementGroupLabel(requirement)}\n${options}`;
+      return `${requirementGroupLabel(requirement)}\n${requirement.Or.map(child => this.indent(this.transform(child))).join('\n')}`;
     }
     if ('If' in requirement) {
-      const condition = requirement.If.map(value => this.transform(value)).join(' and ');
-      const outcome = requirement.Then.map(value => this.transform(value)).join(' and ');
-      const alternative = requirement.Else?.map(value => this.transform(value)).join(' and ');
-      return `If ${condition}, then ${outcome}${alternative ? `; otherwise ${alternative}` : ''}`;
+      const list = (children: readonly Requirement[]) => children.map(child => this.transform(child)).join(' and ');
+      const otherwise = requirement.Else?.length ? `; otherwise ${list(requirement.Else)}` : '';
+      return `If ${list(requirement.If)}, then ${list(requirement.Then)}${otherwise}`;
     }
     if ('Tag' in requirement) {
-      const label = this.tags?.registry.label(requirement.Tag) ?? requirement.Tag;
+      const label = this.rules.tags.label(requirement.Tag);
       return requirement.Count && requirement.Count > 1 ? `${label} (${requirement.Count})` : label;
     }
-    if ('Stage' in requirement) return `Stage ${requirement.Stage}: ${requirement.Name}`;
-    if ('Field' in requirement) {
-      if (typeof requirement.Field === 'string') return `Field: ${requirement.Field}`;
-      const level = EducationType[requirement.Field.Level];
-      const count = requirement.Field.Count === undefined ? '' : ` (count ${requirement.Field.Count})`;
-      return `${level} field${count}`;
-    }
-    if ('Affiliation' in requirement) return `Affiliation: ${requirement.Affiliation}`;
-    if ('Subaffiliation' in requirement) return `Sub-affiliation: ${requirement.Subaffiliation}`;
-    if ('Residence' in requirement) return `Resident of ${requirement.Residence}`;
-    if ('IsClanner' in requirement) {
-      return requirement.IsClanner ? 'Requires a Clan affiliation' : 'Requires a non-Clan affiliation';
-    }
-    if ('IsInner' in requirement) {
-      return requirement.IsInner ? 'Requires an Inner Sphere affiliation' : 'Requires a non-Inner Sphere affiliation';
-    }
-    if ('IsPerifphery' in requirement) {
-      return requirement.IsPerifphery ? 'Requires a Periphery affiliation' : 'Requires a non-Periphery affiliation';
-    }
-    if ('Kind' in requirement) {
-      const target = 'Level' in requirement ? requirement.Level : requirement.Exp;
-      const unit = 'Exp' in requirement ? ' XP' : '';
-      return `${this.statPipe.transform(requirement)} ${requirement.Op} ${target}${unit}`;
-    }
-    throw new Error('Unsupported requirement format');
+    return `${this.label(requirement)} ${this.operator(requirement)}`;
+  }
+
+  private label(requirement: Requirement): string {
+    if ('Sum' in requirement) return requirement.Sum.map(ref => this.rules.catalog.label(ref)).join(' + ');
+    return 'Stat' in requirement ? this.rules.catalog.label(requirement) : '';
+  }
+
+  private operator(requirement: Requirement): string {
+    if ('Sum' in requirement) return `${requirement.Op} ${requirement.Level}`;
+    if (!('Stat' in requirement)) return '';
+    return 'Level' in requirement ? `${requirement.Op} ${requirement.Level}` : `${requirement.Op} ${requirement.Exp} XP`;
   }
 
   private indent(value: string): string {

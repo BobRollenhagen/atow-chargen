@@ -1,66 +1,58 @@
 <h1><label for="toggleVisibilityStage3">Stage 3 - Higher Education</label>@if (hasHideButton) {
   <input type="button"
-    title="toggleVisibilityStage3" [value]="isComplete ? 'hide' : 'show'" id="toggleVisibilityStage3"
+    title="toggleVisibilityStage3" [value]="visible ? 'hide' : 'show'" id="toggleVisibilityStage3"
     name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />
 }</h1>
 <section class="stage-timeline" aria-label="Stage timeline">
-  <p>Start year: {{currentStartingYear}} - End year: {{stageEndYear ?? 'Not selected'}}</p>
-  <p>Age at completion: {{stageCompletionAge ?? 'Not selected'}}</p>
+  <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
+  <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
 </section>
 <div [hidden]="!visible">
-  @if (!currentBackground) {
+  @if (!currentSchool) {
     <p>Select an education background for your character.</p>
   }
-
-  <span [class.incomplete]="currentBackground === undefined">
+  <span [class.incomplete]="!currentSchool">
     <form>
-      <label for="bkg">
+      <label for="bkg3">
         <h3>Background</h3>
       </label>
-      <select title="background" name="background" id="bkg" [(ngModel)]="currentBackground"
-        (ngModelChange)="currentBackgroundChanged($event)">
+      <select title="background" name="background" id="bkg3" [(ngModel)]="currentSchoolId" (ngModelChange)="schoolChanged()">
         <option hidden selected [ngValue]="undefined"> -- select an option -- </option>
-        @for (background of backgrounds; track background.Name) {
-          <option class="opt" [ngValue]="background"
-            [disabled]="(currentStartingYear + (background[Basic]?.Duration ?? 0)) > currentEndingYear">
-            {{ background.Name }}
-          </option>
+        @for (school of schools; track school.Id) {
+          <option class="opt" [ngValue]="school.Id" [disabled]="tooLong(school)">{{ school.Label }}</option>
         }
       </select>
     </form>
   </span>
 
-  @if (currentBackground) {
+  @if (currentSchool) {
     <div>
-      {{ currentBackground.Citation | citation }}
-
-      <app-requirement-display [requirement]="currentBackgroundReq" />
+      {{ currentSchool.Citation | citation }}
+      <app-requirement-display [requirement]="schoolReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
-      <app-exp [values]="fixedBackgroundExperience" #exp
-        (choice)="checkForComplete()" (completed)="checkForComplete()" />
-      <p>Choose one Basic Field, then optionally add Advanced Fields and a Special Field. A school may provide up to three Fields. For rules {{ EduCitation | citation }}</p>
+      <app-exp #exp [values]="schoolExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
 
+      <p>Choose a {{ firstLevel?.Label }} Field first, then add others. A school may provide up to {{ maxFields }} Fields. For rules {{ EduCitation | citation }}</p>
       @for (selection of fieldSelections; track $index) {
         <section>
-          <div [class.incomplete]="selection.field === undefined">
+          <div [class.incomplete]="!selectedField(selection)">
             <label [for]="'field-' + $index">
-              <h3>{{ eduLvl(selection.type) }} Field {{ $index + 1 }}</h3>
+              <h3>{{ levelLabel(selection.level) }} Field {{ $index + 1 }}</h3>
             </label>
-            <select [title]="eduLvl(selection.type) + ' Field ' + ($index + 1)"
+            <select [title]="levelLabel(selection.level) + ' Field ' + ($index + 1)"
               [name]="'field-' + $index" [id]="'field-' + $index"
-              [(ngModel)]="selection.field" (ngModelChange)="fieldSelectionChanged()">
+              [(ngModel)]="selection.fieldId" (ngModelChange)="fieldSelectionChanged()">
               <option hidden [ngValue]="undefined"> -- select an option -- </option>
-              @for (field of EducationFields[selection.type]; track field.Name) {
-                <option [ngValue]="field"
-                  [disabled]="fieldAlreadySelected(field, selection) || fieldExceedsEndingYear()">
-                  {{ field.Name }}
+              @for (field of fields(selection.level, $index); track field.Id) {
+                <option [ngValue]="field.Id" [disabled]="fieldAlreadySelected(field, selection) || fieldExceedsEndingYear()">
+                  {{ field.Label }}
                 </option>
               }
             </select>
           </div>
-          @if (selection.field) {
-            <p>This will take {{ fieldDuration(selection.type) }} year{{ fieldDuration(selection.type) === 1 ? '' : 's' }} to complete.</p>
-            <app-requirement-display [requirement]="selectedFieldReq(selection)" />
+          @if (selectedField(selection)) {
+            <p>This will take {{ fieldDuration(selection.level) }} year{{ fieldDuration(selection.level) === 1 ? '' : 's' }} to complete.</p>
+            <app-requirement-display [requirement]="fieldReq(selection)" />
             <h4 class="river-exp-total"><span>Field XP: </span><span class="river-exp-value">{{ fieldSubtotal(selection) }}</span></h4>
             <app-exp [values]="fieldExperience(selection)" #fieldExp
               (choice)="checkForComplete()" (completed)="checkForComplete()" />
@@ -70,37 +62,33 @@
           }
         </section>
       }
-
-      @if (selectedFieldsComplete && fieldSelections.length < 3) {
-        <p>You may add up to three Fields from this school.</p>
-        @if (canOfferField(Advanced)) {
-          <button type="button" [disabled]="!canAddField(Advanced)" (click)="addField(Advanced)">Add Advanced Field</button>
-        }
-        @if (canOfferField(Special)) {
-          <button type="button" [disabled]="!canAddField(Special)" (click)="addField(Special)">Add Special Field</button>
+      @if (selectedFieldsComplete && fieldSelections.length < maxFields) {
+        <p>You may add up to {{ maxFields }} Fields from this school.</p>
+        @for (level of extraLevels; track level.Id) {
+          @if (canOfferField(level.Id)) {
+            <button type="button" [disabled]="!canAddField(level.Id)" (click)="addField(level.Id)">Add {{ level.Label }} Field</button>
+          }
         }
       }
     </div>
   }
 
-  @if (currentBackground) {
+  @if (currentSchool) {
     <div>
-      <app-random-life-event #rle [stage]="3" [suggestedModifiers]="lifeEventModifiers"
+      <app-random-life-event #rle [stage]="stage" [suggestedModifiers]="lifeEventModifiers"
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
-  }
 
-  @if (currentBackground) {
     <h3>
-      <label for="changeAff">Change affiliation?</label>
-      <input type="checkbox" id="changeAff" name="changeAff" [checked]="changeAffState === 'on'"
-        #changeAff (change)="changeAffChanged($event)" />
+      <label for="changeAff3">Change affiliation?</label>
+      <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
     </h3>
     <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
       For affiliation change rules {{ affChangeCitation | citation }}
     </p>
     @if (changeAffState === 'on') {
-      <app-newaff #newaff [excludedAffiliations]="exAff" [currentYear]="affYear" />
+      <app-newaff #newaff [excludedAffiliations]="excludedAffiliations" [currentYear]="affYear"
+        (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
     }
   }
 </div>

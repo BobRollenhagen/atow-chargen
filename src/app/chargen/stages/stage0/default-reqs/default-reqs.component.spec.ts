@@ -1,71 +1,43 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-
-import { DefaultReqsComponent } from './default-reqs.component';
 import { AppModule } from '../../../../app.module';
-import { AffiliationInfo } from '../../../../affiliation/affiliation';
-import { Attribute, Book, EnumMap, Experience, Skill, Statistic, Trait } from '../../../../utils/common';
+import { Requirement } from '../../../../rules-engine/rules-data';
+import { provideTestRules } from '../../../../rules-engine/testing/fixtures';
+import { DefaultReqsComponent } from './default-reqs.component';
 
 describe('DefaultReqsComponent', () => {
-  let component: DefaultReqsComponent;
   let fixture: ComponentFixture<DefaultReqsComponent>;
+  let component: DefaultReqsComponent;
+
+  const defaults: Requirement = { And: [{ Stat: 'attribute:might', Op: '>=', Level: 1 }, { Stat: 'attribute:wit', Op: '>=', Level: 1 }] };
+  const conditional: Requirement = {
+    If: [{ Stat: 'trait:fortune', Op: '>=', Exp: 100 }],
+    Then: [{ Stat: 'attribute:wit', Op: '>=', Level: 4 }]
+  };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      declarations: [DefaultReqsComponent]
-    });
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
     fixture = TestBed.createComponent(DefaultReqsComponent);
     component = fixture.componentInstance;
+  });
+
+  it('shows what every character must meet', () => {
     fixture.detectChanges();
+    expect(component.reqs).toEqual({ And: [defaults] });
+    expect(fixture.nativeElement.textContent).toContain('Might');
   });
 
-  it('requires a positive starting level in every attribute', () => {
-    expect(component.reqs).toEqual({
-      And: EnumMap(Attribute).map(attribute => ({
-        Kind: Statistic.Attribute,
-        Attribute: attribute,
-        Op: '>',
-        Level: 0
-      }))
-    });
+  it('adds what a condition asks once the affiliation’s XP meets it', () => {
+    fixture.componentRef.setInput('affiliationReqs', [conditional]);
+    fixture.componentRef.setInput('affiliationExperience', [{ Stat: 'trait:fortune', Quantity: 100 }]);
+    fixture.detectChanges();
+    expect(component.reqs).toEqual({ And: [defaults, { Stat: 'attribute:wit', Op: '>=', Level: 4 }] });
   });
 
-  it('adds the Federated Suns Intelligence req for the qualifying Natural Aptitude', () => {
-    const affiliation: Pick<AffiliationInfo, 'Name' | 'Citation'> = {
-      Name: 'Federated Suns',
-      Citation: { Book: Book.FieldManual3085, Page: 1 }
-    };
-    const naturalAptitude: Experience = {
-      Kind: Statistic.Trait,
-      Trait: Trait.NaturalAptitude,
-      Skill: Skill.Strategy,
-      Quantity: 100
-    };
-
-    component.affiliation = affiliation;
-    component.affiliationExperience = [naturalAptitude];
-
-    expect(component.reqs).toEqual({
-      And: [
-        ...EnumMap(Attribute).map(attribute => ({
-          Kind: Statistic.Attribute,
-          Attribute: attribute,
-          Op: '>',
-          Level: 0
-        })),
-        {
-          Kind: Statistic.Attribute,
-          Attribute: Attribute.Intelligence,
-          Op: '>=',
-          Level: 4
-        }
-      ]
-    });
-  });
-
-  it('renders the default reqs', () => {
-    expect(fixture.nativeElement.textContent).not.toContain('All of:');
-    expect(fixture.nativeElement.textContent).toContain('Strength > 0');
+  it('leaves out a condition the affiliation’s XP does not meet', () => {
+    fixture.componentRef.setInput('affiliationReqs', [conditional]);
+    fixture.componentRef.setInput('affiliationExperience', []);
+    fixture.detectChanges();
+    expect(component.reqs).toEqual({ And: [defaults] });
   });
 });

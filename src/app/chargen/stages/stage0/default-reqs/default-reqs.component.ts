@@ -1,7 +1,14 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { AffiliationInfo } from '../../../../affiliation/affiliation';
-import { Book, Attribute, EnumMap, Experience, Requirement, Skill, Statistic, Trait } from '../../../../utils/common';
+import { decideConditions } from '../../../../rules-engine/evaluate';
+import { Award } from '../../../../rules-engine/experience';
+import { Requirement } from '../../../../rules-engine/rules-data';
+import { RulesService } from '../../../../rules-engine/rules.service';
+import { XpLedger } from '../../../../rules-engine/xp';
 
+/**
+ * What every character must meet, and what its affiliation adds, with any
+ * condition the affiliation's own experience decides already applied.
+ */
 @Component({
   selector: 'app-stage0-default-reqs',
   templateUrl: './default-reqs.component.html',
@@ -9,43 +16,18 @@ import { Book, Attribute, EnumMap, Experience, Requirement, Skill, Statistic, Tr
   standalone: false
 })
 export class DefaultReqsComponent {
-  @Input() affiliation?: Pick<AffiliationInfo, 'Name' | 'Citation'>;
-  @Input() affiliationExperience: Experience[] = [];
+  @Input() affiliationReqs: readonly Requirement[] = [];
+  @Input() affiliationExperience: readonly Award[] = [];
 
-  readonly defaultReqs: Requirement[] = EnumMap(Attribute).map(attribute => ({
-    Kind: Statistic.Attribute,
-    Attribute: attribute,
-    Op: '>',
-    Level: 0
-  }));
+  constructor(private readonly rules: RulesService) {}
 
   get reqs(): Requirement {
-    const reqs = [...this.defaultReqs];
-    if (this.requiresIntelligenceForNaturalAptitude) {
-      reqs.push({
-        Kind: Statistic.Attribute,
-        Attribute: Attribute.Intelligence,
-        Op: '>=',
-        Level: 4
-      });
-    }
-
-    return { And: reqs };
-  }
-
-  private get requiresIntelligenceForNaturalAptitude(): boolean {
-    const affiliation = this.affiliation;
-    if (
-      affiliation?.Name !== 'Federated Suns' ||
-      ![Book.ATimeOfWar, Book.FieldManual3085].includes(affiliation.Citation.Book)
-    ) return false;
-
-    return this.affiliationExperience.some(experience =>
-      'Kind' in experience &&
-      experience.Kind === Statistic.Trait &&
-      experience.Trait === Trait.NaturalAptitude &&
-      'Skill' in experience &&
-      (experience.Skill === Skill.Protocol || experience.Skill === Skill.Strategy)
-    );
+    const ledger = new XpLedger(this.rules.catalog);
+    this.affiliationExperience.forEach(award => ledger.add(award, award.Quantity));
+    const context = { registry: this.rules.tags, tags: [], known: new Set<string>(), stats: { catalog: this.rules.catalog, totals: ledger.totals } };
+    const own = this.affiliationReqs.map(req => decideConditions(req, context));
+    // Show only the conditions the affiliation's experience has decided; the rest is shown with the affiliation.
+    const decided = own.filter(req => !('If' in req) && !('And' in req && req.And.length === 0));
+    return { And: [...(this.rules.files.defaults.Prereq ? [this.rules.files.defaults.Prereq] : []), ...decided] };
   }
 }

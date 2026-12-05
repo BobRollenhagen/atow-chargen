@@ -6,7 +6,7 @@
  * exclude each other all come from rule data; the engine knows none of them.
  */
 
-/** A namespaced tag id, such as `location:periphery` or `caste:scientist`. */
+/** A namespaced tag id, such as `origin:coast` or `upbringing:rural`. */
 export type TagId = `${string}:${string}`;
 
 export type TagDefinition = {
@@ -35,7 +35,7 @@ export function tagNamespace(tag: TagId): string {
   return tag.slice(0, tag.indexOf(':'));
 }
 
-/** Builds a tag id from a namespace and a display name: ('affiliation', "Clan Hell's Horses") → 'affiliation:clan-hells-horses'. */
+/** Builds a tag id from a namespace and a display name: ('affiliation', "The Smiths' Guild") → 'affiliation:the-smiths-guild'. */
 export function tagId(namespace: string, name: string): TagId {
   const slug = (text: string) => text
     .normalize('NFKD')

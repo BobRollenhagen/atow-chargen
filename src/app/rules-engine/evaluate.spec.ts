@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Catalog } from './catalog';
-import { EvaluationContext, evaluate, simplify } from './evaluate';
+import { EvaluationContext, evaluate, isSatisfied, residual } from './evaluate';
 import { Requirement } from './rules-data';
 import { TagRegistry } from './tags/tags';
 import { testCatalog } from './testing/fixtures';
@@ -86,13 +86,34 @@ describe('evaluate', () => {
     expect(evaluate({ If: [might(4)], Then: [{ Tag: 'place:south' }] }, alpha)).toBeUndefined();
   });
 
-  it('simplifies an If whose condition is decided to the branch that applies', () => {
-    const knack: Requirement = { Stat: 'trait:knack', Params: { skill: 'skill:running' }, Op: '>', Level: 0 };
-    const rule: Requirement = { If: [knack], Then: [{ Stat: 'attribute:wit', Op: '>=', Level: 4 }] };
-    const withKnack = context([], [], new XpLedger(catalog).add({ Stat: 'trait:knack', Params: { skill: 'skill:running' } }, 100));
-    const without = context([], [], new XpLedger(catalog));
-    expect(simplify(rule, withKnack)).toEqual({ And: [{ Stat: 'attribute:wit', Op: '>=', Level: 4 }] });
-    expect(simplify(rule, without)).toEqual({ And: [] });
-    expect(simplify(rule, context([], []))).toEqual(rule);
+  it('treats every missing tag as decided once everything is known', () => {
+    const all: EvaluationContext = { registry, tags: ['origin:alpha'], known: 'all' };
+    expect(evaluate({ Tag: 'field:one' }, all)).toBe(false);
+    expect(evaluate({ Not: { Tag: 'field:one' } }, all)).toBe(true);
+  });
+});
+
+describe('residual', () => {
+  const alpha = context(['origin:alpha'], ['origin', 'place']);
+
+  it('drops what the context has decided and keeps the rest', () => {
+    expect(residual({ And: [{ Tag: 'origin:alpha' }, might(4)] }, alpha)).toEqual(might(4));
+    expect(residual({ Or: [{ Tag: 'origin:beta' }, might(4)] }, alpha)).toEqual(might(4));
+    expect(residual({ Or: [{ Tag: 'origin:alpha' }, might(4), might(5)], Count: 2 }, alpha))
+      .toEqual({ Or: [might(4), might(5)] });
+    expect(isSatisfied(residual({ Tag: 'place:north' }, alpha))).toBe(true);
+    expect(evaluate(residual({ Tag: 'place:south' }, alpha), alpha)).toBe(false);
+  });
+
+  it('replaces an If whose condition is decided with the branch that applies', () => {
+    const rule: Requirement = { If: [{ Tag: 'origin:alpha' }], Then: [might(4)], Else: [might(2)] };
+    expect(residual(rule, alpha)).toEqual(might(4));
+    expect(residual(rule, context(['origin:beta'], ['origin', 'place']))).toEqual(might(2));
+    expect(residual({ If: [{ Tag: 'origin:beta' }], Then: [might(4)] }, alpha)).toEqual({ And: [] });
+    expect(residual({ If: [might(1)], Then: [might(4)] }, alpha)).toEqual({ If: [might(1)], Then: [might(4)] });
+  });
+
+  it('keeps Strict on what remains', () => {
+    expect(residual({ And: [{ Tag: 'origin:alpha' }, might(4)], Strict: true }, alpha)).toEqual({ ...might(4), Strict: true });
   });
 });

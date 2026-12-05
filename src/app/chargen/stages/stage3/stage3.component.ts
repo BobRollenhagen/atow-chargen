@@ -1,402 +1,267 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
-import { AffiliationInfo } from '../../../affiliation/affiliation';
-import { Archtype, Book, Citation, EnumMap, Eternal, Experience, Requirement, Skill, Statistic } from '../../../utils/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Observable, Subscription } from 'rxjs';
+import { EvaluationContext } from '../../../rules-engine/evaluate';
+import { Award, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
+import { Citation, Experience, Requirement, SchoolLevelDefinition } from '../../../rules-engine/rules-data';
+import { Field, School, SchoolLevelView } from '../../../rules-engine/rules';
+import { RulesService } from '../../../rules-engine/rules.service';
+import { TagId } from '../../../rules-engine/tags/tags';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { NewaffComponent } from '../newaff/newaff.component';
-import { RandomLifeEventComponent } from '../random-life-event/random-life-event.component';
-import { SuggestedModifier } from '../random-life-event/life-event-modifiers.service';
-import { EducationCategory, EducationType } from '../../../education/education';
-import { EducationInfo, EducationService } from '../../../education/education.service';
-import { Observable, ReplaySubject, Subscription } from 'rxjs';
-import { SkillField } from '../../../education/field';
-import { matchesAffiliationRequirement } from '../../../utils/reqs/requirements';
-import {
-  resolveAffExperiencePlaceholders,
-  resolveAffReq,
-  resolveAffReqs
-} from '../../../utils/aff-placeholder';
+import { StageComponent } from '../stage';
 
-type FieldSelection = {
-  type: EducationType,
-  field?: SkillField
-};
+export type FieldSelection = { level: string, fieldId?: TagId };
 
+/** Stage 3: a school, and the fields it teaches the character. */
 @Component({
-    selector: 'app-stage3',
-    templateUrl: './stage3.component.html',
-    styleUrls: ['./stage3.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-stage3',
+  templateUrl: './stage3.component.html',
+  styleUrls: ['./stage3.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class Stage3Component implements OnInit, OnChanges, OnDestroy {
-  @Input() lifeEventModifiers: SuggestedModifier[] = [];
-  @Input({ required: true }) startingYear!: Observable<Eternal>;
-  @Input({ required: true }) endingYear!: Observable<Eternal>;
-  @Input({ required: true }) archtype!: Archtype | undefined;
-  @Input({ required: true }) affiliation!: AffiliationInfo;
-  @Input({ required: true }) birthYear!: Eternal;
-  @Input({ required: true }) language!: Observable<Experience & { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: string }>;
-  @Input() previousEducation: EducationInfo[] = [];
-
-  @Output() backgroundChanged = new EventEmitter<EducationInfo | undefined>();
-  @Output() complete = new EventEmitter<Experience[]>();
-  @Output() changed = new EventEmitter<never>();
-  @Output() affiliationChanged = new EventEmitter<AffiliationInfo>();
-  @Output() affYearChanged = new ReplaySubject<Eternal>();
+export class Stage3Component extends StageComponent implements OnInit, OnDestroy {
+  @Input({ required: true }) startingYear!: Observable<number>;
+  @Input({ required: true }) endingYear!: Observable<number>;
 
   @ViewChild('exp') exp?: ExpComponent;
   @ViewChildren('fieldExp') fieldExps?: QueryList<ExpComponent>;
-  @ViewChild('newaff') newaff!: NewaffComponent;
-  @ViewChild('rle') rle?: RandomLifeEventComponent;
 
-  Basic = EducationType.Basic;
-  Advanced = EducationType.Advanced;
-  Special = EducationType.Special;
+  readonly stage = 3;
+  currentSchoolId?: TagId;
   fieldSelections: FieldSelection[] = [];
-  currentBackground?: EducationInfo;
+  currentEndingYear = Infinity;
+  private subscriptions: Subscription[] = [];
+  private cache?: { key: string, schools: School[] };
+  private shownCache = new Map<string, Experience[]>();
 
-  get EducationFields(): { [value in EducationType]: SkillField[] } {
-    const isClanner = this.currentAffiliation.IsClanner === true;
-    return {
-      [EducationType.Basic]: (this.currentBackground?.[EducationType.Basic]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
-      [EducationType.Advanced]: (this.currentBackground?.[EducationType.Advanced]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner)),
-      [EducationType.Special]: (this.currentBackground?.[EducationType.Special]?.Options ?? [])
-        .filter(field => matchesAffiliationRequirement(field.Prereq, this.currentAffiliation.Name, isClanner))
-    };
+  constructor(rules: RulesService, ref: ChangeDetectorRef) {
+    super(rules, ref);
   }
 
-  selectedFieldReq(selection: FieldSelection): Requirement | undefined {
-    const requirement = this.selectedField(selection)?.Prereq;
-    return requirement
-      ? resolveAffReq(
-        requirement,
-        this.currentAffiliation.Protocol.Subskill
-      )
-      : undefined;
+  get EduCitation(): Citation {
+    return this.rules.schoolRules.Citation;
   }
 
-  get affYear(): Eternal {
-    return (this.currentStartingYear + this.fieldSelections.reduce(
-      (years, selection) => years + (this.currentBackground?.[selection.type]?.Duration ?? 0),
-      0
-    )) as Eternal;
+  get maxFields(): number {
+    return this.rules.schoolRules.MaxFields;
   }
 
-  get stageEndYear(): Eternal | undefined {
-    return this.currentBackground ? this.affYear : undefined;
-  }
-
-  get stageCompletionAge(): number | undefined {
-    return this.stageEndYear === undefined ? undefined : this.stageEndYear - this.birthYear;
-  }
-
-  EduCitation: Citation = {
-    Book: Book.ATimeOfWar,
-    Page: 70
-  };
-
-  affChangeCitation: Citation = {
-    Book: Book.ATimeOfWar,
-    Page: 53
-  };
-
-  Stage = 3;
-
-  get selectedFieldsComplete(): boolean {
-    const fieldExperiences = this.fieldExps?.toArray() ?? [];
-    return this.affYear <= this.currentEndingYear &&
-      this.fieldSelections.length > 0 &&
-      this.fieldSelections[0].type === EducationType.Basic &&
-      this.fieldSelections.every(selection =>
-        selection.field !== undefined &&
-        this.EducationFields[selection.type].includes(selection.field)
-      ) &&
-      fieldExperiences.length === this.fieldSelections.length &&
-      fieldExperiences.every(experience => experience.isComplete);
-  }
-
-  get isComplete(): boolean {
-    const check = !!(this.exp?.isComplete && this.rle?.isComplete && this.selectedFieldsComplete);
-    if (this.changeAffState === 'off') return check;
-    return (this.newaff?.isComplete ?? false) && check;
-  }
-
-  get exAff(): AffiliationInfo[] {
-    return this.affiliation ? [this.affiliation] : [];
-  }
-
-  get experience(): Experience[] {
-    return [
-      ...(this.exp?.experience ?? []),
-      ...(this.fieldExps?.toArray().flatMap(fieldExp => fieldExp.experience) ?? []),
-      ...(this.rle?.experience ?? [])
-    ];
-  }
-
-  get Reqs(): Requirement[] {
-    return resolveAffReqs([
-      ...(this.currentBackground?.Prereq ? [this.currentBackground.Prereq] : []),
-      ...this.fieldSelections.flatMap(selection => {
-        const requirement = this.selectedField(selection)?.Prereq;
-        return requirement ? [requirement] : [];
-      }),
-      ...(this.changeAffState === 'on' ? this.newaff?.reqs ?? [] : [])
-    ], this.currentAffiliation.Protocol.Subskill);
-  }
-
-  get currentBackgroundReq(): Requirement | undefined {
-    return this.currentBackground?.Prereq
-      ? resolveAffReq(
-        this.currentBackground.Prereq,
-        this.currentAffiliation.Protocol.Subskill
-      )
-      : undefined;
-  }
-
-  get currentAffiliation(): AffiliationInfo {
-    return this.newaff?.currentAffiliation ?? this.affiliation;
-  }
-
-  private _fixedBackgroundExperience: Experience[] = [];
-  set fixedBackgroundExperience(values: Experience[]) {
-    this.ref.markForCheck();
-    this._fixedBackgroundExperience = resolveAffExperiencePlaceholders(
-      values,
-      this.currentAffiliation.Protocol.Subskill
-    );
-    this.ref.detectChanges();
-  }
-  get fixedBackgroundExperience(): Experience[] {
-    return this._fixedBackgroundExperience;
-  }
-
-  private _cache: { [year: number]: EducationInfo[] } = {};
-  get backgrounds(): EducationInfo[] {
+  /** The schools the character can attend now. */
+  get schools(): School[] {
     if (!Number.isFinite(this.currentStartingYear)) return [];
-    const year = this.currentStartingYear;
-    const available = year in this._cache
-      ? this._cache[year]
-      : (this._cache[year] = this.educationService.At(year));
-    return available
-      .filter(background =>
-        matchesAffiliationRequirement(
-          background.Prereq,
-          this.affiliation.Name,
-          this.affiliation.IsClanner === true
-        ))
-      .filter(background => !this.previousEducation.some(previous =>
-        previous.Name === background.Name ||
-        (background.Category !== EducationCategory.Officer && previous.Category === background.Category)
-      ));
+    const key = JSON.stringify([this.currentStartingYear, this.context.tags, this.bindings]);
+    if (this.cache?.key !== key) {
+      this.cache = { key, schools: this.available(this.rules.schools(this.currentStartingYear)) };
+    }
+    return this.cache.schools;
   }
 
-  subscriptions: Subscription[] = [];
-  newaffSubs: Subscription[] = [];
-  changeAffState = 'off';
+  get currentSchool(): School | undefined {
+    return this.schools.find(school => school.Id === this.currentSchoolId);
+  }
+
+  get hasSelection(): boolean {
+    return !!this.currentSchool;
+  }
+
+  /** The level a school's first field must be of. */
+  get firstLevel(): SchoolLevelDefinition | undefined {
+    return this.rules.levels.find(level => level.First);
+  }
+
+  /** The levels the current school teaches that can be added after the first field. */
+  get extraLevels(): SchoolLevelDefinition[] {
+    return this.rules.levels.filter(level => !level.First && !!this.level(level.Id));
+  }
+
+  level(id: string): SchoolLevelView | undefined {
+    return this.currentSchool?.Levels.find(level => level.Id === id);
+  }
+
+  levelLabel(id: string): string {
+    return this.rules.levels.find(level => level.Id === id)?.Label ?? id;
+  }
+
+  /**
+   * What the field chosen at a position is judged against: the character's
+   * tags, plus the school and the fields chosen before it here, since a field
+   * often builds on another from the same school.
+   */
+  fieldContext(index: number): EvaluationContext {
+    const context = this.context;
+    const school = this.currentSchool;
+    if (!school) return context;
+    const earlier = this.fieldSelections.slice(0, index).flatMap(selection => this.fieldTags(selection));
+    return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? []), ...earlier] };
+  }
+
+  /** The fields of a level the character can take at a position; by default, as the next field. */
+  fields(levelId: string, index = this.fieldSelections.length): Field[] {
+    return this.available(this.level(levelId)?.Fields ?? [], this.fieldContext(index));
+  }
+
+  selectedField(selection: FieldSelection): Field | undefined {
+    return this.level(selection.level)?.Fields.find(field => field.Id === selection.fieldId);
+  }
+
+  private fieldTags(selection: FieldSelection): TagId[] {
+    const field = this.selectedField(selection);
+    return field ? [field.Id, ...(field.Tags ?? []), `field-level:${selection.level}` as TagId] : [];
+  }
+
+  fieldDuration(levelId: string): number {
+    return this.level(levelId)?.Duration ?? 0;
+  }
+
+  get affYear(): number {
+    return this.currentStartingYear + this.fieldSelections.reduce((years, selection) => years + this.fieldDuration(selection.level), 0);
+  }
+
+  /** Whether a school's first field would end after the character's starting year. */
+  tooLong(school: School): boolean {
+    const first = this.firstLevel;
+    const duration = school.Levels.find(level => level.Id === first?.Id)?.Duration ?? 0;
+    return this.currentStartingYear + duration > this.currentEndingYear;
+  }
+
+  get schoolReq(): Requirement | undefined {
+    return this.remaining(this.currentSchool?.Prereq);
+  }
+
+  get schoolExperience(): Experience[] {
+    return this.cachedShown(`school:${this.currentSchool?.Id}`, this.currentSchool?.Experience ?? []);
+  }
 
   get subtotal(): number {
-    return this.currentBackground
-      ? this.currentBackground.Experience.reduce((total, experience) =>
-        total + ('Pick' in experience ? experience.Pick.Count : 1) * experience.Quantity, 0)
-      : 0;
+    return experienceTotal(this.schoolExperience);
   }
 
-  get EducationLevels(): EducationType[] {
-    if (!this.currentBackground) return [];
-    return EnumMap(EducationType).filter((level: EducationType) => this.currentBackground?.[level] !== undefined);
-  }
-
-  constructor(
-    public educationService: EducationService,
-    private ref: ChangeDetectorRef
-  ) {}
-
-  ngOnInit(): void {
-    this.subscriptions.push(this.language.subscribe(() => {
-      this.fixedBackgroundExperience = this.currentBackground?.Experience ?? [];
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.endingYear.subscribe(year => {
-      this.currentEndingYear = year;
-      this.affYearChanged.next(this.affYear);
-      this.checkForComplete();
-    }));
-    this.subscriptions.push(this.startingYear.subscribe(year => {
-      this.currentStartingYear = year;
-      this.refreshBackgroundForStartingYear();
-      this.affYearChanged.next(this.affYear);
-      this.checkForComplete();
-    }));
-  }
-
-  currentEndingYear!: Eternal;
-  currentStartingYear!: Eternal;
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes['previousEducation'] &&
-      this.currentBackground &&
-      !this.backgrounds.some(background => background.Name === this.currentBackground?.Name)
-    ) {
-      this.currentBackgroundChanged(undefined);
-    }
-  }
-
-  ngOnDestroy(): void {
-    [...this.subscriptions, ...this.newaffSubs].forEach(subscription => subscription.unsubscribe());
-  }
-
-  hasHideButton = false;
-  visible = true;
-  toggleVisibility(newState: boolean): void {
-    this.visible = newState;
-  }
-
-  checkForComplete(): void {
-    this.ref.detectChanges();
-    if (this.isComplete) {
-      this.complete.emit(this.experience);
-      this.affYearChanged.next(this.affYear);
-      this.hasHideButton = true;
-    } else {
-      this.hasHideButton = false;
-      this.changed.emit();
-    }
-    this.ref.markForCheck();
-  }
-
-  currentBackgroundChanged(background: EducationInfo | undefined): void {
-    this.currentBackground = background;
-    this.fieldSelections = background ? [{ type: EducationType.Basic }] : [];
-    this.backgroundChanged.emit(background);
-    this.fixedBackgroundExperience = background?.Experience ?? [];
-    this.affYearChanged.next(this.affYear);
-    this.checkForComplete();
-  }
-
-  private refreshBackgroundForStartingYear(): void {
-    if (!this.currentBackground) return;
-
-    const background = this.backgrounds.find(candidate => candidate.Name === this.currentBackground?.Name);
-    if (!background) {
-      this.currentBackgroundChanged(undefined);
-      return;
-    }
-
-    this.currentBackground = background;
-    this.fieldSelections = this.fieldSelections.map(({ type, field }) => ({
-      type,
-      field: field
-        ? this.EducationFields[type].find(candidate => candidate.Name === field.Name)
-        : undefined
-    }));
-    this.fixedBackgroundExperience = background.Experience;
-    this.backgroundChanged.emit(background);
-  }
-
-  selectedField(selection: FieldSelection): SkillField | undefined {
-    return selection.field;
+  fieldReq(selection: FieldSelection): Requirement | undefined {
+    return this.remaining(this.selectedField(selection)?.Prereq, this.fieldContext(this.fieldSelections.indexOf(selection)));
   }
 
   fieldExperience(selection: FieldSelection): Experience[] {
-    const experience = this.selectedField(selection)?.Skills.map(skill => {
-      if ('Or' in skill) return { Or: skill.Or, Quantity: 30 };
-      if ('Pick' in skill) return { Pick: skill.Pick, Quantity: 30 };
-      return { ...skill, Quantity: 30 };
-    }) ?? [];
-    return resolveAffExperiencePlaceholders(
-      experience,
-      this.currentAffiliation.Protocol.Subskill
-    );
+    const field = this.selectedField(selection);
+    return this.cachedShown(`field:${field?.Id}`, field ? fieldExperience(field.Skills, this.rules.schoolRules.FieldSkillXp) : []);
   }
 
-  fieldAlreadySelected(field: SkillField, selection: FieldSelection): boolean {
-    return this.fieldSelections.some(other =>
-      other !== selection && this.selectedField(other)?.Name === field.Name
-    );
+  fieldSubtotal(selection: FieldSelection): number {
+    return experienceTotal(this.fieldExperience(selection));
   }
 
-  fieldSelectionChanged(): void {
-    this.affYearChanged.next(this.affYear);
-    this.checkForComplete();
-  }
-
-  canAddField(type: EducationType): boolean {
-    return this.canOfferField(type) &&
-      this.affYear + (this.currentBackground?.[type]?.Duration ?? 0) <= this.currentEndingYear;
-  }
-
-  canOfferField(type: EducationType): boolean {
-    if (
-      !this.currentBackground ||
-      this.fieldSelections.length >= 3 ||
-      type === EducationType.Basic ||
-      this.currentBackground[type] === undefined
-    ) return false;
-    if (
-      type === EducationType.Special &&
-      !this.fieldSelections.some(selection => selection.type === EducationType.Advanced)
-    ) return false;
-    const hasUnusedField = this.EducationFields[type].some(field =>
-      !this.fieldSelections.some(selection => this.selectedField(selection)?.Name === field.Name)
-    );
-    return hasUnusedField;
+  fieldAlreadySelected(field: Field, selection: FieldSelection): boolean {
+    return this.fieldSelections.some(other => other !== selection && other.fieldId === field.Id);
   }
 
   fieldExceedsEndingYear(): boolean {
     return this.affYear > this.currentEndingYear;
   }
 
-  addField(type: EducationType): void {
-    if (!this.canAddField(type) || !this.selectedFieldsComplete) return;
-    this.fieldSelections = [...this.fieldSelections, { type }];
-    this.affYearChanged.next(this.affYear);
-    this.ref.detectChanges();
+  get selectedFieldsComplete(): boolean {
+    const experiences = this.fieldExps?.toArray() ?? [];
+    return this.affYear <= this.currentEndingYear &&
+      this.fieldSelections.length > 0 &&
+      this.fieldSelections[0].level === this.firstLevel?.Id &&
+      this.fieldSelections.every(selection => !!this.selectedField(selection)) &&
+      experiences.length === this.fieldSelections.length &&
+      experiences.every(experience => experience.isComplete);
+  }
+
+  /** Whether the school could teach another field of this level. */
+  canOfferField(levelId: string): boolean {
+    const definition = this.rules.levels.find(level => level.Id === levelId);
+    if (!this.currentSchool || !definition || definition.First || !this.level(levelId)) return false;
+    if (this.fieldSelections.length >= this.maxFields) return false;
+    if (definition.Requires && !this.fieldSelections.some(selection => selection.level === definition.Requires)) return false;
+    return this.fields(levelId).some(field => !this.fieldSelections.some(selection => selection.fieldId === field.Id));
+  }
+
+  canAddField(levelId: string): boolean {
+    return this.canOfferField(levelId) && this.affYear + this.fieldDuration(levelId) <= this.currentEndingYear;
+  }
+
+  addField(levelId: string): void {
+    if (!this.canAddField(levelId) || !this.selectedFieldsComplete) return;
+    this.fieldSelections = [...this.fieldSelections, { level: levelId }];
+    this.yearChanged();
     this.checkForComplete();
   }
 
+  /** Removes a field, and any field whose level needed it. */
   removeField(selection: FieldSelection): void {
     if (this.fieldSelections[0] === selection) return;
-    this.fieldSelections = this.fieldSelections.filter(field => field !== selection);
-    if (!this.fieldSelections.some(field => field.type === EducationType.Advanced)) {
-      this.fieldSelections = this.fieldSelections.filter(field => field.type !== EducationType.Special);
+    let rest = this.fieldSelections.filter(other => other !== selection);
+    const requires = (level: string) => this.rules.levels.find(entry => entry.Id === level)?.Requires;
+    while (rest.some(other => { const needed = requires(other.level); return needed && !rest.some(field => field.level === needed); })) {
+      rest = rest.filter(other => { const needed = requires(other.level); return !needed || rest.some(field => field.level === needed); });
     }
-    this.affYearChanged.next(this.affYear);
-    this.ref.detectChanges();
+    this.fieldSelections = rest;
+    this.yearChanged();
     this.checkForComplete();
   }
 
-  fieldDuration(type: EducationType): number {
-    return this.currentBackground?.[type]?.Duration ?? 0;
+  fieldSelectionChanged(): void {
+    this.yearChanged();
+    this.checkForComplete();
   }
 
-  fieldSubtotal(selection: FieldSelection): number {
-    return this.fieldExperience(selection).reduce((total, experience) => total + experience.Quantity, 0);
+  schoolChanged(): void {
+    const first = this.firstLevel;
+    this.fieldSelections = this.currentSchool && first ? [{ level: first.Id }] : [];
+    this.yearChanged();
+    this.checkForComplete();
   }
 
-  changeAffChanged(_: Event): void {
-    this.changeAffState = this.changeAffState === 'off' ? 'on' : 'off';
-    this.ref.detectChanges();
-    if (this.changeAffState === 'on') {
-      this.newaffSubs.push(this.newaff.changed.subscribe(() => {
-        this.checkForComplete();
-      }));
-      this.newaffSubs.push(this.newaff.complete.subscribe(() => {
-        this.affiliationChanged.emit(this.newaff.currentAffiliation);
-        this.checkForComplete();
-      }));
-      this.newaffSubs.push(this.newaff.affiliationChanged.subscribe(() => {
-        this.checkForComplete();
-      }));
-    } else {
-      this.newaffSubs.forEach(subscription => subscription.unsubscribe());
-    }
-    this.ref.markForCheck();
+  protected get selectionComplete(): boolean {
+    return !!this.currentSchool && (this.exp?.isComplete ?? false) && this.selectedFieldsComplete;
   }
 
-  eduLvl(level: EducationType): string {
-    return EducationType[level].toString();
+  protected get selectionExperience(): Award[] {
+    return [...(this.exp?.experience ?? []), ...(this.fieldExps?.toArray().flatMap(field => field.experience) ?? [])];
+  }
+
+  protected override get remainingPrereqs(): Requirement[] {
+    return [this.schoolReq, ...this.fieldSelections.map(selection => this.fieldReq(selection))]
+      .flatMap(requirement => requirement ? [requirement] : []);
+  }
+
+  protected get selectionPrereqs(): Requirement[] {
+    return [this.currentSchool?.Prereq, ...this.fieldSelections.map(selection => this.selectedField(selection)?.Prereq)]
+      .flatMap(prereq => prereq ? [prereq] : []);
+  }
+
+  get grantedTags(): TagId[] {
+    const school = this.currentSchool;
+    if (!school) return [];
+    return [school.Id, ...(school.Tags ?? []), ...this.fieldSelections.flatMap(selection => this.fieldTags(selection)), 'stage:3'];
+  }
+
+  ngOnInit(): void {
+    this.subscriptions.push(
+      this.endingYear.subscribe(year => {
+        this.currentEndingYear = year;
+        this.yearChanged();
+        this.checkForComplete();
+      }),
+      this.startingYear.subscribe(year => {
+        this.currentStartingYear = year;
+        if (this.currentSchoolId && !this.currentSchool) {
+          this.currentSchoolId = undefined;
+          this.fieldSelections = [];
+        }
+        this.yearChanged();
+        this.checkForComplete();
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach(subscription => subscription.unsubscribe());
+  }
+
+  private cachedShown(key: string, entries: readonly Experience[]): Experience[] {
+    const full = JSON.stringify([key, this.context.tags, this.bindings]);
+    if (!this.shownCache.has(full)) this.shownCache.set(full, this.shown(entries));
+    return this.shownCache.get(full)!;
   }
 }

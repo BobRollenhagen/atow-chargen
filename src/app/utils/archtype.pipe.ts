@@ -1,15 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { Archtype } from './common';
+import { RulesService } from '../rules-engine/rules.service';
 
 @Pipe({
-    name: 'archtype',
-    standalone: false
+  name: 'archtype',
+  standalone: false
 })
 export class ArchtypePipe implements PipeTransform {
+  constructor(private readonly rules: RulesService) {}
 
-  transform(value: number | Archtype): string {
-    const ret = Archtype[value].replace(/([A-Z]+)/g, ' $1').trim();
-    return ret;
+  transform(value: string): string {
+    return this.rules.archetypeLabel(value);
   }
-
 }

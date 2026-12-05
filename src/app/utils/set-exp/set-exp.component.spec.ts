@@ -1,171 +1,75 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { SetExpComponent } from './set-exp.component';
-import { AppModule } from '../../app.module';
-import { Attribute, Experience, Skill, Statistic } from '../common';
-
 import { beforeEach, describe, expect, it } from 'vitest';
+import { AppModule } from '../../app.module';
+import { AwardChange, StatOption } from '../../rules-engine/experience';
+import { provideTestRules } from '../../rules-engine/testing/fixtures';
+import { all, choose, one } from '../../testing/dom';
+import { SetExpComponent } from './set-exp.component';
 
 describe('SetExpComponent', () => {
-  let component: SetExpComponent;
   let fixture: ComponentFixture<SetExpComponent>;
+  let component: SetExpComponent;
+  let changes: AwardChange[];
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      declarations: [SetExpComponent]
-    });
+  const create = (limit: number, options: StatOption[]) => {
     fixture = TestBed.createComponent(SetExpComponent);
     component = fixture.componentInstance;
-    component.limit = 5;
-    component.options = [
-      { Kind: Statistic.Attribute, Attribute: Attribute.Strength },
-      { Kind: Statistic.Attribute, Attribute: Attribute.Body }
-    ];
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('initializes positive allocations within their bounds', () => {
-    expect(component.quantity).toBe(5);
-    expect(component.min).toBe(1);
-    expect(component.max).toBe(5);
-    expect(component.remaining).toBe(0);
-    expect(component.total).toBe(5);
-    expect(component.unspent).toBe(0);
-    expect(component.isComplete).toBe(false);
-  });
-
-  it('places the selection and allocated quantity in aligned row columns', () => {
-    const row = fixture.nativeElement.querySelector('.river-exp-row');
-
-    expect(row.querySelector('.river-exp-label app-pick-exp')).toBeTruthy();
-    expect(row.querySelector('.river-exp-value input.counter')).toBeTruthy();
-    expect(row.querySelector('.river-exp-value')?.textContent).toContain('EXP');
-  });
-
-  it('keeps the total fixed while distributing an allocation recursively', () => {
-    component.counter.nativeElement.valueAsNumber = 2;
-    component.quantityChanged();
-    fixture.detectChanges();
-
-    expect(component.quantity).toBe(2);
-    expect(component.remaining).toBe(3);
-    expect(component.recSetExp?.limit).toBe(3);
-    expect(component.subtotal).toBe(3);
-    expect(component.total).toBe(5);
-    expect(component.unspent).toBe(3);
-  });
-
-  it('initializes negative allocations with signed bounds', () => {
-    fixture.destroy();
-    fixture = TestBed.createComponent(SetExpComponent);
-    component = fixture.componentInstance;
-    component.limit = -5;
-    component.options = [
-      { Kind: Statistic.Attribute, Attribute: Attribute.Strength },
-      { Kind: Statistic.Attribute, Attribute: Attribute.Body }
-    ];
-    fixture.detectChanges();
-
-    expect(component.quantity).toBe(-5);
-    expect(component.min).toBe(-5);
-    expect(component.max).toBe(-1);
-    expect(component.remaining).toBe(0);
-    expect(component.total).toBe(-5);
-  });
-
-  it('emits the selected experience once the allocation is complete', () => {
-    const changes: (Record<'add', Experience[]> & Record<'remove', Experience[]>)[] = [];
+    fixture.componentRef.setInput('limit', limit);
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('enlist', false);
+    changes = [];
     component.choice.subscribe(change => changes.push(change));
-    const select = fixture.nativeElement.querySelector('app-pick-exp select[title="or"]') as HTMLSelectElement;
-
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
+  };
 
-    const selectedExperience = {
-      Kind: Statistic.Attribute,
-      Attribute: Attribute.Strength,
-      Quantity: 5
-    };
+  const selects = () => all<HTMLSelectElement>(fixture, 'select[title="or"]');
+  const counters = () => all<HTMLInputElement>(fixture, 'input.counter');
+
+  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
+
+  it('puts all the XP in one stat by default', async () => {
+    create(50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    expect(component.quantity).toBe(50);
+    await choose(fixture, selects()[0], 2);
     expect(component.isComplete).toBe(true);
-    expect(component.experience).toEqual([selectedExperience]);
-    expect(changes).toEqual([{ add: [selectedExperience], remove: [] }]);
+    expect(component.experience).toEqual([{ Stat: 'attribute:wit', Quantity: 50 }]);
+    expect(changes.at(-1)).toEqual({ add: [{ Stat: 'attribute:wit', Quantity: 50 }], remove: [] });
   });
 
-  it('shows unspent EXP without offering another row when the only option reaches its limit', () => {
-    fixture.destroy();
-    fixture = TestBed.createComponent(SetExpComponent);
-    component = fixture.componentInstance;
-    component.limit = 5;
-    component.options = [{ Kind: Statistic.Skill, Skill: Skill.Acting, Limit: 3 }];
-    fixture.detectChanges();
-    const select = fixture.nativeElement.querySelector('app-pick-exp select[title="or"]') as HTMLSelectElement;
-
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(component.properLimit).toBe(3);
-    expect(component.quantity).toBe(3);
-    expect(component.remaining).toBe(2);
-    expect((fixture.nativeElement.querySelector('#quantity') as HTMLInputElement).max).toBe('3');
-    expect(fixture.nativeElement.querySelectorAll('select[title="or"]')).toHaveLength(1);
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('remaining 2 EXP');
+  it('caps a stat at its limit and offers the rest to another stat', async () => {
+    create(50, [{ Stat: 'attribute:might', Limit: 30 }, { Stat: 'attribute:wit' }]);
+    await choose(fixture, selects()[0], 1);
+    expect(component.quantity).toBe(30);
+    expect(component.remaining).toBe(20);
     expect(component.isComplete).toBe(false);
+
+    const rest = selects()[1];
+    expect([...rest.options].map(option => option.disabled)).toEqual([false, true, false]);
+    await choose(fixture, rest, 2);
+    expect(component.isComplete).toBe(true);
+    expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 30 }, { Stat: 'attribute:wit', Quantity: 20 }]);
   });
 
-  it('updates the available choices when an earlier selection changes', () => {
-    fixture.destroy();
-    fixture = TestBed.createComponent(SetExpComponent);
-    component = fixture.componentInstance;
-    component.limit = 5;
-    component.options = [
-      { Kind: Statistic.Skill, Skill: Skill.Acting, Limit: 3 },
-      { Kind: Statistic.Attribute, Attribute: Attribute.Body }
-    ];
+  it('moves what one entry gives up to the next', async () => {
+    create(50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    await choose(fixture, selects()[0], 1);
+    const counter = one<HTMLInputElement>(fixture, 'input.counter');
+    counter.valueAsNumber = 35;
+    counter.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-
-    const selects = () => fixture.nativeElement.querySelectorAll('select[title="or"]') as NodeListOf<HTMLSelectElement>;
-    const select = (row: number, option: number) => {
-      const picker = selects()[row];
-      picker.selectedIndex = option;
-      picker.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
-    };
-
-    select(0, 1);
-    expect(selects()[1].options[1].disabled).toBe(true);
-    select(1, 2);
-    expect(component.isComplete).toBe(true);
-
-    select(0, 2);
-    expect(selects()[1].options[1].disabled).toBe(false);
-    expect(selects()[1].options[2].disabled).toBe(true);
-    expect(component.isComplete).toBe(false);
-    select(1, 1);
-    expect(component.isComplete).toBe(true);
+    expect(component.quantity).toBe(35);
+    expect(counters()[1].valueAsNumber).toBe(15);
+    await choose(fixture, selects()[1], 2);
+    expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 35 }, { Stat: 'attribute:wit', Quantity: 15 }]);
   });
 
-  it('applies and clears a skill specialty', () => {
-    const skill: Experience & { Kind: Statistic.Skill } = {
-      Kind: Statistic.Skill,
-      Skill: Skill.Acting,
-      Quantity: 5
-    };
-
-    expect(component.handleSpeciality(skill, 'Performance')).toEqual({
-      ...skill,
-      Speciality: 'Performance'
-    });
-    expect(component.handleSpeciality({ ...skill, Speciality: 'Performance' }, '')).toEqual({
-      Kind: Statistic.Skill,
-      Skill: Skill.Acting,
-      Quantity: 5
-    });
+  it('shares out negative XP the same way', async () => {
+    create(-40, [{ Stat: 'attribute:might', Limit: 25 }, { Stat: 'attribute:wit' }]);
+    expect(component.quantity).toBe(-40);
+    await choose(fixture, selects()[0], 1);
+    expect(component.quantity).toBe(-25);
+    expect(component.remaining).toBe(-15);
+    await choose(fixture, selects()[1], 2);
+    expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: -25 }, { Stat: 'attribute:wit', Quantity: -15 }]);
   });
 });

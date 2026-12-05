@@ -13,11 +13,12 @@ export type EvaluationContext = {
   /** Tags granted by the character's choices so far, one entry per grant. */
   tags: readonly TagId[],
   /**
-   * What is fully decided: namespaces ('location') or single tags
-   * ('location:periphery'). Lacking a decided tag means false; lacking any
-   * other tag means unknown, because a later choice could still grant it.
+   * What is fully decided: namespaces ('origin') or single tags
+   * ('origin:coast'), or 'all' once every choice that grants tags has
+   * been made. Lacking a decided tag means false; lacking any other tag means
+   * unknown, because a later choice could still grant it.
    */
-  known: ReadonlySet<string>,
+  known: ReadonlySet<string> | 'all',
   /** When given, stat requirements are decided from the character's current XP; otherwise they are unknown. */
   stats?: { catalog: Catalog, totals: StatTotals }
 };
@@ -44,7 +45,8 @@ export function compare(value: number, op: Comparison, target: number): boolean 
 /** The one requirement evaluator. */
 export function evaluate(requirement: Requirement, context: EvaluationContext): Tri {
   const counts = context.registry.count(context.tags);
-  const isKnown = (tag: TagId) => context.known.has(tag) || context.known.has(tagNamespace(tag));
+  const known = context.known;
+  const isKnown = (tag: TagId) => known === 'all' || known.has(tag) || known.has(tagNamespace(tag));
 
   /** Levels of every matching stat; a stat the character lacks counts as having 0 XP. */
   const levels = (ref: StatRef): number[] | undefined => {
@@ -106,17 +108,80 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
   return visit(requirement);
 }
 
+const ALWAYS: Requirement = { And: [] };
+const NEVER: Requirement = { Not: ALWAYS };
+
+function isAlways(requirement: Requirement): boolean {
+  return 'And' in requirement && requirement.And.length === 0;
+}
+
+function isNever(requirement: Requirement): boolean {
+  return 'Not' in requirement && isAlways(requirement.Not);
+}
+
 /**
- * When a requirement's outcome is already decided, it can be shown as the
- * part that still applies: an `If` whose condition is decided becomes its
- * `Then` or `Else`. Everything else is returned as it is.
+ * What is left of a requirement once the context has decided some of it:
+ * decided parts are dropped, and an `If` whose condition is decided becomes
+ * its `Then` or `Else`. A requirement that already holds becomes `{ And: [] }`;
+ * one that can no longer hold becomes `{ Not: { And: [] } }`.
  */
-export function simplify(requirement: Requirement, context: EvaluationContext): Requirement {
-  if ('And' in requirement) return { ...requirement, And: requirement.And.map(child => simplify(child, context)) };
+export function residual(requirement: Requirement, context: EvaluationContext): Requirement {
+  const decided = evaluate(requirement, context);
+  if (decided === true) return ALWAYS;
+  if (decided === false) return NEVER;
+  const strict = requirement.Strict ? { Strict: true } : {};
+
+  if ('And' in requirement) {
+    const rest = requirement.And.map(child => residual(child, context)).filter(child => !isAlways(child));
+    return rest.length === 1 ? { ...rest[0], ...strict } : { And: rest, ...strict };
+  }
+  if ('Or' in requirement) {
+    const children = requirement.Or.map(child => residual(child, context));
+    const needed = requiredMatches(requirement) - children.filter(isAlways).length;
+    const rest = children.filter(child => !isAlways(child) && !isNever(child));
+    if (needed === 1 && rest.length === 1) return { ...rest[0], ...strict };
+    return { Or: rest, ...(needed > 1 ? { Count: needed } : {}), ...strict };
+  }
+  if ('Not' in requirement) return { Not: residual(requirement.Not, context), ...strict };
   if ('If' in requirement) {
     const condition = evaluate({ And: requirement.If }, context);
-    if (condition === true) return simplify({ And: requirement.Then }, context);
-    if (condition === false) return requirement.Else ? simplify({ And: requirement.Else }, context) : { And: [] };
+    if (condition === true) return residual({ And: requirement.Then, ...strict }, context);
+    if (condition === false) return requirement.Else ? residual({ And: requirement.Else, ...strict }, context) : ALWAYS;
+    const part = (list: readonly Requirement[]) => list.map(child => residual(child, context)).filter(child => !isAlways(child));
+    return {
+      If: part(requirement.If),
+      Then: part(requirement.Then),
+      ...(requirement.Else ? { Else: part(requirement.Else) } : {}),
+      ...strict
+    };
+  }
+  return requirement;
+}
+
+/** Whether a residual requirement asks for nothing more. */
+export function isSatisfied(requirement: Requirement): boolean {
+  return isAlways(requirement);
+}
+
+/**
+ * Replaces each `If` whose condition the context decides with the branch that
+ * applies, leaving everything else as it is: what a character must still meet.
+ */
+export function decideConditions(requirement: Requirement, context: EvaluationContext): Requirement {
+  const strict = requirement.Strict ? { Strict: true } : {};
+  const list = (children: readonly Requirement[]) => children.map(child => decideConditions(child, context));
+  const branch = (children: readonly Requirement[]): Requirement => {
+    const decided = list(children);
+    return decided.length === 1 ? { ...decided[0], ...strict } : { And: decided, ...strict };
+  };
+  if ('And' in requirement) return { ...requirement, And: list(requirement.And) };
+  if ('Or' in requirement) return { ...requirement, Or: list(requirement.Or) };
+  if ('Not' in requirement) return { ...requirement, Not: decideConditions(requirement.Not, context) };
+  if ('If' in requirement) {
+    const condition = evaluate({ And: requirement.If }, context);
+    if (condition === true) return branch(requirement.Then);
+    if (condition === false) return requirement.Else ? branch(requirement.Else) : ALWAYS;
+    return { ...requirement, Then: list(requirement.Then), ...(requirement.Else ? { Else: list(requirement.Else) } : {}) };
   }
   return requirement;
 }

@@ -121,10 +121,43 @@ export type FieldInfo = Choice & { Skills: FieldSkill[] };
 
 export type SchoolLevel = { Duration: number, Fields: TagId[] };
 
+/** A level of field. `First`: the first field taken must be of this level. `Requires`: another level taken first. */
+export type SchoolLevelDefinition = Labelled & { First?: boolean, Requires?: string };
+
 export type SchoolInfo = Choice & {
   Cost: number,
   Experience: Experience[],
   Levels: Record<string, SchoolLevel>
+};
+
+/* ---------- life events ---------- */
+
+export type LifeEventOutcome = {
+  Roll: number,
+  Label: string,
+  /** XP to share out, by stage ('1' to '4'). */
+  Experience: Record<string, number>,
+  /** At least 1/Fraction of the XP, rounded up, goes to stats of these kinds. */
+  Restricted?: { Fraction: number, Kinds: string[] }
+};
+
+/** A modifier to the life-event roll: a fixed value when a requirement holds, or a value per step of XP. */
+export type LifeEventModifierRule = { Label: string, Value: number } & (
+  | { When: Requirement }
+  /** Value × ⌈(XP − Over) / Step⌉, from Minimum XP on, not counting life-event XP. */
+  | { PerXp: { Minimum: number, Over: number, Step: number } }
+);
+
+/* ---------- vitals ---------- */
+
+export type Vitals = {
+  EarliestYear: number,
+  LatestYear: number,
+  MinimumAge: number,
+  StartingYear: number,
+  StartingAge: number,
+  TargetExperience: number,
+  MinimumTargetExperience: number
 };
 
 /* ---------- files ---------- */
@@ -136,11 +169,28 @@ export type RulesFiles = {
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
     Affiliations: TimelineEntity<AffiliationInfo>[],
-    Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[]
+    Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
+    /** XP in one language the affiliation offers. */
+    Language: { Quantity: number },
+    Change: { Citation: Citation }
   },
   modules: { Modules: ModuleEntity[] },
   fields: { Fields: TimelineEntity<FieldInfo>[] },
-  schools: { Levels: Labelled[], Schools: TimelineEntity<SchoolInfo>[] },
-  defaults: { Citation?: Citation, Experience: Experience[], Prereq?: Requirement },
-  lifeEventModifiers: { Timeline: { From: number, Rules: { Label: string, Value: number, When: Requirement }[] }[] }
+  schools: {
+    Citation: Citation,
+    /** XP each skill of a field gives. */
+    FieldSkillXp: number,
+    /** The most fields one school can teach a character. */
+    MaxFields: number,
+    Levels: SchoolLevelDefinition[],
+    Schools: TimelineEntity<SchoolInfo>[]
+  },
+  defaults: { Citation?: Citation, Experience: Experience[], Prereq?: Requirement, Vitals: Vitals },
+  lifeEvents: {
+    Citation: Citation,
+    /** How many six-sided dice the roll adds up. */
+    Dice: number,
+    Outcomes: LifeEventOutcome[],
+    Modifiers: { From: number, Rules: LifeEventModifierRule[] }[]
+  }
 };

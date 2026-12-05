@@ -1,40 +1,30 @@
 <h1><label for="toggleVisibilityStage0">Stage 0 - Introduction</label>@if (hasHideButton) {
-<input type="button" title="toggleVisibilityStage0" 
-  [value]="visible ? 'hide' : 'show'" 
-  id="toggleVisibilityStage0" 
-  name="toggleVisibilityStage0" 
+<input type="button" title="toggleVisibilityStage0"
+  [value]="visible ? 'hide' : 'show'"
+  id="toggleVisibilityStage0"
+  name="toggleVisibilityStage0"
   (click)="toggleVisibility(!visible)"/>
 }</h1>
-<!-- <section class="stage-timeline" aria-label="Stage timeline">
-  <p>Start year: {{startingYear}} - End year: {{startingYear}}</p>
-  <p>Age at completion: 0</p>
-</section> -->
 <div [hidden]="!visible">
   @if (!currentAffiliation) {
     <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
   }
 
   <app-stage0-default-reqs
-    [affiliation]="currentAffiliation"
+    [affiliationReqs]="affReqs"
     [affiliationExperience]="affiliationExperience" />
   <app-stage0-default-exp #default
     [additionalExperience]="currentAffiliation ? languageExperienceQuantity : 0">
     @if (currentAffiliation) {
-      <li stage0LanguageExperience class="lang" [class.incomplete]="langsel.selectedIndex === 0">
+      <li stage0LanguageExperience class="lang" [class.incomplete]="!language">
         <div class="river-exp-row">
-          <span class="river-exp-label">Language/
+          <span class="river-exp-label">{{ languages[0] | stat:'name' }}/
             <app-or-exp #langsel
               [options]="languages"
               [quantity]="languageExperienceQuantity"
               [showLabel]="false"
-              [showQuantity]="false" />
-            @if (isAnyLanguageSelected) {
-              <app-star-exp
-                [exp]="anyLanguageExperience"
-                [showLabel]="false"
-                [showQuantity]="false"
-                (choice)="onAnyLanguageChanged($event)"/>
-            }
+              [showQuantity]="false"
+              (choice)="checkForComplete()" />
           </span>
           <span class="river-exp-value river-exp-value-with-unit"><span>+{{ languageExperienceQuantity }}</span><span class="river-exp-unit"> EXP</span></span>
         </div>
@@ -43,5 +33,8 @@
   </app-stage0-default-exp>
 
   <app-newaff #aff
-    [currentYear]="startingYear"/>
+    [currentYear]="startingYear"
+    (changed)="checkForComplete()"
+    (complete)="checkForComplete()"
+    (affiliationChanged)="checkForComplete()" />
 </div>

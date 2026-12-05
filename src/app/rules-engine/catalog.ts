@@ -8,7 +8,7 @@
  * options, free text, or a reference to another stat of some kind.
  */
 
-/** A namespaced stat id whose namespace is the stat's kind, such as `skill:piloting`. */
+/** A namespaced stat id whose namespace is the stat's kind, such as `skill:craft`. */
 export type StatId = `${string}:${string}`;
 
 export type ParamOption = { Id: string, Label: string };
@@ -144,7 +144,7 @@ export class Catalog {
 
   /**
    * A key that is the same for two references exactly when they name the same
-   * stat with the same parameter values: `skill:piloting{subskill=mech}`.
+   * stat with the same parameter values: `skill:craft{subskill=wood}`.
    */
   key(ref: StatRef): string {
     const params = this.params(ref.Stat)
@@ -154,7 +154,7 @@ export class Catalog {
     return params.length ? `${ref.Stat}{${params.join(',')}}` : ref.Stat;
   }
 
-  /** The label shown to the player, such as `Piloting/Mech (Assault)` or `Compulsion/`. */
+  /** The label shown to the player, such as `Craft/Wood (Carving)` or `Vow/`. */
   label(ref: StatRef): string {
     const stat = this.stats.get(ref.Stat);
     if (!stat) return ref.Stat;

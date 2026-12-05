@@ -1787,5 +1787,7 @@
         }
       ]
     }
-  ]
+  ],
+  "Language": {"Quantity":20},
+  "Change": {"Citation":{"Book":"book:a-time-of-war","Page":53}}
 }

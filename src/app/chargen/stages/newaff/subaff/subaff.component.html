@@ -1,22 +1,22 @@
 <div [hidden]="subaffiliations.length === 0">
   <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>
     <label for="subaff"><h3>Subaffiliation</h3></label>
-    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged($event)" required>
+    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>
       <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
-      @for (subaff of subaffiliations; track $index) {
-        <option class="opt" [ngValue]="subaffiliations.indexOf(subaff)">{{ subaff.Name }}</option>
+      @for (subaff of subaffiliations; track subaff.Id) {
+        <option class="opt" [ngValue]="$index">{{ subaff.Label }}</option>
       }
     </select>
     @if (currentSubaffiliation) {
       <div>
-        {{ currentSubaffiliation.Citation| citation }}
-        <app-requirement-display [requirement]="currentSubaffiliation.Prereq" />
+        {{ currentSubaffiliation.Citation | citation }}
+        <app-requirement-display [requirement]="reqs[0]" />
       </div>
     }
   </form></span>
 
   <div [hidden]="!currentSubaffiliation">
-    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subaffSubTotal}}</span></h4>
-    <app-exp [values]="currentExperience" #exp/>
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subaffSubTotal }}</span></h4>
+    <app-exp #exp [values]="currentExperience" (choice)="choice.emit($event)" />
   </div>
 </div>

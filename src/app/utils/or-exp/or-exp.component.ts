@@ -1,82 +1,74 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { Experience, Stat } from '../common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { StatRef } from '../../rules-engine/catalog';
+import { Award, AwardChange, negate, openParams, toAward } from '../../rules-engine/experience';
+import { RulesService } from '../../rules-engine/rules.service';
+import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
 
+/** One stat out of a list. A stat with parameters left to choose asks for them once picked. */
 @Component({
-    selector: 'app-or-exp',
-    templateUrl: './or-exp.component.html',
-    styleUrls: ['./or-exp.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-or-exp',
+  templateUrl: './or-exp.component.html',
+  styleUrls: ['./or-exp.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class OrExpComponent  {
-  @Input({ required: true }) options!: Stat[];
+export class OrExpComponent {
+  @Input({ required: true }) options!: readonly StatRef[];
   @Input({ required: true }) quantity!: number;
-  @Input() showQuantity: boolean = true;
-  @Input() showLabel: boolean = true;
+  @Input() showQuantity = true;
+  /** Show each option's full label; otherwise only what follows the stat's name. */
+  @Input() showLabel = true;
   @Input() assignedIndex?: number;
-  @Input() disabledOptionIndexes: number[] = [];
-  
-  @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
+  @Input() disabledOptionIndexes: readonly number[] = [];
 
-  get selectedIndex(): number {
-    return this._currentIndex;
+  /** Any change to the XP this gives. */
+  @Output() choice = new EventEmitter<AwardChange>();
+  /** The index of the option picked, or -1. */
+  @Output() picked = new EventEmitter<number>();
+
+  @ViewChild(StatChoiceComponent) detail?: StatChoiceComponent;
+
+  /** 0 while nothing is picked; otherwise one more than the option's index. */
+  selectedIndex = 0;
+  private last?: Award;
+
+  constructor(private readonly rules: RulesService) {}
+
+  get selectedValue(): StatRef | undefined {
+    return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];
   }
 
-  get selectedValue(): Stat | undefined {
-    return this._currentValue;
+  /** Whether the picked option still has parameters to choose. */
+  get needsDetail(): boolean {
+    const selected = this.selectedValue;
+    return !!selected && openParams(this.rules.catalog, selected).length > 0;
   }
 
-  get disabledIndexes(): boolean[] {
-    return Array.from({length: this.options.length}, (_, i) => i).map(i => this.disabledOptionIndexes.includes(i));
-  }
-
-  readonly labelArgs: {
-    value: string,
-    index: number
-  } = {
-    value: '/',
-    index: 1
-  };
-
-  private _currentIndex = 0;
-  private _currentValue: Stat | undefined = undefined;
-
-  constructor(private ref: ChangeDetectorRef) {
-  }
-
-  get experience(): Experience | undefined {
-    return this.selectedIndex === 0 ? undefined : { ...this.options[this.selectedIndex-1], Quantity: this.quantity}
+  get experience(): Award | undefined {
+    const selected = this.selectedValue;
+    if (!selected) return undefined;
+    return this.needsDetail ? this.detail?.experience : toAward(this.rules.catalog, selected, this.quantity);
   }
 
   get isComplete(): boolean {
     return !!this.experience;
   }
 
-  set selectedIndex(value: number) {
-    this._currentIndex = value;
-    this.ref.detectChanges();
-    this.ref.markForCheck();  
+  isDisabled(index: number): boolean {
+    return this.disabledOptionIndexes.includes(index);
   }
 
-  set selectedValue(value: Stat | undefined) {
-    this._currentValue = value;
-    this.ref.detectChanges();
-    this.ref.markForCheck();  
+  onOrChanged(event: Event): void {
+    this.selectedIndex = (event.target as HTMLSelectElement).selectedIndex;
+    this.picked.emit(this.selectedIndex - 1);
+    this.update();
   }
 
-  private lastIndex = 0;
-  onOrChanged(e: Event) {
-    const src: HTMLSelectElement = e.target as HTMLSelectElement;
-    this.ref.markForCheck(); 
-    this.selectedIndex = src.selectedIndex;
-    this.selectedValue = this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex-1];
-    this.choice.emit({
-      add: this.experience ? [this.experience] : [],
-      remove: this.lastIndex === 0 ? [] : [{ ...this.options[this.lastIndex-1], Quantity: -this.quantity}]
-    });
-
-    this.lastIndex = this.selectedIndex;
-
-    this.ref.detectChanges();
+  /** Tells listeners what changed since the last update. */
+  update(): void {
+    const current = this.experience;
+    if (JSON.stringify(current) === JSON.stringify(this.last)) return;
+    this.choice.emit({ add: current ? [current] : [], remove: this.last ? [negate(this.last)] : [] });
+    this.last = current;
   }
 }

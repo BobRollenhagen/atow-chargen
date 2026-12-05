@@ -21,51 +21,54 @@
   </label>
   <p>Final modified roll: {{ finalRoll }}.</p>
 </div>
-<h4>Outcome: {{ outcome.Severity }}</h4>
+<h4>Outcome: {{ outcome.Label }}</h4>
 <div>
-  At this stage you have {{ outcome.Experience[stage] >= 0 ? "+" : "" }}{{ outcome.Experience[stage] }} EXP to allocate.
-  @if (outcome.Denominator) {
-    At least 1/{{ outcome.Denominator }} rounded up must be spend on Attributes and/or Traits.
+  At this stage you have {{ stageExperience >= 0 ? "+" : "" }}{{ stageExperience }} EXP to allocate.
+  @if (outcome.Restricted) {
+    At least 1/{{ outcome.Restricted.Fraction }} rounded up must be spent on {{ restrictedKinds }} stats.
   }
   <wbr />For table {{ citation | citation }}
 </div>
 <div [class.incomplete]="!acceptance">
   <label for="accept">Accept this outcome?</label>
-  <input type="checkbox" id="accept" name="accept" [value]="acceptance"
-    unchecked #accept (click)="acceptRoll($event)" />
+  <input type="checkbox" id="accept" name="accept" [checked]="acceptance" (click)="acceptRoll()" />
   <input type="button" value="reroll" title="reroll" id="reroll" name="reroll"
     (click)="reroll()" [disabled]="acceptance" />
 </div>
 @if (acceptance) {
   <div>
-    @if (outcome.Denominator) {
+    @if (outcome.Restricted && stageExperience !== 0) {
       <div>
-        <h4>Attribute/Trait allocation total: {{ round(outcome.Experience[stage], outcome.Denominator) }}</h4>
+        <h4>{{ restrictedKinds }} allocation total: {{ restrictedExperience }}</h4>
         <ul>
-          <app-set-exp #setExp
-            [limit]="round(outcome.Experience[stage], outcome.Denominator)"
-            [options]="traitAndAttStats"
-            [enlist]="true" />
+          <app-set-exp
+            [limit]="restrictedExperience"
+            [options]="restrictedOptions"
+            [enlist]="true"
+            (choice)="onChange()" />
         </ul>
-        <h4>Free allocation total: {{outcome.Experience[stage] - round(outcome.Experience[stage], outcome.Denominator)}}</h4>
-        <ul>
-          <app-set-exp #setExp
-            [limit]="outcome.Experience[stage] - round(outcome.Experience[stage], outcome.Denominator)"
-            [options]="anyStats"
-            [enlist]="true" />
-        </ul>
+        <h4>Free allocation total: {{ stageExperience - restrictedExperience }}</h4>
+        @if (stageExperience - restrictedExperience !== 0) {
+          <ul>
+            <app-set-exp
+              [limit]="stageExperience - restrictedExperience"
+              [options]="anyStats"
+              [enlist]="true"
+              (choice)="onChange()" />
+          </ul>
+        }
       </div>
     } @else {
-      <h4>Free allocation total: {{ outcome.Experience[stage] }}</h4>
-      @if (outcome.Experience[stage] !== 0) {
-      <ul>
-        <app-set-exp #setExp
-          [limit]="outcome.Experience[stage]"
-          [options]="anyStats"
-          [enlist]="true" />
+      <h4>Free allocation total: {{ stageExperience }}</h4>
+      @if (stageExperience !== 0) {
+        <ul>
+          <app-set-exp
+            [limit]="stageExperience"
+            [options]="anyStats"
+            [enlist]="true"
+            (choice)="onChange()" />
         </ul>
-      }
-      @if (outcome.Experience[stage] === 0) {
+      } @else {
         <span>
           Because this outcome has zero exp you have nothing else to do here.
         </span>

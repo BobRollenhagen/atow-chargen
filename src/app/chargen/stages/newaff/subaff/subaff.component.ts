@@ -1,94 +1,59 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { Subaffiliation } from '../../../../affiliation/affiliation';
-import { Experience, Requirement } from '../../../../utils/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Award, AwardChange, Bindings, bindExperience, bindRequirement, experienceTotal } from '../../../../rules-engine/experience';
+import { Experience, Requirement } from '../../../../rules-engine/rules-data';
+import { Subaffiliation } from '../../../../rules-engine/rules';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
-import {
-  resolveAffExperiencePlaceholders,
-  resolveAffReq,
-  resolveAffReqs
-} from '../../../../utils/aff-placeholder';
 
 @Component({
-    selector: 'app-stage0-subaff',
-    templateUrl: './subaff.component.html',
-    styleUrls: ['./subaff.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-stage0-subaff',
+  templateUrl: './subaff.component.html',
+  styleUrls: ['./subaff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class SubaffComponent implements AfterViewInit, OnDestroy {
+export class SubaffComponent {
   @Input({ required: true }) subaffiliations!: Subaffiliation[];
-  @Input({ required: true }) affSubskill!: string;
-  @Output() subaffiliationChanged = new EventEmitter<Subaffiliation>();
-  @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
-  @ViewChild('exp') exp!: ExpComponent;
+  /** The values the affiliation supplies to `{ Bind }` parameters. */
+  @Input() bindings: Bindings = {};
+  @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();
+  @Output() choice = new EventEmitter<AwardChange>();
 
-  get experience(): Experience[] {
-    return this.exp ? this.exp.experience : [];
-  }
-
-  get reqs(): Requirement[] {
-    const requirement = this.currentSubaffiliation?.Prereq;
-    return requirement
-      ? resolveAffReqs([requirement], this.affSubskill)
-      : [];
-  }
-
-  get currentSubaffReq(): Requirement | undefined {
-    const requirement = this.currentSubaffiliation?.Prereq;
-    return requirement
-      ? resolveAffReq(requirement, this.affSubskill)
-      : undefined;
-  }
-
-  get currentExperience(): Experience[] {
-    return resolveAffExperiencePlaceholders(
-      this.currentSubaffiliation?.Experience ?? [],
-      this.affSubskill
-    );
-  }
-
-  get isComplete(): boolean {
-    if ((this.subaffiliations?.length ?? 0) === 0) return false;
-    if (this.currentSubaffiliationIndex === undefined) return false;
-    return (!!this.currentSubaffiliation) && this.exp.isComplete;
-  }
+  @ViewChild('exp') exp?: ExpComponent;
 
   currentSubaffiliationIndex?: number;
+
   get currentSubaffiliation(): Subaffiliation | undefined {
     return this.currentSubaffiliationIndex !== undefined ? this.subaffiliations[this.currentSubaffiliationIndex] : undefined;
   }
 
+  private get allBindings(): Bindings {
+    return { ...this.bindings, ...(this.currentSubaffiliation?.Bindings ?? {}) };
+  }
+
+  get experience(): Award[] {
+    return this.currentSubaffiliation ? this.exp?.experience ?? [] : [];
+  }
+
+  /** Complete once one is chosen and its experience is; an affiliation without any needs none. */
+  get isComplete(): boolean {
+    if (this.subaffiliations.length === 0) return true;
+    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false);
+  }
+
+  get reqs(): Requirement[] {
+    const prereq = this.currentSubaffiliation?.Prereq;
+    return prereq ? [bindRequirement(prereq, this.allBindings)] : [];
+  }
+
+  get currentExperience(): Experience[] {
+    return bindExperience(this.currentSubaffiliation?.Experience ?? [], this.allBindings);
+  }
+
   get subaffSubTotal(): number {
-    return this.currentSubaffiliation ? this.currentSubaffiliation.Experience.reduce((a, b) => a+b.Quantity, 0) : 0;
+    return experienceTotal(this.currentSubaffiliation?.Experience ?? []);
   }
 
-  private subscriptions: Subscription[] = [];
-  constructor(
-    private ref: ChangeDetectorRef) {
-
-  }
-
-  ngAfterViewInit(): void {
-    this.subscriptions.push(
-      this.exp.choice.subscribe(choice => {
-        this.choice.emit(choice);
-        this.ref.detectChanges();  
-        this.ref.markForCheck();  
-      }),
-      this.exp.completed.subscribe(() => {
-        this.ref.detectChanges();  
-        this.ref.markForCheck();
-      }));
-  }
-
-  ngOnDestroy(): void {
-    [...this.subscriptions].forEach(sub => sub.unsubscribe());
-  }
-
-  currentSubaffiliationChanged(e: any) {
+  currentSubaffiliationChanged(): void {
     this.subaffiliationChanged.emit(this.currentSubaffiliation);
-    this.ref.detectChanges();  
-    this.ref.markForCheck(); 
   }
 }

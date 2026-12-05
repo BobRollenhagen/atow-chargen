@@ -7,20 +7,13 @@
         [quantity]="quantity"
         [showQuantity]="false"
         [enlist]="false"
-        [disabledOptionIndexes]="disabledOptionIndexes"/>
-      @if (picker.experience.length !== 0 && isSkill(picker.experience[0])) {
-        <input
-          type="text" title="spec" id="spec" name="spec" placeholder="add speciality?" class="speciality"
-          (blur)="specialityBlur($event)"
-          disabled
-          #speciality
-          />
-      }
+        [disabledOptionIndexes]="disabledOptionIndexes"
+        (picked)="onPicked($event)"
+        (choice)="onChange()" />
     </span>
     <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
-        [maxLength]="4" [valueAsNumber]="quantity" [min]="min"
-        [max]="(picker.experience.length !== 0 && hasLimit(picker.experience[0])) ? (hasLimit(picker.experience[0])?.Limit ?? max) : max"
-        (change)="quantityChanged($event)"/><span class="river-exp-unit"> EXP</span></span>
+        [maxLength]="4" [valueAsNumber]="quantity" [min]="min" [max]="max"
+        (change)="quantityChanged()"/><span class="river-exp-unit"> EXP</span></span>
   </div>
 </ng-template>
 
@@ -33,7 +26,8 @@
           [limit]="remaining"
           [options]="options"
           [enlist]="enlist"
-          [disabledOptionIndexes]="disabled" />
+          [disabledOptionIndexes]="disabled"
+          (choice)="onChange()" />
       }
     } @else {
       <span role="status">No eligible options for the remaining {{ remaining }} EXP.</span>
@@ -41,9 +35,8 @@
   }
 </ng-template>
 
-
 @if (enlist) {
-  @if (quantity!==0) {
+  @if (quantity !== 0) {
     <li>
       <ng-container *ngTemplateOutlet="body" />
     </li>
@@ -54,7 +47,7 @@
     }
   }
 } @else {
-  @if (quantity!==0) {
+  @if (quantity !== 0) {
     <ng-container *ngTemplateOutlet="body" />
     <ng-container *ngTemplateOutlet="rec" />
   }

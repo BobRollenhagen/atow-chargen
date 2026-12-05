@@ -23,5 +23,14 @@
       {"Stat":"attribute:charisma","Op":">","Level":0},
       {"Stat":"attribute:edge","Op":">","Level":0}
     ]
+  },
+  "Vitals": {
+    "EarliestYear": 2398,
+    "LatestYear": 3175,
+    "MinimumAge": 16,
+    "StartingYear": 3076,
+    "StartingAge": 21,
+    "TargetExperience": 5000,
+    "MinimumTargetExperience": 3000
   }
 }

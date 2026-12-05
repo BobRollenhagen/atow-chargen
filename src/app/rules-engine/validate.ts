@@ -147,11 +147,29 @@ export function validateRules(rules: Rules): string[] {
     }
   }
 
+  citation(files.affiliations.Change.Citation, 'affiliation change');
+  citation(files.schools.Citation, 'schools');
+  for (const level of files.schools.Levels) {
+    if (level.Requires !== undefined && !levels.has(level.Requires)) {
+      problems.push(`level '${level.Id}': requires unknown level '${level.Requires}'`);
+    }
+  }
+  if (!files.schools.Levels.some(level => level.First)) problems.push('schools: no level is marked First');
   experience(files.defaults.Experience, 'defaults');
   if (files.defaults.Prereq) requirement(files.defaults.Prereq, 'defaults');
   citation(files.defaults.Citation, 'defaults');
-  for (const entry of files.lifeEventModifiers.Timeline) {
-    entry.Rules.forEach(rule => requirement(rule.When, `life-event modifier '${rule.Label}' (${entry.From})`));
+  citation(files.lifeEvents.Citation, 'life events');
+  const rolls = files.lifeEvents.Outcomes.map(outcome => outcome.Roll);
+  if (new Set(rolls).size !== rolls.length) problems.push('life events: an outcome roll is listed twice');
+  for (const outcome of files.lifeEvents.Outcomes) {
+    outcome.Restricted?.Kinds.forEach(kind => {
+      if (!kinds.has(kind)) problems.push(`life event outcome ${outcome.Roll}: unknown kind '${kind}'`);
+    });
+  }
+  for (const entry of files.lifeEvents.Modifiers) {
+    entry.Rules.forEach(rule => {
+      if ('When' in rule) requirement(rule.When, `life-event modifier '${rule.Label}' (${entry.From})`);
+    });
   }
   for (const definition of files.tags.Tags) {
     if (ids.has(definition.Id)) problems.push(`${definition.Id}: defined in tags.json and as an entity`);

@@ -1,7 +1,7 @@
 import { Catalog } from './catalog';
 import {
-  AffiliationInfo, FieldInfo, Labelled, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement, RulesFiles,
-  SchoolInfo, SubaffiliationInfo, TimelineEntity
+  AffiliationInfo, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
+  RulesFiles, SchoolInfo, SchoolLevelDefinition, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
 import { at } from './timeline';
@@ -23,7 +23,6 @@ export type Module = ModuleInfo & {
 export type Field = FieldInfo & { Id: TagId };
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
 export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[] };
-export type LifeEventRule = { Label: string, Value: number, When: Requirement };
 
 function present<T extends object>(entity: TimelineEntity<T>, year: number): (T & { Id: TagId }) | undefined {
   const info = at(entity.Timeline, year);
@@ -65,8 +64,27 @@ export class Rules {
     }
   }
 
-  get levels(): readonly Labelled[] {
+  get levels(): readonly SchoolLevelDefinition[] {
     return this.files.schools.Levels;
+  }
+
+  get vitals(): Vitals {
+    return this.files.defaults.Vitals;
+  }
+
+  /** Where the rules for changing affiliation are. */
+  get affiliationChangeCitation(): Citation {
+    return this.files.affiliations.Change.Citation;
+  }
+
+  /** XP in one language the affiliation offers. */
+  get affiliationLanguageXp(): number {
+    return this.files.affiliations.Language.Quantity;
+  }
+
+  get schoolRules(): { Citation: Citation, FieldSkillXp: number, MaxFields: number } {
+    const { Citation, FieldSkillXp, MaxFields } = this.files.schools;
+    return { Citation, FieldSkillXp, MaxFields };
   }
 
   bookLabel(id: string): string {
@@ -147,8 +165,8 @@ export class Rules {
     });
   }
 
-  lifeEventRules(year: number): LifeEventRule[] {
-    const current = this.files.lifeEventModifiers.Timeline.filter(entry => entry.From <= year).pop();
-    return current?.Rules ?? [];
+  /** The life-event modifier rules in force in a year. */
+  lifeEventModifiers(year: number): LifeEventModifierRule[] {
+    return this.files.lifeEvents.Modifiers.filter(entry => entry.From <= year).pop()?.Rules ?? [];
   }
 }

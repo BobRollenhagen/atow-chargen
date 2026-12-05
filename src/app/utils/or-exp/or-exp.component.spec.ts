@@ -1,164 +1,64 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { OrExpComponent } from './or-exp.component';
-import { AppModule } from '../../app.module';
-import { Experience, Phenotype, Skill, Statistic, Trait } from '../common';
-
 import { beforeEach, describe, expect, it } from 'vitest';
+import { AppModule } from '../../app.module';
+import { StatRef } from '../../rules-engine/catalog';
+import { AwardChange } from '../../rules-engine/experience';
+import { provideTestRules } from '../../rules-engine/testing/fixtures';
+import { all, choose, one, optionTexts } from '../../testing/dom';
+import { OrExpComponent } from './or-exp.component';
 
 describe('OrExpComponent', () => {
-  let component: OrExpComponent;
   let fixture: ComponentFixture<OrExpComponent>;
+  let component: OrExpComponent;
+  let changes: AwardChange[];
+  let picks: number[];
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      declarations: [OrExpComponent]
-    });
+  const create = (options: StatRef[], inputs: Record<string, unknown> = {}) => {
     fixture = TestBed.createComponent(OrExpComponent);
     component = fixture.componentInstance;
-    component.options = [
-      { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English' },
-      { Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'Russian' }
-    ];
-    component.quantity = 20;
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('quantity', 25);
+    Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
+    changes = [];
+    picks = [];
+    component.choice.subscribe(change => changes.push(change));
+    component.picked.subscribe(index => picks.push(index));
     fixture.detectChanges();
-  });
+  };
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
 
-  it('starts incomplete with no selected experience', () => {
-    expect(component.selectedIndex).toBe(0);
-    expect(component.selectedValue).toBeUndefined();
-    expect(component.experience).toBeUndefined();
+  it('gives XP in the stat picked', async () => {
+    create([{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    const select = one<HTMLSelectElement>(fixture, 'select[title="or"]');
+    expect(optionTexts(select)).toEqual(['Might', 'Wit']);
     expect(component.isComplete).toBe(false);
+
+    await choose(fixture, select, 2);
+    expect(picks).toEqual([1]);
+    expect(component.experience).toEqual({ Stat: 'attribute:wit', Quantity: 25 });
+    await choose(fixture, select, 1);
+    expect(changes).toEqual([
+      { add: [{ Stat: 'attribute:wit', Quantity: 25 }], remove: [] },
+      { add: [{ Stat: 'attribute:might', Quantity: 25 }], remove: [{ Stat: 'attribute:wit', Quantity: -25 }] }
+    ]);
   });
 
-  it('emits the selected option with its quantity', () => {
-    const changes: (Record<'add', Experience[]> & Record<'remove', Experience[]>)[] = [];
-    component.choice.subscribe(change => changes.push(change));
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    const selectedExperience = {
-      Kind: Statistic.Skill,
-      Skill: Skill.Language,
-      Subskill: 'English',
-      Quantity: 20
-    };
-    expect(component.selectedIndex).toBe(1);
-    expect(component.selectedValue).toEqual(component.options[0]);
-    expect(component.experience).toEqual(selectedExperience);
-    expect(component.isComplete).toBe(true);
-    expect(changes).toEqual([{ add: [selectedExperience], remove: [] }]);
+  it('asks for the rest of a stat picked with parameters still open', async () => {
+    create([{ Stat: 'attribute:might' }, { Stat: 'skill:craft' }]);
+    await choose(fixture, 'select[title="or"]', 2);
+    expect(component.needsDetail).toBe(true);
+    expect(component.isComplete).toBe(false);
+    await choose(fixture, 'app-stat-choice select', 2);
+    expect(component.experience).toEqual({ Stat: 'skill:craft', Params: { subskill: 'metal' }, Quantity: 25 });
+    expect(changes.at(-1)).toEqual({ add: [component.experience], remove: [] });
   });
 
-  it('keeps duplicate display labels distinct when selecting an option', () => {
-    component.options = [
-      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' },
-      { Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: '*' }
-    ];
-    fixture.detectChanges();
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-
-    expect(select.options[1].textContent).toBe(select.options[2].textContent);
-    expect(select.options[1].value).not.toBe(select.options[2].value);
-
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(component.selectedIndex).toBe(2);
-    expect(component.selectedValue).toBe(component.options[1]);
-    expect(select.selectedIndex).toBe(2);
-  });
-
-  it('completes and emits a selected zero-XP phenotype', () => {
-    component.options = [
-      { Kind: Statistic.Trait, Trait: Trait.Phenotype, Phenotype: Phenotype.Aerospace },
-      { Kind: Statistic.Trait, Trait: Trait.Phenotype, Phenotype: Phenotype.Elemental },
-      { Kind: Statistic.Trait, Trait: Trait.Phenotype, Phenotype: Phenotype.MechWarrior }
-    ];
-    component.quantity = 0;
-    fixture.detectChanges();
-
-    const changes: (Record<'add', Experience[]> & Record<'remove', Experience[]>)[] = [];
-    component.choice.subscribe(change => changes.push(change));
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(component.isComplete).toBe(true);
-    expect(changes).toEqual([{
-      add: [{
-        Kind: Statistic.Trait,
-        Trait: Trait.Phenotype,
-        Phenotype: Phenotype.Elemental,
-        Quantity: 0
-      }],
-      remove: []
-    }]);
-  });
-
-  it('removes the previous option when the selection changes', () => {
-    const changes: (Record<'add', Experience[]> & Record<'remove', Experience[]>)[] = [];
-    component.choice.subscribe(change => changes.push(change));
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(changes).toHaveLength(2);
-    expect(changes[1]).toEqual({
-      add: [{ Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'Russian', Quantity: 20 }],
-      remove: [{ Kind: Statistic.Skill, Skill: Skill.Language, Subskill: 'English', Quantity: -20 }]
-    });
-  });
-
-  it('disables configured options and respects label and quantity display inputs', () => {
-    component.disabledOptionIndexes = [1];
-    fixture.detectChanges();
-
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    expect(component.disabledIndexes).toEqual([false, true]);
-    expect(select.options[2].disabled).toBe(true);
-    expect(select.textContent).toContain('Language/English');
-    expect(fixture.nativeElement.textContent).toContain('+20 EXP');
-
-    component.showLabel = false;
-    component.showQuantity = false;
-    fixture.detectChanges();
-
-    expect(select.textContent).toContain('English');
-    expect(fixture.nativeElement.textContent).not.toContain('+20 EXP');
-  });
-
-  it('emits correctly signed experience when quantity is negative', () => {
-    component.quantity = -5;
-    fixture.detectChanges();
-    const changes: (Record<'add', Experience[]> & Record<'remove', Experience[]>)[] = [];
-    component.choice.subscribe(change => changes.push(change));
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-
-    select.selectedIndex = 1;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(changes[0].add[0].Quantity).toBe(-5);
-    expect(changes[1].remove[0].Quantity).toBe(5);
-    expect(changes[1].add[0].Quantity).toBe(-5);
+  it('disables options and can show only what follows the stat name', async () => {
+    create([{ Stat: 'skill:craft', Params: { subskill: 'wood' } }, { Stat: 'skill:craft', Params: { subskill: 'metal' } }],
+      { disabledOptionIndexes: [0], showLabel: false });
+    const options = all<HTMLOptionElement>(fixture, 'option:not([hidden])');
+    expect(options.map(option => option.textContent?.trim())).toEqual(['Wood', 'Metal']);
+    expect(options.map(option => option.disabled)).toEqual([true, false]);
   });
 });

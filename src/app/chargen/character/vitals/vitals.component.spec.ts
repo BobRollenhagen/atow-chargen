@@ -1,111 +1,111 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { VitalsComponent } from './vitals.component';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { Character, Option } from '../../../character/character';
+import { provideTestRules } from '../../../rules-engine/testing/fixtures';
+import { chooseText, one, optionTexts, settle } from '../../../testing/dom';
+import { VitalsComponent } from './vitals.component';
 
-import { beforeEach, describe, expect, it } from 'vitest';
-
+/* The test setting's limits: years 1 to 200, starting in 100 at age 20, at least 16. */
 describe('VitalsComponent', () => {
   let component: VitalsComponent;
   let fixture: ComponentFixture<VitalsComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      declarations: [VitalsComponent]
-    });
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
     fixture = TestBed.createComponent(VitalsComponent);
     component = fixture.componentInstance;
-    component.character = new Character({ Option: Option.Create });
-    fixture.detectChanges();
+    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(fixture);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('starts from the rules’ defaults and limits', () => {
+    expect(component.startingYear).toBe(100);
+    expect(component.startingAge).toBe(20);
+    expect(component.yearOfBirth).toBe(80);
+    expect(component.targetExperience).toBe(5000);
+    const startingYear = one<HTMLInputElement>(fixture, '#startingYear');
+    expect([startingYear.min, startingYear.max]).toEqual(['17', '200']);
+    expect(one<HTMLInputElement>(fixture, '#startingAge').min).toBe('16');
+    expect(one<HTMLInputElement>(fixture, '#targetExperience').min).toBe('3000');
+    expect([one<HTMLInputElement>(fixture, '#birthYear').min, one<HTMLInputElement>(fixture, '#birthYear').max]).toEqual(['1', '84']);
   });
 
-  it('should have a min value of 16 for starting age', ()=> {
+  it('announces the starting and birth years', () => {
+    const years: number[] = [];
+    component.birthYearChanged.subscribe(year => years.push(year));
+    component.startingYearChanged.subscribe(year => years.push(year));
+    expect(years).toEqual([80, 100]);
+  });
+
+  it('keeps the starting age at least the minimum', () => {
     component.startingAge = 10;
     expect(component.startingAge).toBe(16);
   });
 
-  it('persists a changed character name and emits the character', () => {
-    let emittedCharacter: Character | undefined;
-    component.characterChanged.subscribe(character => emittedCharacter = character);
-    const nameInput = fixture.nativeElement.querySelector('#name') as HTMLInputElement;
-
-    nameInput.value = 'Mira';
-    nameInput.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(component.characterName).toBe('Mira');
+  it('persists a changed character name and emits the character', async () => {
+    let emitted: Character | undefined;
+    component.characterChanged.subscribe(character => emitted = character);
+    const name = one<HTMLInputElement>(fixture, '#name');
+    name.value = 'Mira';
+    name.dispatchEvent(new Event('change'));
+    await settle(fixture);
     expect(component.character.Name).toBe('Mira');
-    expect(nameInput.value).toBe('Mira');
-    expect(emittedCharacter).toBe(component.character);
+    expect(emitted).toBe(component.character);
   });
 
-  describe('should enforce Birth Year < Starting Year inequality', () => {
-    it('should maintain inequality when Birth Year changes', () => {
-      component.startingYear = 3051;
-      component.yearOfBirth = 3100;
-      fixture.detectChanges();
+  it('offers the rules’ archetypes and emits the one chosen', async () => {
+    const chosen: string[] = [];
+    component.archtypeChanged.subscribe(id => chosen.push(id));
+    expect(optionTexts(one(fixture, '#archtype'))).toEqual(['Hero']);
+    await chooseText(fixture, '#archtype', 'Hero');
+    expect(chosen).toEqual(['archetype:hero']);
+  });
 
+  describe('keeps the birth year before the starting year', () => {
+    it('when the birth year changes', () => {
+      component.startingYear = 120;
+      component.yearOfBirth = 150;
       expect(component.yearOfBirth).toBeLessThan(component.startingYear);
       expect(component.startingAge).toBe(component.startingYear - component.yearOfBirth);
     });
 
-    it('should maintain inequality when Starting year changes', () => {
-      component.yearOfBirth = 3100;
-      component.startingYear = 3051;
-      fixture.detectChanges();
-
-      expect(component.yearOfBirth).toBeLessThan(component.startingYear);
-      expect(component.startingAge).toBe(component.startingYear - component.yearOfBirth);
-    });
-
-    it('should update Birth year when Starting age changes', () => {
-      component.startingYear = 3051;
+    it('when the starting age changes', () => {
+      component.startingYear = 120;
       component.startingAge = 21;
-      fixture.detectChanges();
-
-      const originalBirhtYear = component.yearOfBirth;
-
+      const born = component.yearOfBirth;
       component.startingAge += 4;
-      fixture.detectChanges();
-
-      expect(component.yearOfBirth).toBe(originalBirhtYear - 4);
-
+      expect(component.yearOfBirth).toBe(born - 4);
       component.startingAge -= 5;
-      fixture.detectChanges();
-
-      expect(component.yearOfBirth).toBe(originalBirhtYear + 1);
+      expect(component.yearOfBirth).toBe(born + 1);
     });
 
-    it('Should update increase Starting Age when Starting year increases', () => {
-      component.yearOfBirth = 3100;
-      component.startingYear = 3051;
-      fixture.detectChanges();
-
-      const ageBeforeChange = component.startingAge;
+    it('when the starting year moves, by moving the age with it', () => {
+      component.startingYear = 120;
+      const age = component.startingAge;
       component.startingYear += 1;
-      fixture.detectChanges();
-
-      expect(component.startingAge).toBe(ageBeforeChange + 1);
+      expect(component.startingAge).toBe(age + 1);
     });
 
-    [21, 16].forEach(age => 
-      it(`Should update decrease Starting Age or Birth year when Starting year decreases for starting age of ${age}`, () => {
-        component.startingYear = 3051;
-        component.startingAge = age;
-        fixture.detectChanges();
+    [21, 16].forEach(age => it(`when the starting year moves back from age ${age}`, () => {
+      component.startingYear = 120;
+      component.startingAge = age;
+      component.startingYear -= 1;
+      expect(component.startingAge).toBeLessThanOrEqual(age);
+      expect(component.startingAge).toBeGreaterThanOrEqual(16);
+    }));
+  });
 
-        const ageBeforeChange = component.startingAge;
-        component.startingYear -= 1;
-        fixture.detectChanges();
-
-        expect(component.startingAge).toBeLessThanOrEqual(ageBeforeChange);
-        expect(component.startingAge).toBeGreaterThanOrEqual(16);
-      }));
-
+  it('updates from the inputs', async () => {
+    const startAge = one<HTMLInputElement>(fixture, '#startingAge');
+    startAge.valueAsNumber = 30;
+    startAge.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    expect(component.yearOfBirth).toBe(70);
+    const birthYear = one<HTMLInputElement>(fixture, '#birthYear');
+    birthYear.valueAsNumber = 90;
+    birthYear.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    expect(component.startingAge).toBe(16);
   });
 });

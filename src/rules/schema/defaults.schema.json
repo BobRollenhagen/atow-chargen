@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Generated from the rule files by `npm run rules:schema`. Do not edit.",
-  "title": "Experience every character starts with",
+  "title": "What every character starts with",
   "type": "object",
   "properties": {
     "Citation": {
@@ -15,10 +15,47 @@
     },
     "Prereq": {
       "$ref": "defs.schema.json#/$defs/Requirement"
+    },
+    "Vitals": {
+      "type": "object",
+      "properties": {
+        "EarliestYear": {
+          "type": "integer"
+        },
+        "LatestYear": {
+          "type": "integer"
+        },
+        "MinimumAge": {
+          "type": "integer"
+        },
+        "StartingYear": {
+          "type": "integer"
+        },
+        "StartingAge": {
+          "type": "integer"
+        },
+        "TargetExperience": {
+          "type": "integer"
+        },
+        "MinimumTargetExperience": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "EarliestYear",
+        "LatestYear",
+        "MinimumAge",
+        "StartingYear",
+        "StartingAge",
+        "TargetExperience",
+        "MinimumTargetExperience"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
-    "Experience"
+    "Experience",
+    "Vitals"
   ],
   "additionalProperties": false
 }

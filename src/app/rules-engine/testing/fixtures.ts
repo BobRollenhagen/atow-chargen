@@ -1,5 +1,8 @@
+import { Provider } from '@angular/core';
 import { CatalogData } from '../catalog';
 import { RulesFiles } from '../rules-data';
+import { Rules } from '../rules';
+import { RulesService } from '../rules.service';
 
 /** A small, setting-free catalog for specs. */
 export const testCatalog: CatalogData = {
@@ -33,10 +36,220 @@ export const testRulesFiles: RulesFiles = {
     Tags: [{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }],
     Exclusive: [{ Name: 'Origin', Tags: ['origin:coast', 'origin:hills'] }]
   },
-  affiliations: { Affiliations: [], Subaffiliations: [] },
+  affiliations: { Affiliations: [], Subaffiliations: [], Language: { Quantity: 20 }, Change: { Citation: { Book: 'book:core', Page: 2 } } },
   modules: { Modules: [] },
   fields: { Fields: [] },
-  schools: { Levels: [{ Id: 'basic', Label: 'Basic' }], Schools: [] },
-  defaults: { Experience: [] },
-  lifeEventModifiers: { Timeline: [] }
+  schools: {
+    Citation: { Book: 'book:core', Page: 3 },
+    FieldSkillXp: 30,
+    MaxFields: 3,
+    Levels: [{ Id: 'basic', Label: 'Basic', First: true }, { Id: 'advanced', Label: 'Advanced' }],
+    Schools: []
+  },
+  defaults: {
+    Experience: [],
+    Vitals: {
+      EarliestYear: 1, LatestYear: 200, MinimumAge: 16, StartingYear: 100, StartingAge: 20,
+      TargetExperience: 5000, MinimumTargetExperience: 3000
+    }
+  },
+  lifeEvents: { Citation: { Book: 'book:core', Page: 4 }, Dice: 2, Outcomes: [], Modifiers: [] }
 };
+
+/**
+ * A small invented setting on testRulesFiles, for specs that walk through
+ * character creation: two realms (the northern one with a coastal region),
+ * modules for stages 1, 2 and 4, a school with two levels of field, and a
+ * life-event table.
+ */
+export const testWorld: RulesFiles = {
+  ...testRulesFiles,
+  catalog: {
+    ...testCatalog,
+    Stats: [
+      ...testCatalog.Stats,
+      { Id: 'skill:language', Label: 'Language', Params: { language: { Label: 'Language', Required: true, Open: true } } }
+    ]
+  },
+  tags: {
+    Tags: [
+      ...testRulesFiles.tags.Tags,
+      { Id: 'region:core', Label: 'Core region' },
+      { Id: 'upbringing:privileged', Label: 'Privileged upbringing' },
+      { Id: 'stage:1', Label: 'Stage 1' },
+      { Id: 'stage:2', Label: 'Stage 2' },
+      { Id: 'stage:3', Label: 'Stage 3' },
+      { Id: 'stage:4', Label: 'Stage 4' },
+      { Id: 'field-level:basic', Label: 'Basic field' },
+      { Id: 'field-level:advanced', Label: 'Advanced field' }
+    ],
+    Exclusive: testRulesFiles.tags.Exclusive
+  },
+  affiliations: {
+    ...testRulesFiles.affiliations,
+    Affiliations: [
+      {
+        Id: 'affiliation:north',
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'North', Cost: 150, Tags: ['region:core'], Bindings: { home: 'north' },
+            Citation: { Book: 'book:core', Page: 10 },
+            PrimaryLanguage: { Stat: 'skill:language', Params: { language: 'Northern' } },
+            SecondaryLanguages: [{ Stat: 'skill:language', Params: { language: 'Common' } }],
+            Experience: [
+              { Stat: 'attribute:might', Quantity: 100 },
+              { Stat: 'skill:lore', Params: { subskill: { Bind: 'home' } }, Quantity: 20 }
+            ]
+          }
+        }]
+      },
+      {
+        Id: 'affiliation:south',
+        Timeline: [
+          {
+            From: 1,
+            Set: {
+              Label: 'South', Cost: 100, Citation: { Book: 'book:core', Page: 11 },
+              PrimaryLanguage: { Stat: 'skill:language', Params: { language: 'Southern' } },
+              Prereq: { Stat: 'attribute:wit', Op: '>=', Level: 2 },
+              Experience: [{ Stat: 'attribute:wit', Quantity: 50 }]
+            }
+          },
+          { From: 150, Remove: true }
+        ]
+      }
+    ],
+    Subaffiliations: [
+      {
+        Id: 'subaffiliation:north-coast',
+        Parent: 'affiliation:north',
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'Coast', Tags: ['origin:coast'], Bindings: { home: 'coast' },
+            Experience: [{ Stat: 'skill:running', Quantity: 10 }]
+          }
+        }]
+      },
+      {
+        Id: 'subaffiliation:north-hills',
+        Parent: 'affiliation:north',
+        Timeline: [{ From: 1, Set: { Label: 'Hills', Tags: ['origin:hills'], Experience: [] } }]
+      }
+    ]
+  },
+  modules: {
+    Modules: [
+      {
+        Id: 'module-1:farm', Stage: 1,
+        Timeline: [{ From: 1, Set: { Label: 'Farm', Cost: 100, Duration: 6, Experience: [{ Stat: 'attribute:might', Quantity: 50 }] } }]
+      },
+      {
+        Id: 'module-1:manor', Stage: 1,
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'Manor', Cost: 150, Duration: 6, Tags: ['upbringing:privileged'], Prereq: { Tag: 'region:core' },
+            Experience: [{ Stat: 'attribute:wit', Quantity: 50 }]
+          }
+        }]
+      },
+      {
+        Id: 'module-1:harbour', Stage: 1,
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'Harbour', Cost: 100, Duration: 6, Prereq: { Tag: 'origin:coast' },
+            Experience: [{ Stat: 'skill:running', Quantity: 30 }]
+          }
+        }]
+      },
+      {
+        Id: 'module-2:schooling', Stage: 2,
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'Schooling', Cost: 100, Duration: 6,
+            Experience: [{ Or: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }], Quantity: 25 }]
+          }
+        }]
+      },
+      {
+        Id: 'module-4:job', Stage: 4,
+        Timeline: [{
+          From: 1,
+          Set: {
+            Label: 'Job', Cost: 100, Duration: 4,
+            Experience: [{ Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 30 }]
+          }
+        }],
+        Options: [{
+          Id: 'night-shift',
+          Timeline: [{ From: 1, Set: { Label: 'Night shift', DurationModifier: 1, Experience: [{ Stat: 'trait:fortune', Quantity: 10 }] } }]
+        }],
+        AlsoOffered: [{ Stage: 2, When: { Tag: 'upbringing:privileged' }, Duration: { UntilAge: 18 } }]
+      }
+    ]
+  },
+  fields: {
+    Fields: [
+      {
+        Id: 'field:woodwork',
+        Timeline: [{ From: 1, Set: { Label: 'Woodwork', Skills: [{ Stat: 'skill:craft', Params: { subskill: 'wood' } }, { Stat: 'skill:running' }] } }]
+      },
+      {
+        Id: 'field:smithing',
+        Timeline: [{
+          From: 1,
+          Set: { Label: 'Smithing', Prereq: { Tag: 'field:woodwork' }, Skills: [{ Stat: 'skill:craft', Params: { subskill: 'metal' } }] }
+        }]
+      }
+    ]
+  },
+  schools: {
+    ...testRulesFiles.schools,
+    Schools: [{
+      Id: 'school:academy',
+      Timeline: [{
+        From: 1,
+        Set: {
+          Label: 'Academy', Cost: 200,
+          Experience: [{ Stat: 'attribute:wit', Quantity: 40 }],
+          Levels: { basic: { Duration: 2, Fields: ['field:woodwork'] }, advanced: { Duration: 3, Fields: ['field:smithing'] } }
+        }
+      }]
+    }]
+  },
+  defaults: {
+    ...testRulesFiles.defaults,
+    Experience: [{ Stat: 'attribute:might', Quantity: 25 }],
+    Prereq: { And: [{ Stat: 'attribute:might', Op: '>=', Level: 1 }, { Stat: 'attribute:wit', Op: '>=', Level: 1 }] }
+  },
+  lifeEvents: {
+    ...testRulesFiles.lifeEvents,
+    Outcomes: [
+      { Roll: 2, Label: 'Disaster', Experience: { '1': -50, '2': -50, '3': -50, '4': -100 } },
+      { Roll: 7, Label: 'Quiet years', Experience: { '1': 0, '2': 0, '3': 0, '4': 0 } },
+      { Roll: 12, Label: 'Windfall', Experience: { '1': 50, '2': 50, '3': 50, '4': 100 }, Restricted: { Fraction: 2, Kinds: ['skill'] } }
+    ],
+    Modifiers: [{
+      From: 1,
+      Rules: [
+        { Label: 'Privileged upbringing', Value: 1, When: { Tag: 'upbringing:privileged' } },
+        { Label: 'Repeated stage 4', Value: -1, When: { Tag: 'stage:4', Count: 2 } },
+        { Label: 'Experienced', Value: -1, PerXp: { Minimum: 700, Over: 600, Step: 100 } }
+      ]
+    }]
+  }
+};
+
+/** Rules over the test setting, typed as the app's service. */
+export function testRules(files: RulesFiles = testWorld): RulesService {
+  return new Rules(files) as RulesService;
+}
+
+/** Provides the test setting in place of the bundled rules. */
+export function provideTestRules(files: RulesFiles = testWorld): Provider {
+  return { provide: RulesService, useFactory: () => testRules(files) };
+}

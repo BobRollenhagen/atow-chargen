@@ -1,189 +1,111 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ViewChild, EventEmitter, Input, OnDestroy, Output, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
-import { Experience, Stat, Statistic, Trait } from '../common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { StatRef } from '../../rules-engine/catalog';
+import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
+import { Experience } from '../../rules-engine/rules-data';
+import { RulesService } from '../../rules-engine/rules.service';
 import { OrExpComponent } from '../or-exp/or-exp.component';
-import { StarExpComponent } from '../star-exp/star-exp.component';
-import { startWith, Subscription } from 'rxjs';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 import { SetExpComponent } from '../set-exp/set-exp.component';
-import { ExperienceContext, resolveConditionalExperience } from '../reqs/requirements';
-import { resolveAffExperiencePlaceholder } from '../aff-placeholder';
+import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
 
+/** How one experience entry is shown. */
+type Row =
+  | { kind: 'award', award: Award }
+  | { kind: 'choice', ref: StatRef, quantity: number }
+  | { kind: 'or', options: StatRef[], quantity: number }
+  | { kind: 'pick', count: number, options: StatOption[], quantity: number }
+  | { kind: 'set', options: StatOption[], quantity: number };
+
+/**
+ * A list of experience entries: fixed awards, and the choices the others ask
+ * of the player. Bindings and conditions are applied before the list gets here.
+ */
 @Component({
-    selector: 'app-exp',
-    templateUrl: './exp.component.html',
-    styleUrls: ['./exp.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-exp',
+  templateUrl: './exp.component.html',
+  styleUrls: ['./exp.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class ExpComponent implements AfterViewInit, OnDestroy {
-  @Input({ required: true }) values!: Experience[];
-  @Input() context?: ExperienceContext;
-  @Input({ required: false}) flexible!: { Quantity: number, Options: Stat[] };
+export class ExpComponent {
+  @Output() choice = new EventEmitter<AwardChange>();
+  @Output() completed = new EventEmitter<void>();
+
   @ViewChildren(OrExpComponent) orChoices!: QueryList<OrExpComponent>;
-  @ViewChildren(StarExpComponent) starChoices!: QueryList<StarExpComponent>;
+  @ViewChildren(StatChoiceComponent) statChoices!: QueryList<StatChoiceComponent>;
   @ViewChildren(PickExpComponent) pickChoices!: QueryList<PickExpComponent>;
-  @ViewChildren(SetExpComponent) setChoices!: QueryList<PickExpComponent>;
-  @ViewChild(SetExpComponent) setFlex!: PickExpComponent;
-  @Output() choice = new EventEmitter<Record<'add',Experience[]> & Record<'remove', Experience[]>>();
-  @Output() completed = new EventEmitter<never>();
+  @ViewChildren(SetExpComponent) setChoices!: QueryList<SetExpComponent>;
+
+  rows: Row[] = [];
+  flexibleOptions: StatOption[] = [];
+  flexibleQuantity = 0;
+  private valuesKey = '';
+  private flexibleKey = '';
+
+  constructor(private readonly rules: RulesService) {}
+
+  @Input({ required: true })
+  set values(entries: readonly Experience[]) {
+    const key = JSON.stringify(entries);
+    if (key === this.valuesKey) return;
+    this.valuesKey = key;
+    this.rows = entries.map(entry => this.row(entry));
+  }
+
+  @Input()
+  set flexible(value: { Quantity: number, Options: StatRef[] } | undefined) {
+    const key = JSON.stringify(value ?? null);
+    if (key === this.flexibleKey) return;
+    this.flexibleKey = key;
+    this.flexibleQuantity = value?.Quantity ?? 0;
+    this.flexibleOptions = value?.Options ?? [];
+  }
 
   get includesFlexibleExperience(): boolean {
-    if (!this.flexible) return false;
-    if (this.flexible.Quantity < 1) return false;
-    return this.flexible.Options.length > 0;
+    return this.flexibleQuantity > 0 && this.flexibleOptions.length > 0;
+  }
+
+  /** Every widget that asks the player something. */
+  private get parts(): { isComplete: boolean }[] {
+    return [
+      ...(this.orChoices?.toArray() ?? []),
+      ...(this.statChoices?.toArray() ?? []),
+      ...(this.pickChoices?.toArray() ?? []),
+      ...(this.setChoices?.toArray() ?? [])
+    ];
   }
 
   get isComplete(): boolean {
-    const includesFlexible = this.includesFlexibleExperience
-      ? [this.setFlex]
-      : [];
-    const toCheck = [
-      ...(this.orChoices ?? []), 
-      ...(this.starChoices ?? []),
-      ...(this.pickChoices ?? []),
-      ...(this.setChoices ?? []),
-      ...includesFlexible];
-    return toCheck.map(choice => choice.isComplete).reduce((a, b) => a && b, true);
+    return this.parts.every(part => part.isComplete);
   }
 
-  get experience(): Experience[] {
+  get experience(): Award[] {
     return [
-      ...this.values.flatMap(value => {
-        const exp = this.resolveExperience(value);
-        return exp && this.isStd(exp) ? [exp] : [];
-      }),
-      // if we try to access these values at the wrong time then or and star might not be initialized yet
-      ...[
-        ...(this.orChoices ?? []), 
-        ...(this.starChoices ?? []),
-        ...(this.pickChoices ?? []),
-        ...(this.setChoices ?? [])
-      ]
-        //we will filter out incomplete choices as that will ensure all remaining have a defined experience property
-        .flatMap(choice => choice.experience!)
-        .filter(exp => !!exp)
-    ]
+      ...this.rows.flatMap(row => row.kind === 'award' ? [row.award] : []),
+      ...(this.orChoices?.toArray() ?? []).flatMap(or => or.experience ? [or.experience] : []),
+      ...(this.statChoices?.toArray() ?? []).flatMap(choice => choice.experience ? [choice.experience] : []),
+      ...(this.pickChoices?.toArray() ?? []).flatMap(pick => pick.experience),
+      ...(this.setChoices?.toArray() ?? []).filter(set => set.isComplete).flatMap(set => set.experience)
+    ];
   }
 
-  private subscriptions: Subscription[] = [];
-  private orSubs: Subscription[] = [];
-  private starSubs: Subscription[] = [];
-  private pickSubs: Subscription[] = [];
-  private setSubs: Subscription[] = [];
-
-  constructor(private ref: ChangeDetectorRef) {
-
-  }
-
-  ngAfterViewInit(): void {
-    this.subscriptions.push(this.orChoices.changes.pipe(startWith(this.orChoices)).subscribe((choice: QueryList<OrExpComponent>) => {
-      [...this.orSubs].forEach(_ => {
-        this.orSubs.shift()?.unsubscribe();
-      });
-      choice.forEach(or => {
-        this.orSubs.push(or.choice.subscribe(change => {
-          this.sendUpdate(change);
-        }));
-      });
-    }));
-    this.subscriptions.push(this.starChoices.changes.pipe(startWith(this.starChoices)).subscribe((choice: QueryList<StarExpComponent>) => {
-      [...this.starSubs].forEach(_ => {
-        this.starSubs.shift()?.unsubscribe();
-      });
-      choice.forEach(star => {
-        this.starSubs.push(star.choice.subscribe(change => {
-          this.sendUpdate(change);
-        }));
-      });
-    }));
-    this.subscriptions.push(this.pickChoices.changes.pipe(startWith(this.pickChoices)).subscribe((choice: QueryList<PickExpComponent>) => {
-      [...this.pickSubs].forEach(_ => {
-        this.pickSubs.shift()?.unsubscribe();
-      });
-      choice.forEach(pick => {
-        this.pickSubs.push(pick.choice.subscribe(change => {
-          this.sendUpdate(change);
-        }));
-      });
-      choice.forEach(pick => {
-        this.pickSubs.push(pick.completed.subscribe(() => {
-          if (this.isComplete) this.completed.emit();
-
-          this.ref.detectChanges();
-          this.ref.markForCheck();
-        }));
-      });
-    }));
-    this.subscriptions.push(this.setChoices.changes.pipe(startWith(this.setChoices)).subscribe((choice: QueryList<SetExpComponent>) => {
-      [...this.setSubs].forEach(_ => {
-        this.setSubs.shift()?.unsubscribe();
-      });
-      choice.forEach(set => {
-        this.setSubs.push(set.choice.subscribe(change => {
-          this.sendUpdate(change);
-        }));
-      });
-    }));
-  }
-
-  private sendUpdate(change: Record<'add',Experience[]> & Record<'remove', Experience[]>) {
+  onChoice(change: AwardChange): void {
     this.choice.emit(change);
     if (this.isComplete) this.completed.emit();
-
-    this.ref.detectChanges();
-    this.ref.markForCheck();
   }
 
-  ngOnDestroy(): void {
-    [...this.subscriptions, ...this.orSubs, ...this.starSubs, ...this.pickSubs, ...this.setSubs].forEach(sub => sub.unsubscribe());
-  }
-
-  isOr(exp: Experience): Stat[] | undefined {
-    return 'Or' in exp ? exp.Or : undefined;
-  }
-
-  isPick(exp: Experience): { Count: number, Options: Stat[], Quantity: number } | undefined {
-    return 'Pick' in exp ? { ...exp.Pick, Quantity: exp.Quantity } : undefined;
-  }
-
-  isSet(exp: Experience): { Options: ((Stat & Partial<Record<'Limit', number>>))[], Quantity: number } | undefined {
-    return 'Set' in exp ? { ...exp.Set, Quantity: exp.Quantity } : undefined;
-  }
-
-  isStar(exp: Experience): Stat | undefined {
-    if ('Or' in exp) return undefined;//TODO figure out if this case is correct
-    if ('Pick' in exp) return undefined;//TODO figure out if this case is correct
-    if ('Set' in exp) return undefined;
-    if ('If' in exp) return undefined;
-    switch(exp.Kind) {
-      case Statistic.Attribute:
-        return undefined;//TODO figure out if this case is correct or even possible
-      case Statistic.Skill:
-        if ('Subskill' in exp && (exp.Subskill === '*' || exp.Subskill instanceof RegExp)) return {...exp};
-        if ('Speciality' in exp && exp.Speciality === '*') return {...exp};
-        return undefined;
-      case Statistic.Trait:
-        switch(exp.Trait) {
-          case Trait.Compulsion:
-            if ('Trigger' in exp && exp.Trigger === '*') return {...exp};
-            else return undefined;
-          default:
-            return undefined;
-        }
-      default:
-        return undefined;
+  private row(entry: Experience): Row {
+    const catalog = this.rules.catalog;
+    if ('Or' in entry) return { kind: 'or', options: entry.Or, quantity: entry.Quantity };
+    if ('Pick' in entry) {
+      return { kind: 'pick', count: entry.Pick.Count, options: expandOptions(catalog, entry.Pick.Options), quantity: entry.Quantity };
     }
-  }
-
-  resolveExperience(experience: Experience): Experience | undefined {
-    const subskill = this.context?.affiliationSubskill;
-    const award = subskill === undefined
-      ? experience
-      : resolveAffExperiencePlaceholder(experience, subskill);
-    return resolveConditionalExperience(award, this.context);
-  }
-
-  isStd(exp: Experience): boolean {
-    return !('If' in exp || this.isOr(exp) || this.isStar(exp) || this.isPick(exp) || this.isSet(exp));
+    if ('Set' in entry) return { kind: 'set', options: expandOptions(catalog, entry.Set.Options), quantity: entry.Quantity };
+    const { Quantity, If: _, ...ref } = entry;
+    const award = toAward(catalog, ref, Quantity);
+    if (award) return { kind: 'award', award };
+    return openParams(catalog, ref).length
+      ? { kind: 'choice', ref, quantity: Quantity }
+      : { kind: 'award', award: { ...(ref as Award), Quantity } };
   }
 }

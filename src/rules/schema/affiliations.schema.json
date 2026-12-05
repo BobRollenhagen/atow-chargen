@@ -15,11 +15,39 @@
       "items": {
         "$ref": "defs.schema.json#/$defs/SubaffiliationEntity"
       }
+    },
+    "Language": {
+      "type": "object",
+      "properties": {
+        "Quantity": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "Quantity"
+      ],
+      "additionalProperties": false,
+      "description": "XP in one language the affiliation offers."
+    },
+    "Change": {
+      "type": "object",
+      "properties": {
+        "Citation": {
+          "$ref": "defs.schema.json#/$defs/Citation"
+        }
+      },
+      "required": [
+        "Citation"
+      ],
+      "additionalProperties": false,
+      "description": "Where the rules for changing affiliation are."
     }
   },
   "required": [
     "Affiliations",
-    "Subaffiliations"
+    "Subaffiliations",
+    "Language",
+    "Change"
   ],
   "additionalProperties": false
 }

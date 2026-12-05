@@ -1,7 +1,6 @@
 import { Component, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { Character, Option } from './character/character';
 import { CharacterComponent } from './chargen/character/character.component';
-import { Stat, Experience, Statistic, Skill } from './utils/common';
 
 @Component({
     selector: 'app-root',
@@ -20,7 +19,7 @@ export class AppComponent {
   Start() {
     const hadChar:boolean = !!this.character;
     if(hadChar) 
-      console.log(this.char.vitals.characterName);
+      console.log(this.char.vitals?.characterName);
     this.character = new Character({ Option: Option.Create });
 
   }

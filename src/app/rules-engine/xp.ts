@@ -29,7 +29,7 @@ export function matches(ref: StatRef, stored: StatRef): boolean {
 
 /**
  * The XP a character has in each stat. Stats are told apart by the catalog's
- * key (stat id plus parameter values), so `Piloting/Mech` and `Piloting/Aerospace`
+ * key (stat id plus parameter values), so `Craft/Wood` and `Craft/Metal`
  * are separate entries.
  */
 export class XpLedger {

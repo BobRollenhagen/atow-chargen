@@ -6,7 +6,7 @@ import catalog from '../../rules/schema/catalog.schema.json';
 import defaults from '../../rules/schema/defaults.schema.json';
 import defs from '../../rules/schema/defs.schema.json';
 import fields from '../../rules/schema/fields.schema.json';
-import lifeEventModifiers from '../../rules/schema/life-event-modifiers.schema.json';
+import lifeEvents from '../../rules/schema/life-events.schema.json';
 import modules from '../../rules/schema/modules.schema.json';
 import schools from '../../rules/schema/schools.schema.json';
 import tags from '../../rules/schema/tags.schema.json';
@@ -17,7 +17,7 @@ import { testRulesFiles } from './testing/fixtures';
 
 const committed: Record<string, unknown> = {
   affiliations, archetypes, books, catalog, defaults, defs, fields,
-  'life-event-modifiers': lifeEventModifiers, modules, schools, tags
+  'life-events': lifeEvents, modules, schools, tags
 };
 
 /** Validators for each rule file, as an editor would apply the schemas. */
@@ -53,8 +53,9 @@ describe('rule file schemas', () => {
 
   describe('flag mistakes in', () => {
     const validate = validators(rulesSchemas(testRulesFiles));
-    const experience = (...entries: unknown[]) => problems(validate[RULE_FILES.defaults], { Experience: entries });
-    const requirement = (prereq: unknown) => problems(validate[RULE_FILES.defaults], { Experience: [], Prereq: prereq });
+    const { Vitals } = testRulesFiles.defaults;
+    const experience = (...entries: unknown[]) => problems(validate[RULE_FILES.defaults], { Experience: entries, Vitals });
+    const requirement = (prereq: unknown) => problems(validate[RULE_FILES.defaults], { Experience: [], Prereq: prereq, Vitals });
 
     it('nothing when the data is right', () => {
       expect(experience(

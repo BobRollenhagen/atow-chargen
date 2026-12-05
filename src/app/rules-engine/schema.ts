@@ -21,7 +21,7 @@ export const RULE_FILES: Record<keyof RulesFiles, string> = {
   catalog: 'catalog',
   defaults: 'defaults',
   fields: 'fields',
-  lifeEventModifiers: 'life-event-modifiers',
+  lifeEvents: 'life-events',
   modules: 'modules',
   schools: 'schools',
   tags: 'tags'
@@ -376,24 +376,65 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
     }, ['Tags']),
     [RULE_FILES.affiliations]: file('Affiliations', {
       Affiliations: array(shared('AffiliationEntity')),
-      Subaffiliations: array(shared('SubaffiliationEntity'))
-    }, ['Affiliations', 'Subaffiliations']),
+      Subaffiliations: array(shared('SubaffiliationEntity')),
+      Language: { ...closed({ Quantity: integer }, ['Quantity']), description: 'XP in one language the affiliation offers.' },
+      Change: { ...closed({ Citation: shared('Citation') }, ['Citation']), description: 'Where the rules for changing affiliation are.' }
+    }, ['Affiliations', 'Subaffiliations', 'Language', 'Change']),
     [RULE_FILES.modules]: file('Life modules', { Modules: array(shared('ModuleEntity')) }, ['Modules']),
     [RULE_FILES.fields]: file('Fields', { Fields: array(shared('FieldEntity')) }, ['Fields']),
     [RULE_FILES.schools]: file('Schools', {
-      Levels: labelledList(`^${SLUG}$`),
+      Citation: shared('Citation'),
+      FieldSkillXp: { ...integer, description: 'XP each skill of a field gives.' },
+      MaxFields: { type: 'integer', minimum: 1, description: 'The most fields one school can teach a character.' },
+      Levels: array(closed({
+        Id: { type: 'string', pattern: `^${SLUG}$` },
+        Label: text,
+        First: { type: 'boolean', description: 'The first field taken must be of this level.' },
+        Requires: { type: 'string', pattern: `^${SLUG}$`, description: 'A level of field that must be taken first.' }
+      }, ['Id', 'Label'])),
       Schools: array(shared('SchoolEntity'))
-    }, ['Levels', 'Schools']),
-    [RULE_FILES.defaults]: file('Experience every character starts with', {
+    }, ['Citation', 'FieldSkillXp', 'MaxFields', 'Levels', 'Schools']),
+    [RULE_FILES.defaults]: file('What every character starts with', {
       Citation: shared('Citation'),
       Experience: array(shared('Experience')),
-      Prereq: shared('Requirement')
-    }, ['Experience']),
-    [RULE_FILES.lifeEventModifiers]: file('Life event modifiers', {
-      Timeline: array(closed({
+      Prereq: shared('Requirement'),
+      Vitals: closed(Object.fromEntries([
+        'EarliestYear', 'LatestYear', 'MinimumAge', 'StartingYear', 'StartingAge', 'TargetExperience', 'MinimumTargetExperience'
+      ].map(key => [key, integer])), [
+        'EarliestYear', 'LatestYear', 'MinimumAge', 'StartingYear', 'StartingAge', 'TargetExperience', 'MinimumTargetExperience'
+      ])
+    }, ['Experience', 'Vitals']),
+    [RULE_FILES.lifeEvents]: file('Random life events', {
+      Citation: shared('Citation'),
+      Dice: { type: 'integer', minimum: 1, description: 'How many six-sided dice the roll adds up.' },
+      Outcomes: array(closed({
+        Roll: integer,
+        Label: text,
+        Experience: {
+          type: 'object', propertyNames: { pattern: '^[1-4]$' }, additionalProperties: integer,
+          description: 'XP to share out, by stage.'
+        },
+        Restricted: {
+          ...closed({ Fraction: { type: 'integer', minimum: 1 }, Kinds: array(shared('Kind'), { minItems: 1 }) }, ['Fraction', 'Kinds']),
+          description: 'At least 1/Fraction of the XP, rounded up, goes to stats of these kinds.'
+        }
+      }, ['Roll', 'Label', 'Experience']), { minItems: 1 }),
+      Modifiers: array(closed({
         From: year,
-        Rules: array(closed({ Label: text, Value: integer, When: shared('Requirement') }, ['Label', 'Value', 'When']))
+        Rules: array({
+          anyOf: [
+            closed({ Label: text, Value: integer, When: shared('Requirement') }, ['Label', 'Value', 'When']),
+            closed({
+              Label: text,
+              Value: integer,
+              PerXp: {
+                ...closed({ Minimum: integer, Over: integer, Step: { type: 'integer', minimum: 1 } }, ['Minimum', 'Over', 'Step']),
+                description: 'Value × ⌈(XP − Over) / Step⌉, from Minimum XP on, not counting life-event XP.'
+              }
+            }, ['Label', 'Value', 'PerXp'])
+          ]
+        })
       }, ['From', 'Rules']))
-    }, ['Timeline'])
+    }, ['Citation', 'Dice', 'Outcomes', 'Modifiers'])
   };
 }

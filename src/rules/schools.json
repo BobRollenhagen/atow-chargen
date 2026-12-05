@@ -1,5 +1,12 @@
 {
-  "Levels": [{"Id":"basic","Label":"Basic"},{"Id":"advanced","Label":"Advanced"},{"Id":"special","Label":"Special"}],
+  "Citation": {"Book":"book:a-time-of-war","Page":70},
+  "FieldSkillXp": 30,
+  "MaxFields": 3,
+  "Levels": [
+    {"Id":"basic","Label":"Basic","First":true},
+    {"Id":"advanced","Label":"Advanced"},
+    {"Id":"special","Label":"Special","Requires":"advanced"}
+  ],
   "Schools": [
     {
       "Id": "school:technical-college",
@@ -10,6 +17,7 @@
             "Label": "Technical College",
             "Cost": 600,
             "Tags": ["school-category:civilian"],
+            "Prereq": {"And":[{"Not":{"Tag":"school:technical-college"}},{"Not":{"Tag":"school-category:civilian"}}]},
             "Experience": [
               {"Stat":"attribute:dexterity","Quantity":100},
               {"Stat":"attribute:intelligence","Quantity":100},
@@ -58,6 +66,7 @@
             "Label": "Trade School",
             "Cost": 560,
             "Tags": ["school-category:civilian"],
+            "Prereq": {"And":[{"Not":{"Tag":"school:trade-school"}},{"Not":{"Tag":"school-category:civilian"}}]},
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {
@@ -109,7 +118,13 @@
             "Label": "University",
             "Cost": 710,
             "Tags": ["school-category:civilian"],
-            "Prereq": {"Stat":"attribute:intelligence","Op":">=","Level":4},
+            "Prereq": {
+              "And": [
+                {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Not":{"Tag":"school:university"}},
+                {"Not":{"Tag":"school-category:civilian"}}
+              ]
+            },
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":150},
               {"Stat":"attribute:willpower","Quantity":75},
@@ -247,7 +262,13 @@
             "Label": "Solaris Internship",
             "Cost": 700,
             "Tags": ["school-category:civilian"],
-            "Prereq": {"And":[{"Tag":"residence:solaris-vii"},{"Stat":"trait:connections","Op":">=","Level":2}]},
+            "Prereq": {
+              "And": [
+                {"And":[{"Tag":"residence:solaris-vii"},{"Stat":"trait:connections","Op":">=","Level":2}]},
+                {"Not":{"Tag":"school:solaris-internship"}},
+                {"Not":{"Tag":"school-category:civilian"}}
+              ]
+            },
             "Experience": [
               {"Stat":"attribute:charisma","Quantity":150},
               {"Stat":"attribute:edge","Quantity":50},
@@ -307,6 +328,9 @@
             "Label": "Police Academy",
             "Cost": 680,
             "Tags": ["school-category:intelligence-police"],
+            "Prereq": {
+              "And": [{"Not":{"Tag":"school:police-academy"}},{"Not":{"Tag":"school-category:intelligence-police"}}]
+            },
             "Experience": [
               {"Stat":"attribute:reflexes","Quantity":100},
               {"Stat":"attribute:willpower","Quantity":100},
@@ -361,9 +385,15 @@
             "Tags": ["school-category:intelligence-police"],
             "Prereq": {
               "And": [
-                {"Stat":"attribute:intelligence","Op":">=","Level":4},
-                {"Stat":"attribute:willpower","Op":">=","Level":5},
-                {"Stat":"trait:connections","Op":">=","Level":2}
+                {
+                  "And": [
+                    {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                    {"Stat":"attribute:willpower","Op":">=","Level":5},
+                    {"Stat":"trait:connections","Op":">=","Level":2}
+                  ]
+                },
+                {"Not":{"Tag":"school:intelligence-operative-training"}},
+                {"Not":{"Tag":"school-category:intelligence-police"}}
               ]
             },
             "Experience": [
@@ -419,6 +449,7 @@
             "Label": "Military Academy",
             "Cost": 830,
             "Tags": ["school-category:military","class:warrior"],
+            "Prereq": {"And":[{"Not":{"Tag":"school:military-academy"}},{"Not":{"Tag":"school-category:military"}}]},
             "Experience": [
               {
                 "Stat": "attribute:willpower",
@@ -500,6 +531,7 @@
             "Label": "Military Enlistment",
             "Cost": 720,
             "Tags": ["school-category:military","class:warrior"],
+            "Prereq": {"And":[{"Not":{"Tag":"school:military-enlistment"}},{"Not":{"Tag":"school-category:military"}}]},
             "Experience": [
               {"Stat":"attribute:strength","Quantity":125},
               {"Stat":"attribute:body","Quantity":125},
@@ -553,10 +585,16 @@
             "Cost": 570,
             "Tags": ["school-category:military","class:warrior"],
             "Prereq": {
-              "Or": [
-                {"Tag":"module-2:preparatory-school"},
-                {"Tag":"module-2:military-school"},
-                {"Stat":"trait:connections","Op":">=","Level":1}
+              "And": [
+                {
+                  "Or": [
+                    {"Tag":"module-2:preparatory-school"},
+                    {"Tag":"module-2:military-school"},
+                    {"Stat":"trait:connections","Op":">=","Level":1}
+                  ]
+                },
+                {"Not":{"Tag":"school:family-training"}},
+                {"Not":{"Tag":"school-category:military"}}
               ]
             },
             "Experience": [
@@ -617,16 +655,21 @@
             "Prereq": {
               "And": [
                 {
-                  "Or": [
-                    {"Tag":"school:police-academy"},
-                    {"Tag":"school:intelligence-operative-training"},
-                    {"Tag":"school:military-academy"},
-                    {"Tag":"school:military-enlistment"},
-                    {"Tag":"school:family-training"}
+                  "And": [
+                    {
+                      "Or": [
+                        {"Tag":"school:police-academy"},
+                        {"Tag":"school:intelligence-operative-training"},
+                        {"Tag":"school:military-academy"},
+                        {"Tag":"school:military-enlistment"},
+                        {"Tag":"school:family-training"}
+                      ]
+                    },
+                    {"Tag":"field-level:basic"},
+                    {"Tag":"field-level:advanced"}
                   ]
                 },
-                {"Tag":"field-level:basic"},
-                {"Tag":"field-level:advanced"}
+                {"Not":{"Tag":"school:officer-candidate-school"}}
               ]
             },
             "Experience": [
