@@ -384,7 +384,10 @@
               {
                 "Pick": {
                   "Count": 1,
-                  "Options": [{"Stat":"trait:exceptional-attribute"},{"Stat":"trait:natural-aptitude"}]
+                  "Options": [
+                    {"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Choose":true}}},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":{"Choose":true}}}
+                  ]
                 },
                 "Quantity": 90
               },
@@ -2188,7 +2191,12 @@
                 "Quantity": 30,
                 "If": {"Tag":"affiliation:capellan-confideration"}
               },
-              {"Stat":"skill:thrown-weapons","Quantity":45,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {
+                "Stat": "skill:thrown-weapons",
+                "Params": {"subskill":{"Choose":true}},
+                "Quantity": 45,
+                "If": {"Tag":"affiliation:capellan-confideration"}
+              },
               {"Stat":"attribute:intelligence","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
               {"Stat":"attribute:willpower","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
               {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
@@ -2332,7 +2340,12 @@
                 "Quantity": 30,
                 "If": {"Tag":"affiliation:capellan-confideration"}
               },
-              {"Stat":"skill:thrown-weapons","Quantity":45,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {
+                "Stat": "skill:thrown-weapons",
+                "Params": {"subskill":{"Choose":true}},
+                "Quantity": 45,
+                "If": {"Tag":"affiliation:capellan-confideration"}
+              },
               {"Stat":"attribute:intelligence","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
               {"Stat":"attribute:willpower","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
               {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
@@ -2408,9 +2421,11 @@
               "And": [
                 {"Stat":"trait:tds","Op":"<=","Level":0},
                 {
-                  "Or": [{"And":[{"Tag":"location:inner-sphere"},{"Stat":"trait:connections","Op":">=","Exp":150}]}]
-                },
-                {"Tag":"location:periphery"}
+                  "Or": [
+                    {"And":[{"Tag":"location:inner-sphere"},{"Stat":"trait:connections","Op":">=","Exp":150}]},
+                    {"Tag":"location:periphery"}
+                  ]
+                }
               ]
             },
             "Experience": [
@@ -2990,7 +3005,7 @@
                 "Prereq": {
                   "And": [
                     {"Tag":"location:clan"},
-                    {"Or":[{"Tag":"affiliation:clan-sea-fox"},{"Tag":"affiliation:sea-fox"}]},
+                    {"Tag":"affiliation:clan-sea-fox"},
                     {"Tag":"field:warrior-or-merchant-caste"},
                     {"Not":{"Stat":"trait:tds","Op":">","Level":0}}
                   ]
@@ -4894,7 +4909,12 @@
                     {"Tag":"affiliation:terran-hegemony"},
                     {
                       "And": [
-                        {"Stat":"trait:natural-aptitude","Op":">=","Level":1},
+                        {
+                          "Stat": "trait:natural-aptitude",
+                          "Params": {"skill":{"Choose":true}},
+                          "Op": ">=",
+                          "Level": 1
+                        },
                         {"Tag":"field:natural-aptitude-in-one-of-the-eligible-fields"}
                       ]
                     }

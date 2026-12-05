@@ -32,7 +32,6 @@
     {"Id":"affiliation:free-rasalhague","Label":"Free Rasalhague","Planned":true},
     {"Id":"affiliation:independent-mercenary","Label":"Independent/Mercenary","Planned":true},
     {"Id":"affiliation:minor-periphery","Label":"Minor Periphery","Planned":true},
-    {"Id":"affiliation:sea-fox","Label":"Sea Fox","Planned":true},
     {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
     {"Id":"affiliation:terran-hegemony","Label":"Terran Hegemony","Planned":true},
     {"Id":"affiliation:word-of-blake","Label":"Word of Blake","Planned":true},
