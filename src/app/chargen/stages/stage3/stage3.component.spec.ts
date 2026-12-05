@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
-import { provideTestRules, testRules } from '../../../rules-engine/testing/fixtures';
+import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
@@ -13,7 +13,7 @@ describe('Stage3Component', () => {
   let component: Stage3Component;
   let endingYear: BehaviorSubject<number>;
 
-  const [north] = testRules().affiliations(100);
+  const [north] = testRules().affiliations(year(100));
 
   const create = async (priorTags: TagId[] = [], ending = 200) => {
     endingYear = new BehaviorSubject(ending);

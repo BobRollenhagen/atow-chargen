@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../../app.module';
 import { Affiliation } from '../../../../rules-engine/rules';
-import { provideTestRules, testRules } from '../../../../rules-engine/testing/fixtures';
+import { provideTestRules, testRules, year } from '../../../../rules-engine/testing/fixtures';
 import { chooseText, one } from '../../../../testing/dom';
 import { AffComponent } from './aff.component';
 
@@ -15,7 +15,7 @@ describe('AffComponent', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
     fixture = TestBed.createComponent(AffComponent);
     component = fixture.componentInstance;
-    const affiliations = testRules().affiliations(100);
+    const affiliations = testRules().affiliations(year(100));
     const flexible: Affiliation = { ...affiliations[1], FlexibleExperience: { Quantity: 40, Options: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }] } };
     fixture.componentRef.setInput('affiliations', [affiliations[0], flexible]);
     changes = [];

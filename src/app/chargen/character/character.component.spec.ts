@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
-import { provideTestRules } from '../../rules-engine/testing/fixtures';
+import { provideTestRules, year } from '../../rules-engine/testing/fixtures';
 import { all, choose, chooseText, one, optionTexts, settle } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
@@ -86,9 +86,9 @@ describe('CharacterComponent', () => {
 
   it('suggests life-event modifiers from every stage’s tags', async () => {
     await finishStageZero();
-    expect(component.modifiersFor(80, component.stageOne!.affiliation)).toEqual([]);
+    expect(component.modifiersFor(year(80), component.stageOne!.affiliation)).toEqual([]);
     await chooseText(fixture, select(stage(0), '#bkg1'), 'Manor');
-    expect(component.modifiersFor(80, component.stageOne!.affiliation)).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
+    expect(component.modifiersFor(year(80), component.stageOne!.affiliation)).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
     expect(stage(0).querySelector('.modifier-list')?.textContent).toContain('Privileged upbringing (+1)');
   });
 

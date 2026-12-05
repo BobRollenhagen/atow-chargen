@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { Award } from '../../../rules-engine/experience';
-import { provideTestRules, testRules } from '../../../rules-engine/testing/fixtures';
+import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
@@ -15,7 +15,7 @@ describe('ModuleStageComponent', () => {
   let component: ModuleStageComponent;
   let completions: Award[][];
 
-  const [north, south] = testRules().affiliations(100);
+  const [north, south] = testRules().affiliations(year(100));
   const northCoast: AffiliationChoice = { affiliation: north, subaffiliation: north.Subaffiliations[0] };
 
   type Setup = { affiliation?: AffiliationChoice, priorTags?: TagId[], startingYear?: number, birthYear?: number };

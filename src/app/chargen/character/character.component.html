@@ -53,7 +53,7 @@
         [hidden]="!stageOne.isComplete"
         [affiliation]="stageOne.currentAffiliation"
         [priorTags]="tagsThrough(stageOne)"
-        [lifeEventModifiers]="modifiersFor(stageOne.affYear, stageOne.currentAffiliation)"
+        [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
         (selectionChanged)="resetRealLife()" />
       @if (stageTwo.isComplete) {
         <div class="real-life">
@@ -65,7 +65,7 @@
                 [birthYear]="vitals.yearOfBirth"
                 [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
-                [lifeEventModifiers]="modifiersFor(rl.previous.affYear, rl.previous.currentAffiliation)" />
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
             } @else {
               <app-module-stage #realLife
                 [stage]="4"
@@ -73,7 +73,7 @@
                 [birthYear]="vitals.yearOfBirth"
                 [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
-                [lifeEventModifiers]="modifiersFor(rl.previous.affYear, rl.previous.currentAffiliation)" />
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
             }
           }
           <span class="real-life-controls">

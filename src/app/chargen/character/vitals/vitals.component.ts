@@ -3,6 +3,7 @@ import { ReplaySubject } from 'rxjs';
 import { Character } from '../../../character/character';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
+import { Year } from '../../../rules-engine/year';
 
 @Component({
   selector: 'app-vitals',
@@ -19,8 +20,8 @@ export class VitalsComponent implements OnInit {
   @ViewChild('archtype') archtype!: ElementRef<HTMLSelectElement>;
   @Output() archtypeChanged = new EventEmitter<ArchetypeId>();
   @Output() characterChanged = new EventEmitter<Character>();
-  @Output() startingYearChanged = new ReplaySubject<number>(1);
-  @Output() birthYearChanged = new ReplaySubject<number>(1);
+  @Output() startingYearChanged = new ReplaySubject<Year>(1);
+  @Output() birthYearChanged = new ReplaySubject<Year>(1);
 
   readonly limits: Vitals;
   targetExperience: number;
@@ -36,26 +37,31 @@ export class VitalsComponent implements OnInit {
     this.targetExperience = this.limits.TargetExperience;
   }
 
-  get startingYear(): number {
-    return Math.max(this._startingYear, this.limits.EarliestYear + this.limits.MinimumAge);
+  /** The year play starts: late enough for a character of the minimum age, and within the setting's years. */
+  get startingYear(): Year {
+    return this.rules.clampYear(Math.max(this._startingYear, this.limits.EarliestYear + this.limits.MinimumAge));
   }
   set startingYear(value: number) {
-    if (value < 0) return;
-    this.startingAge += value - this.startingYear;
+    if (!Number.isFinite(value)) return;
+    const previous = this.startingYear;
     this._startingYear = value;
+    this.startingAge += this.startingYear - previous;
   }
 
+  /** At least the minimum age, and no older than the setting's earliest year allows. */
   get startingAge(): number {
-    return Math.max(this.limits.MinimumAge, this._startingAge);
+    return Math.min(Math.max(this.limits.MinimumAge, this._startingAge), this.startingYear - this.limits.EarliestYear);
   }
   set startingAge(value: number) {
+    if (!Number.isFinite(value)) return;
     this._startingAge = Math.max(value, this.limits.MinimumAge);
   }
 
-  get yearOfBirth(): number {
-    return this.startingYear - this.startingAge;
+  get yearOfBirth(): Year {
+    return this.rules.clampYear(this.startingYear - this.startingAge);
   }
   set yearOfBirth(value: number) {
+    if (!Number.isFinite(value)) return;
     this.startingAge = this.startingYear - Math.max(value, this.limits.EarliestYear);
   }
 
@@ -82,7 +88,7 @@ export class VitalsComponent implements OnInit {
     this.startingAge = this.startAge.nativeElement.valueAsNumber;
     this.startAge.nativeElement.valueAsNumber = this.startingAge;
     this.characterChanged.emit(this.character);
-    if (!isNaN(this.yearOfBirth)) this.birthYearChanged.next(this.yearOfBirth);
+    this.birthYearChanged.next(this.yearOfBirth);
     this.ref.detectChanges();
   }
 
@@ -90,7 +96,7 @@ export class VitalsComponent implements OnInit {
     this.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.startingYear;
     this.characterChanged.emit(this.character);
-    if (!isNaN(this.startingYear)) this.startingYearChanged.next(this.startingYear);
+    this.startingYearChanged.next(this.startingYear);
     this.ref.detectChanges();
   }
 
@@ -98,7 +104,7 @@ export class VitalsComponent implements OnInit {
     this.yearOfBirth = this.birthYear.nativeElement.valueAsNumber;
     this.birthYear.nativeElement.valueAsNumber = this.yearOfBirth;
     this.characterChanged.emit(this.character);
-    if (!isNaN(this.yearOfBirth)) this.birthYearChanged.next(this.yearOfBirth);
+    this.birthYearChanged.next(this.yearOfBirth);
     this.ref.detectChanges();
   }
 

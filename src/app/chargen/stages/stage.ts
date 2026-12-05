@@ -6,6 +6,7 @@ import { SuggestedModifier } from '../../rules-engine/life-events';
 import { Citation, Experience, Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
+import { Year } from '../../rules-engine/year';
 import { AffiliationChoice, affiliationBindings, affiliationTags } from './affiliation-choice';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
@@ -26,12 +27,13 @@ export abstract class StageComponent {
   @Input({ required: true }) affiliation!: AffiliationChoice;
   /** Tags the character's earlier stages granted, besides its affiliation's. */
   @Input() priorTags: readonly TagId[] = [];
-  @Input() birthYear = 0;
+  @Input({ required: true }) birthYear!: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
   @Output() affiliationChanged = new EventEmitter<AffiliationChoice>();
-  @Output() affYearChanged = new ReplaySubject<number>(1);
+  /** The year the stage ends, as the next stage's start; undefined if it ends outside the setting's years. */
+  @Output() affYearChanged = new ReplaySubject<Year | undefined>(1);
 
   @ViewChild('newaff') newaff?: NewaffComponent;
   @ViewChild('rle') rle?: RandomLifeEventComponent;
@@ -39,12 +41,12 @@ export abstract class StageComponent {
   changeAffState: 'on' | 'off' = 'off';
   hasHideButton = false;
   visible = true;
-  currentStartingYear = NaN;
+  currentStartingYear?: Year;
 
   constructor(protected readonly rules: RulesService, protected readonly ref: ChangeDetectorRef) {}
 
-  /** The year the stage ends, when a change of affiliation would happen. */
-  abstract get affYear(): number;
+  /** The year the stage ends, when a change of affiliation would happen; undefined until it has a start year. */
+  abstract get affYear(): number | undefined;
   /** Whether everything the stage asks for, besides the life event and affiliation change, is chosen. */
   protected abstract get selectionComplete(): boolean;
   /** XP from what the stage asks for, besides the life event. */
@@ -58,6 +60,12 @@ export abstract class StageComponent {
 
   get stageEndYear(): number | undefined {
     return this.hasSelection ? this.affYear : undefined;
+  }
+
+  /** The year the stage ends, if it falls within the setting's years: where the next stage starts. */
+  get changeYear(): Year | undefined {
+    const year = this.affYear;
+    return year === undefined ? undefined : this.rules.year(year);
   }
 
   get stageCompletionAge(): number | undefined {
@@ -140,7 +148,7 @@ export abstract class StageComponent {
     this.ref.detectChanges();
     if (this.isComplete) {
       this.complete.emit(this.experience);
-      this.affYearChanged.next(this.affYear);
+      this.affYearChanged.next(this.changeYear);
       this.hasHideButton = true;
     } else {
       this.hasHideButton = false;
@@ -161,6 +169,6 @@ export abstract class StageComponent {
   }
 
   protected yearChanged(): void {
-    this.affYearChanged.next(this.affYear);
+    this.affYearChanged.next(this.changeYear);
   }
 }

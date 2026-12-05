@@ -87,7 +87,7 @@
       For affiliation change rules {{ affChangeCitation | citation }}
     </p>
     @if (changeAffState === 'on') {
-      <app-newaff #newaff [excludedAffiliations]="excludedAffiliations" [currentYear]="affYear"
+      <app-newaff #newaff [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
         (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
     }
   }

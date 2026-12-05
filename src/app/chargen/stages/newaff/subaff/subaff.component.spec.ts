@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../../app.module';
-import { provideTestRules, testRules } from '../../../../rules-engine/testing/fixtures';
+import { provideTestRules, testRules, year } from '../../../../rules-engine/testing/fixtures';
 import { chooseText, one } from '../../../../testing/dom';
 import { SubaffComponent } from './subaff.component';
 
@@ -23,7 +23,7 @@ describe('SubaffComponent', () => {
   });
 
   it('gives the chosen subaffiliation’s experience', async () => {
-    fixture.componentRef.setInput('subaffiliations', testRules().affiliations(100)[0].Subaffiliations);
+    fixture.componentRef.setInput('subaffiliations', testRules().affiliations(year(100))[0].Subaffiliations);
     fixture.componentRef.setInput('bindings', { home: 'north' });
     fixture.detectChanges();
     expect(component.isComplete).toBe(false);

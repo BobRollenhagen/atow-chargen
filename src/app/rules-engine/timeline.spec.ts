@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { TimelineEvent } from './rules-data';
 import { at, checkTimeline } from './timeline';
+import { Year, toYear } from './year';
+
+const year = (value: number): Year => toYear(value, { earliest: 0, latest: 9999 }) ?? fail(value);
+const fail = (value: number): never => { throw new Error(`${value} is not a year`); };
 
 type Info = { Label: string, Cost: number, Note?: string };
 const events: TimelineEvent<Info>[] = [
@@ -12,16 +16,16 @@ const events: TimelineEvent<Info>[] = [
 
 describe('timeline', () => {
   it('folds events up to a year', () => {
-    expect(at(events, 2399)).toBeUndefined();
-    expect(at(events, 2450)).toEqual({ Label: 'Thing', Cost: 100, Note: 'first' });
-    expect(at(events, 2550)).toEqual({ Label: 'Thing', Cost: 150 });
-    expect(at(events, 2650)).toBeUndefined();
-    expect(at(events, 2800)).toEqual({ Label: 'Thing Again', Cost: 90 });
+    expect(at(events, year(2399))).toBeUndefined();
+    expect(at(events, year(2450))).toEqual({ Label: 'Thing', Cost: 100, Note: 'first' });
+    expect(at(events, year(2550))).toEqual({ Label: 'Thing', Cost: 150 });
+    expect(at(events, year(2650))).toBeUndefined();
+    expect(at(events, year(2800))).toEqual({ Label: 'Thing Again', Cost: 90 });
   });
 
   it('leaves earlier states unchanged', () => {
-    at(events, 2550);
-    expect(at(events, 2450)).toEqual({ Label: 'Thing', Cost: 100, Note: 'first' });
+    at(events, year(2550));
+    expect(at(events, year(2450))).toEqual({ Label: 'Thing', Cost: 100, Note: 'first' });
   });
 
   it('accepts a well-formed timeline', () => {

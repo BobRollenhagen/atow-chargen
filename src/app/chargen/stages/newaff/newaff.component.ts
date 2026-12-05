@@ -4,6 +4,7 @@ import { Requirement } from '../../../rules-engine/rules-data';
 import { Affiliation } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
+import { Year } from '../../../rules-engine/year';
 import { AffiliationChoice, affiliationBindings } from '../affiliation-choice';
 import { AffComponent } from './aff/aff.component';
 import { SubaffComponent } from './subaff/subaff.component';
@@ -19,7 +20,8 @@ import { SubaffComponent } from './subaff/subaff.component';
 export class NewaffComponent {
   /** Affiliations not to offer, such as the one the character is leaving. */
   @Input() excludedAffiliations: readonly TagId[] = [];
-  @Input({ required: true }) currentYear!: number;
+  /** The year the choice is made in; nothing is offered without one. */
+  @Input({ required: true }) currentYear!: Year | undefined;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -33,11 +35,12 @@ export class NewaffComponent {
   constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
 
   get affiliations(): Affiliation[] {
-    const key = JSON.stringify([this.currentYear, this.excludedAffiliations]);
+    const year = this.currentYear;
+    const key = JSON.stringify([year, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
       this.cache = {
         key,
-        affiliations: this.rules.affiliations(this.currentYear)
+        affiliations: year === undefined ? [] : this.rules.affiliations(year)
           .filter(affiliation => !this.excludedAffiliations.includes(affiliation.Id))
       };
     }

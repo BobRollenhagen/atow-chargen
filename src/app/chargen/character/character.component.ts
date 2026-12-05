@@ -11,6 +11,7 @@ import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
 import { AffiliationChoice, affiliationTags } from '../stages/affiliation-choice';
 import { ModuleStageComponent } from '../stages/module-stage/module-stage.component';
+import { Year } from '../../rules-engine/year';
 import { StageComponent } from '../stages/stage';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
@@ -156,8 +157,8 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   /** The life-event roll modifiers for a stage starting in a year with an affiliation. */
-  modifiersFor(year: number, affiliation: AffiliationChoice | undefined): SuggestedModifier[] {
-    if (!Number.isFinite(year)) return [];
+  modifiersFor(year: Year | undefined, affiliation: AffiliationChoice | undefined): SuggestedModifier[] {
+    if (year === undefined) return [];
     const context: EvaluationContext = {
       registry: this.rules.tags,
       tags: [...this.grantedTags, ...affiliationTags(affiliation)],
@@ -197,7 +198,8 @@ export class CharacterComponent implements AfterViewInit {
   get canAddRealLifeStage(): boolean {
     const previous = this.latestStage;
     const startingYear = this.vitals?.startingYear;
-    return !!previous && (startingYear === undefined || previous.affYear < startingYear);
+    const end = previous?.affYear;
+    return end !== undefined && (startingYear === undefined || end < startingYear);
   }
 
   /** Whether the latest real-life stage still has choices to make. */

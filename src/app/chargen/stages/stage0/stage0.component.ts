@@ -4,6 +4,7 @@ import { Award } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { resolveBindings } from '../../../rules-engine/xp';
+import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
 import { AffiliationChoice, affiliationTags } from '../affiliation-choice';
 import { NewaffComponent } from '../newaff/newaff.component';
@@ -18,7 +19,7 @@ import { DefaultExpComponent } from './default-exp/default-exp.component';
   standalone: false
 })
 export class Stage0Component {
-  @Input({ required: true }) startingYear!: number;
+  @Input({ required: true }) startingYear!: Year;
   /** Not a requirement yet; it will drive suggestions. */
   @Input() archtype?: ArchetypeId;
 

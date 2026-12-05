@@ -69,7 +69,7 @@
     @if (changeAffState === 'on') {
       <app-newaff #newaff
         [excludedAffiliations]="excludedAffiliations"
-        [currentYear]="affYear"
+        [currentYear]="changeYear"
         (changed)="checkForComplete()"
         (complete)="onNewaffComplete()"
         (affiliationChanged)="checkForComplete()" />

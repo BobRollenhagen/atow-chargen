@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
-import { testWorld } from './testing/fixtures';
+import { testWorld, year } from './testing/fixtures';
 import { validateRules } from './validate';
 
 describe('bundled rule data', () => {
@@ -12,9 +12,9 @@ describe('bundled rule data', () => {
   });
 
   it('resolves entities for a year', () => {
-    expect(rules.affiliations(3050).length).toBeGreaterThan(0);
-    expect(rules.modules(3050, 1).length).toBeGreaterThan(0);
-    expect(rules.schools(3050).every(school => school.Levels.length > 0)).toBe(true);
+    expect(rules.affiliations(year(3050, bundledRules)).length).toBeGreaterThan(0);
+    expect(rules.modules(year(3050, bundledRules), 1).length).toBeGreaterThan(0);
+    expect(rules.schools(year(3050, bundledRules)).every(school => school.Levels.length > 0)).toBe(true);
   });
 });
 

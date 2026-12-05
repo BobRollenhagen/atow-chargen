@@ -6,6 +6,7 @@ import { Citation, Experience, Requirement, SchoolLevelDefinition } from '../../
 import { Field, School, SchoolLevelView } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
+import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
 
@@ -20,8 +21,9 @@ export type FieldSelection = { level: string, fieldId?: TagId };
   standalone: false
 })
 export class Stage3Component extends StageComponent implements OnInit, OnDestroy {
-  @Input({ required: true }) startingYear!: Observable<number>;
-  @Input({ required: true }) endingYear!: Observable<number>;
+  @Input({ required: true }) startingYear!: Observable<Year | undefined>;
+  /** The character's starting year, which the school must finish by. */
+  @Input({ required: true }) endingYear!: Observable<Year>;
 
   @ViewChild('exp') exp?: ExpComponent;
   @ViewChildren('fieldExp') fieldExps?: QueryList<ExpComponent>;
@@ -29,7 +31,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   readonly stage = 3;
   currentSchoolId?: TagId;
   fieldSelections: FieldSelection[] = [];
-  currentEndingYear = Infinity;
+  currentEndingYear?: Year;
   private subscriptions: Subscription[] = [];
   private cache?: { key: string, schools: School[] };
   private shownCache = new Map<string, Experience[]>();
@@ -48,10 +50,11 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
 
   /** The schools the character can attend now. */
   get schools(): School[] {
-    if (!Number.isFinite(this.currentStartingYear)) return [];
-    const key = JSON.stringify([this.currentStartingYear, this.context.tags, this.bindings]);
+    const year = this.currentStartingYear;
+    if (year === undefined) return [];
+    const key = JSON.stringify([year, this.context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      this.cache = { key, schools: this.available(this.rules.schools(this.currentStartingYear)) };
+      this.cache = { key, schools: this.available(this.rules.schools(year)) };
     }
     return this.cache.schools;
   }
@@ -113,7 +116,8 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
     return this.level(levelId)?.Duration ?? 0;
   }
 
-  get affYear(): number {
+  get affYear(): number | undefined {
+    if (this.currentStartingYear === undefined) return undefined;
     return this.currentStartingYear + this.fieldSelections.reduce((years, selection) => years + this.fieldDuration(selection.level), 0);
   }
 
@@ -121,7 +125,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   tooLong(school: School): boolean {
     const first = this.firstLevel;
     const duration = school.Levels.find(level => level.Id === first?.Id)?.Duration ?? 0;
-    return this.currentStartingYear + duration > this.currentEndingYear;
+    return this.currentStartingYear !== undefined && !this.fits(this.currentStartingYear + duration);
   }
 
   get schoolReq(): Requirement | undefined {
@@ -154,12 +158,17 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   }
 
   fieldExceedsEndingYear(): boolean {
-    return this.affYear > this.currentEndingYear;
+    return this.affYear !== undefined && !this.fits(this.affYear);
+  }
+
+  /** Whether a year is no later than the character's starting year. */
+  private fits(year: number | undefined): boolean {
+    return year !== undefined && (this.currentEndingYear === undefined || year <= this.currentEndingYear);
   }
 
   get selectedFieldsComplete(): boolean {
     const experiences = this.fieldExps?.toArray() ?? [];
-    return this.affYear <= this.currentEndingYear &&
+    return this.fits(this.affYear) &&
       this.fieldSelections.length > 0 &&
       this.fieldSelections[0].level === this.firstLevel?.Id &&
       this.fieldSelections.every(selection => !!this.selectedField(selection)) &&
@@ -177,7 +186,8 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   }
 
   canAddField(levelId: string): boolean {
-    return this.canOfferField(levelId) && this.affYear + this.fieldDuration(levelId) <= this.currentEndingYear;
+    const affYear = this.affYear;
+    return this.canOfferField(levelId) && affYear !== undefined && this.fits(affYear + this.fieldDuration(levelId));
   }
 
   addField(levelId: string): void {

@@ -3,6 +3,7 @@ import { CatalogData } from '../catalog';
 import { RulesFiles } from '../rules-data';
 import { Rules } from '../rules';
 import { RulesService } from '../rules.service';
+import { Year, toYear } from '../year';
 
 /** A small, setting-free catalog for specs. */
 export const testCatalog: CatalogData = {
@@ -252,4 +253,12 @@ export function testRules(files: RulesFiles = testWorld): RulesService {
 /** Provides the test setting in place of the bundled rules. */
 export function provideTestRules(files: RulesFiles = testWorld): Provider {
   return { provide: RulesService, useFactory: () => testRules(files) };
+}
+
+/** A year in a setting's range, for specs; throws if the value isn't one. */
+export function year(value: number, files: RulesFiles = testWorld): Year {
+  const { EarliestYear, LatestYear } = files.defaults.Vitals;
+  const result = toYear(value, { earliest: EarliestYear, latest: LatestYear });
+  if (result === undefined) throw new Error(`${value} is outside the test setting's years`);
+  return result;
 }

@@ -5,6 +5,7 @@ import {
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
 import { at, eventInfo } from './timeline';
+import { Year, YearRange, clampYear, toYear } from './year';
 
 /* What the rest of the app sees: an entity as it stands in one year, with its id. */
 
@@ -24,7 +25,7 @@ export type Field = FieldInfo & { Id: TagId };
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
 export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[] };
 
-function present<T extends object>(entity: TimelineEntity<T>, year: number): (T & { Id: TagId }) | undefined {
+function present<T extends object>(entity: TimelineEntity<T>, year: Year): (T & { Id: TagId }) | undefined {
   const info = at(entity.Timeline, year);
   return info && { ...info, Id: entity.Id };
 }
@@ -68,6 +69,21 @@ export class Rules {
     return this.files.defaults.Vitals;
   }
 
+  /** The years the setting covers. */
+  get years(): YearRange {
+    return { earliest: this.vitals.EarliestYear, latest: this.vitals.LatestYear };
+  }
+
+  /** The value as a Year, or undefined if it falls outside the setting's years. */
+  year(value: number): Year | undefined {
+    return toYear(value, this.years);
+  }
+
+  /** The nearest year the setting covers. */
+  clampYear(value: number): Year {
+    return clampYear(value, this.years);
+  }
+
   /** Where the rules for changing affiliation are. */
   get affiliationChangeCitation(): Citation {
     return this.files.affiliations.Change.Citation;
@@ -100,7 +116,7 @@ export class Rules {
     return this.archetypeIds.find(known => known === id);
   }
 
-  affiliations(year: number): Affiliation[] {
+  affiliations(year: Year): Affiliation[] {
     return this.files.affiliations.Affiliations.flatMap(entity => {
       const affiliation = present(entity, year);
       if (!affiliation) return [];
@@ -115,7 +131,7 @@ export class Rules {
   }
 
   /** The modules of a stage in a year, including those another stage offers here under a condition. */
-  modules(year: number, stage: number): Module[] {
+  modules(year: Year, stage: number): Module[] {
     return this.files.modules.Modules.flatMap(entity => {
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
@@ -132,7 +148,7 @@ export class Rules {
     });
   }
 
-  private module(entity: ModuleEntity, year: number): Module | undefined {
+  private module(entity: ModuleEntity, year: Year): Module | undefined {
     const info = present(entity, year);
     if (!info) return undefined;
     const options = (entity.Options ?? []).flatMap(option => {
@@ -142,12 +158,12 @@ export class Rules {
     return { ...info, Stage: entity.Stage, Options: options };
   }
 
-  fields(year: number): Field[] {
+  fields(year: Year): Field[] {
     return this.files.fields.Fields.flatMap(entity => present(entity, year) ?? []);
   }
 
   /** Schools in a year, each level listing the fields as they stand that year. */
-  schools(year: number): School[] {
+  schools(year: Year): School[] {
     const fields = new Map(this.fields(year).map(field => [field.Id, field]));
     return this.files.schools.Schools.flatMap(entity => {
       const school = present(entity, year);
@@ -167,7 +183,7 @@ export class Rules {
   }
 
   /** The life-event modifier rules in force in a year. */
-  lifeEventModifiers(year: number): LifeEventModifierRule[] {
+  lifeEventModifiers(year: Year): LifeEventModifierRule[] {
     return this.files.lifeEvents.Modifiers.filter(entry => entry.From <= year).pop()?.Rules ?? [];
   }
 }

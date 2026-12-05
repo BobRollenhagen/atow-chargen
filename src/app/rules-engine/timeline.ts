@@ -1,10 +1,11 @@
 import { TimelineChange, TimelineEvent } from './rules-data';
+import { Year } from './year';
 
 /**
  * An entity as it stands in a given year: its events up to that year, applied
  * in order. Undefined before its first `Add` and while removed.
  */
-export function at<T extends object>(events: readonly TimelineEvent<T>[], year: number): T | undefined {
+export function at<T extends object>(events: readonly TimelineEvent<T>[], year: Year): T | undefined {
   let state: T | undefined = undefined;
   for (const event of events) {
     if (event.From > year) break;

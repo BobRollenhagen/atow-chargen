@@ -6,6 +6,7 @@ import { Experience, Requirement } from '../../../rules-engine/rules-data';
 import { Module, ModuleOption } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
+import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
 
@@ -25,7 +26,7 @@ const TITLES: Record<number, { title: string, prompt: string }> = {
 })
 export class ModuleStageComponent extends StageComponent implements OnInit, OnDestroy {
   @Input({ required: true }) stage!: number;
-  @Input({ required: true }) startingYear!: Observable<number>;
+  @Input({ required: true }) startingYear!: Observable<Year | undefined>;
   /** Emits when the player picks another module, since later stages may no longer fit. */
   @Output() selectionChanged = new EventEmitter<void>();
 
@@ -52,11 +53,12 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   /** The modules the character can take in this stage now. */
   get modules(): Module[] {
-    if (!Number.isFinite(this.currentStartingYear)) return [];
+    const year = this.currentStartingYear;
+    if (year === undefined) return [];
     const context = this.context;
-    const key = JSON.stringify([this.currentStartingYear, context.tags, this.bindings]);
+    const key = JSON.stringify([year, context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      const modules = this.rules.modules(this.currentStartingYear, this.stage)
+      const modules = this.rules.modules(year, this.stage)
         .filter(module => !module.OfferedWhen || evaluate(module.OfferedWhen, context) === true);
       this.cache = { key, modules: this.available(modules) };
     }
@@ -79,9 +81,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return !!this.currentModule;
   }
 
-  get affYear(): number {
+  get affYear(): number | undefined {
     const module = this.currentModule;
     if (module?.UntilAge !== undefined) return this.birthYear + module.UntilAge;
+    if (this.currentStartingYear === undefined) return undefined;
     return this.currentStartingYear + (module?.Duration ?? 0) + (this.currentOption?.DurationModifier ?? 0);
   }
 

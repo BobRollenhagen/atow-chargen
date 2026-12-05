@@ -21,11 +21,11 @@ const rules = new Rules(bundledRules);
 const files = bundledRules;
 const namespace = (tag: TagId) => tag.split(':')[0];
 
-/** Every year in which some entity changes: checking those covers every state the data can be in. */
+/** Every year a character can be in when some entity changes: checking those covers every state the data can be in. */
 const years = [...new Set([
   ...files.affiliations.Affiliations, ...files.affiliations.Subaffiliations, ...files.modules.Modules,
   ...files.modules.Modules.flatMap(module => module.Options ?? []), ...files.fields.Fields, ...files.schools.Schools
-].flatMap(entity => entity.Timeline.map(event => event.From)))].sort((a, b) => a - b);
+].flatMap(entity => entity.Timeline.flatMap(event => rules.year(event.From) ?? [])))].sort((a, b) => a - b);
 
 /** The tags each affiliation and subaffiliation a character can start with grants. */
 const origins = (() => {
