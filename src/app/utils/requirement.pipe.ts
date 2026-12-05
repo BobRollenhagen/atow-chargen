@@ -1,8 +1,9 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Optional, Pipe, PipeTransform } from '@angular/core';
 import { EducationType } from '../education/education';
 import { Requirement } from './common';
 import { requirementGroupLabel } from './reqs/requirements';
 import { StatPipe } from './stat.pipe';
+import { TagRegistryService } from './tags/tag-registry.service';
 
 @Pipe({
   name: 'requirement',
@@ -10,6 +11,8 @@ import { StatPipe } from './stat.pipe';
 })
 export class ReqPipe implements PipeTransform {
   private readonly statPipe = new StatPipe();
+
+  constructor(@Optional() private readonly tags?: TagRegistryService) {}
 
   transform(requirement: Requirement, part?: 'label' | 'operator'): string {
     if (part) {
@@ -39,6 +42,10 @@ export class ReqPipe implements PipeTransform {
       const outcome = requirement.Then.map(value => this.transform(value)).join(' and ');
       const alternative = requirement.Else?.map(value => this.transform(value)).join(' and ');
       return `If ${condition}, then ${outcome}${alternative ? `; otherwise ${alternative}` : ''}`;
+    }
+    if ('Tag' in requirement) {
+      const label = this.tags?.registry.label(requirement.Tag) ?? requirement.Tag;
+      return requirement.Count && requirement.Count > 1 ? `${label} (${requirement.Count})` : label;
     }
     if ('Stage' in requirement) return `Stage ${requirement.Stage}: ${requirement.Name}`;
     if ('Field' in requirement) {

@@ -1,3 +1,4 @@
+import { TagId } from './tags/tags';
 import { EducationType } from "../education/education";
 
 export function EnumMap(values: object): number[] {
@@ -419,6 +420,7 @@ type RequirementNode
     | (Record<'Affiliation', string>)
     | (Record<'Subaffiliation', string>)
     | (Record<'Residence', string>)
+    | (Record<'Tag', TagId> & Partial<Record<'Count', number>>)
     | (Record<'Or', RequirementChild[]> & Partial<Record<'Count', number>>)
     | Record<'And', RequirementChild[]>
     | (Record<'If', RequirementNode[]> & Record<'Then', RequirementNode[]> & Partial<Record<'Else', RequirementNode[]>>)
