@@ -731,73 +731,6 @@ None.
 
 ---
 ---
-### Free Worlds League
-
-* **Module Cost:** 150 XP
-
-#### Languages
-
-| Type | Languages |
-| --- | --- |
-| **Primary** | - English |
-| **Secondary** | - Greek<br>- Hindi<br>- Italian<br>- Mandarin<br>- Mongolian<br>- Romanian<br>- Slovak<br>- Spanish<br>- Urdu |
-
-#### Fixed XPs
-
-| Category | Details |
-| --- | --- |
-| **Skills** | - Language/Any Secondary (+15 XP)<br>- Arts/Any (+10 XP) |
-
-#### Sub-Affiliations
-
-##### Marik Commonwealth
-
-| Category | Details |
-| --- | --- |
-| **Traits** | - Wealth (+100 XP)<br>- Equipped (+100 XP)<br>- Reputation (-100 XP) |
-| **Skills** | - Appraisal (+5 XP)<br>- Negotiation (+10 XP)<br>- Protocol/Free Worlds (+10 XP) |
-
-##### Principality of Regulus
-
-| Category | Details |
-| --- | --- |
-| **Attributes** | - WIL (+75 XP) |
-| **Traits** | - Gregarious (+75 XP)<br>- Compulsion/Atrean Opponent (-50 XP)<br>- Reputation (-50 XP) |
-| **Skills** | - Interest/Regulus History (+20 XP)<br>- Negotiation (+25 XP)<br>- Perception (+15 XP)<br>- Protocol/Free Worlds (+15 XP) |
-
-##### Duchy of Oriente
-
-| Category | Details |
-| --- | --- |
-| **Traits** | - Reputation (+100 XP) |
-| **Skills** | - Appraisal (+5 XP)<br>- Negotiation (+15 XP)<br>- Technician/Any (+5 XP) |
-
-##### Duchy of Andurien
-
-| Category | Details |
-| --- | --- |
-| **Attributes** | - WIL (+50 XP) |
-| **Traits** | - Combat Sense (+125 XP)<br>- Compulsion/Hatred of House Liao (-100 XP)<br>- Compulsion/Atrean Opponent (-50 XP)<br>- Reputation (-30 XP) |
-| **Skills** | - Negotiation (+15 XP)<br>- Perception (+10 XP)<br>- Protocol/Free Worlds (+15 XP) |
-
-##### Other FWL Worlds
-
-| Category | Details |
-| --- | --- |
-| **Traits** | - Any one (+35 XP) |
-| **Skills** | - Appraisal (+15 XP)<br>- Language/Any (+20 XP)<br>- Protocol/Free Worlds (+10 XP)<br>- Arts/Any (+10 XP) |
-| **Bonus** | - +25 XP to any one Attribute, Trait, or Language Skill |
-
-### Flexible XPs
-
-None.
-
-### Notes
-
-- Characters who possess an *Implant/Prosthetic* Trait also receive *Reputation (-100 XP)*.
-
----
----
 ### Free Rasalhague Republic
 
 * **Module Cost:** 100 XP
@@ -980,7 +913,7 @@ None.
 | --- | --- |
 | **Secondary Languages** | - French<br>- Japanese |
 | **Attributes** | - EDG (+75 XP) |
-| **Traits** | - Equipped (-55 XP)<br>- Tolerance (+125 XP)<br>- Wealth (-75 XP) |
+| **Traits** | - Equipped (-55 XP)<br>- G-Tolerance (+125 XP)<br>- Wealth (-75 XP) |
 | **Skills** | - Streetwise/Outworlds (+10 XP)<br>- Survival/Any (+10 XP)<br>- Choose one:<br>&emsp;- Martial Arts<br>&emsp;- MedTech<br>&emsp;- Small Arms<br>(+15 XP) |
 
 ##### Taurian Concordat
