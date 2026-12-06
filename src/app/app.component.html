@@ -1,17 +1,25 @@
 <div class="underconstruction">
-  @if (!character) {
-    <div>
-      <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="Start()" />
-    </div>
-  }
+  <div>
+    <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="Start()" />
+  </div>
   @if (character) {
     <div>
       <label for="savchar">Save</label><input type="button" value="..." id="savchar" name="savchar" (click)="Save()" />
     </div>
   }
   <div>
-    <label for="oldchar">Load</label><input type="file" id="oldchar" name="oldchar" (change)="Load($event)" />
+    <label for="oldchar">Load</label><input type="file" accept=".json,application/json" id="oldchar" name="oldchar" (change)="Load($event)" />
   </div>
+  @if (loadProblems.length) {
+    <div class="load-problems" role="alert">
+      <p>Some of {{ loadedFile ?? 'the file' }} couldn’t be loaded:</p>
+      <ul>
+        @for (problem of loadProblems; track $index) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    </div>
+  }
 </div>
 
 @if (character) {

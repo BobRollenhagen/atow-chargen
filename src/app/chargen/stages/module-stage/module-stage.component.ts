@@ -9,6 +9,7 @@ import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
+import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
 
 /** A stage made of one life module, and one of its options if it has any: stages 1, 2 and 4. */
 @Component({
@@ -119,6 +120,40 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const module = this.currentModule;
     if (!module) return [];
     return [module.Id, ...(module.Tags ?? []), ...(this.currentOption?.Tags ?? []), `stage:${this.stage}`];
+  }
+
+  snapshot(): SavedModuleStage {
+    const optionExperience = this.currentOption ? this.optionalexp?.snapshot() : undefined;
+    return {
+      stage: this.stage === 1 || this.stage === 2 ? this.stage : 4,
+      ...(this.currentModule ? { module: this.currentModule.Id } : {}),
+      ...(this.currentOption ? { option: this.currentOption.Id } : {}),
+      experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
+      ...(optionExperience ? { optionExperience } : {}),
+      ...this.snapshotCommon()
+    };
+  }
+
+  /** Chooses the saved module and option again, if they are still offered, then their experience and the life event. */
+  restore(saved: SavedStage, report: Report): void {
+    if (saved.stage === 3 || !saved.module) return;
+    if (!this.modules.some(module => module.Id === saved.module)) {
+      report(`the background '${saved.module}' isn't offered`);
+      return;
+    }
+    this.currentModuleId = saved.module;
+    this.moduleChanged();
+    this.exp?.restore(saved.experience, report);
+    if (saved.option) {
+      if (this.currentOptions.some(option => option.Id === saved.option)) {
+        this.currentOptionId = saved.option;
+        this.optionChanged();
+        if (saved.optionExperience) this.optionalexp?.restore(saved.optionExperience, report);
+      } else {
+        report(`the option '${saved.option}' isn't offered`);
+      }
+    }
+    this.restoreCommon(saved, report);
   }
 
   ngOnInit(): void {

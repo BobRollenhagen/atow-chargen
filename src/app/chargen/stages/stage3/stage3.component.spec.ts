@@ -103,4 +103,29 @@ describe('Stage3Component', () => {
     const academy = [...one<HTMLSelectElement>(fixture, '#bkg3').options].find(option => option.textContent?.trim() === 'Academy');
     expect(academy?.disabled).toBe(true);
   });
+
+  it('saves the school and its fields and restores them in order', async () => {
+    await create();
+    await chooseText(fixture, '#bkg3', 'Academy');
+    await chooseText(fixture, '#field-0', 'Woodwork');
+    button('Add Advanced Field')!.click();
+    await settle(fixture);
+    await chooseText(fixture, '#field-1', 'Smithing');
+    one<HTMLInputElement>(fixture, '#accept').click();
+    await settle(fixture);
+    const saved = component.snapshot();
+    const experience = component.experience;
+    expect(saved).toMatchObject({ stage: 3, school: 'school:academy', fields: [
+      { level: 'basic', field: 'field:woodwork' }, { level: 'advanced', field: 'field:smithing' }
+    ] });
+
+    await create();
+    const problems: string[] = [];
+    component.restore(saved, problem => problems.push(problem));
+    await settle(fixture);
+    expect(problems).toEqual([]);
+    expect(component.snapshot()).toEqual(saved);
+    expect(component.experience).toEqual(experience);
+    expect(component.isComplete).toBe(true);
+  });
 });
