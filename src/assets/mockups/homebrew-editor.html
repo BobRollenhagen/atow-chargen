@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: homebrew editor</title>
+<!--
+  A clickable mockup of a homebrew rules editor, for discussion #33. Every
+  name and number in it is invented; nothing here reads the app's rules or
+  changes anything. The app's own code never names factions or modules.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F6F5F2; color: #1F2328; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  a { color: #9A3412; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .banner { background: #9A3412; color: #FFFFFF; padding: 8px 20px; font-size: 14px; }
+  .banner a { color: #FFFFFF; }
+  .layout { display: flex; flex-wrap: wrap; min-height: calc(100vh - 37px); }
+  nav.packs { flex: 1 1 240px; max-width: 270px; min-width: 220px; background: #1E2328; color: #E7E5E0; padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .packs h2 { font-size: 18px; margin: 0 8px 4px; letter-spacing: 0.02em; }
+  .packs .hint { margin: 0 8px 10px; font-size: 13px; color: #A8A29E; }
+  .packs .section { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #A8A29E; padding: 14px 8px 4px; }
+  .pack { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; min-height: 44px; cursor: pointer; }
+  .pack.base { background: #2C3238; cursor: default; }
+  .pack.editing { background: #3F3A36; box-shadow: inset 3px 0 0 #FB923C; }
+  .pack input { width: 18px; height: 18px; accent-color: #FB923C; }
+  .pack span { display: flex; flex-direction: column; }
+  .pack b { font-weight: 600; }
+  .pack small { font-size: 12px; color: #A8A29E; }
+  .dashed { text-align: left; background: transparent; border: 1px dashed #57534E; color: #D6D3D1; border-radius: 8px; padding: 10px 12px; min-height: 44px; margin-top: 4px; }
+  main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; }
+  header.pack-head { background: #FFFFFF; border-bottom: 1px solid #E7E5E0; padding: 18px 28px 0; display: flex; flex-direction: column; gap: 12px; }
+  .head-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; }
+  .head-row > div:first-child { flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px; }
+  .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: #9A3412; }
+  h1 { font-size: 28px; margin: 0; }
+  .muted { margin: 0; font-size: 14px; color: #57534E; }
+  .btn { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; padding: 10px 16px; min-height: 44px; color: #1F2328; }
+  .btn.primary { background: #1E2328; border-color: #1E2328; color: #FFFFFF; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px; font-weight: 600; color: #57534E; }
+  .tab[aria-selected="true"] { border-bottom-color: #9A3412; color: #1F2328; }
+  .badge { margin-left: 8px; font-size: 12px; background: #B91C1C; color: #FFFFFF; border-radius: 999px; padding: 1px 8px; }
+  .body { padding: 20px 28px 40px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .card { background: #FFFFFF; border: 1px solid #E7E5E0; border-radius: 12px; padding: 14px; }
+  .tree-pane { flex: 3 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .segmented { display: flex; gap: 4px; background: #F1EFEA; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+  .segmented button { border: 0; border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 600; background: transparent; color: #57534E; }
+  .segmented button[aria-checked="true"] { background: #FFFFFF; color: #1F2328; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+  .search { flex: 1 1 200px; font-size: 15px; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 8px; min-height: 44px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 44px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: #9A3412; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; padding: 0 4px; }
+  ul.tree { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-radius: 8px; min-height: 40px; }
+  .row.selected { background: #FFF7ED; box-shadow: inset 0 0 0 1px #FDBA74; }
+  .caret { width: 32px; height: 32px; flex: 0 0 32px; display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; }
+  .caret svg { transition: transform 120ms; }
+  .caret.open svg { transform: rotate(90deg); }
+  .caret.none { visibility: hidden; }
+  .pick { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 8px 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; color: #1F2328; }
+  .label { font-size: 15px; }
+  .label.branch { font-weight: 600; }
+  .label.concept { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #57534E; font-weight: 600; }
+  .label.dim { text-decoration: line-through; color: #78716C; }
+  .old { font-size: 14px; color: #78716C; text-decoration: line-through; }
+  .value { font-size: 14px; color: #44403C; }
+  .mark { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .count { font-size: 12px; color: #9A3412; font-weight: 600; white-space: nowrap; }
+  aside.editor { flex: 2 1 320px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  aside h2 { font-size: 22px; margin: 0; }
+  .path { font-size: 12px; color: #57534E; }
+  .small-head { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #57534E; padding-bottom: 6px; }
+  ol.lineage { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  ol.lineage li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 8px; font-size: 14px; background: #FBFAF7; color: #57534E; }
+  ol.lineage li.mine { background: #FFF7ED; color: #1F2328; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57534E; }
+  .field input, .field select { font-size: 15px; color: #1F2328; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 8px; min-height: 44px; background: #FFFFFF; }
+  .action { text-align: left; background: #FBFAF7; border: 1px solid #E7E5E0; border-radius: 8px; padding: 10px 12px; min-height: 44px; display: flex; flex-direction: column; gap: 2px; color: #1F2328; }
+  .action small { font-size: 13px; color: #57534E; }
+  .note { border-radius: 8px; padding: 10px 12px; font-size: 14px; color: #44403C; }
+  .note.warn { background: #FFF7ED; border: 1px solid #FED7AA; }
+  .note.error { background: #FEF2F2; border: 1px solid #FECACA; }
+  .note.ok { background: #F0FDFA; border: 1px solid #99F6E4; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .narrow { padding: 20px 28px 40px; max-width: 820px; display: flex; flex-direction: column; gap: 12px; }
+  .narrow h2 { font-size: 17px; margin: 0; }
+  .issue { border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .issue .kind { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; }
+  .issue p { margin: 0; font-size: 14px; color: #44403C; }
+  .character { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding: 16px; }
+  .character strong { flex: 1 1 180px; }
+  .character span { flex: 2 1 280px; font-size: 14px; color: #44403C; }
+  .character b { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="banner">Mockup for <a href="https://github.com/aerollen/atow-chargen/discussions/33">discussion #33</a>. Every name and number is made up, and nothing is saved.</div>
+<div id="app"></div>
+<script>
+(() => {
+  const state = {
+    view: 'concept', tab: 'rules', selected: 'academy-cost', onlyChanged: false, fixed: {},
+    packs: { frontier: true, lost: false, gritty: true, contract: false },
+    open: { s1: true, backwoods: true, noble: true, s3: true, academy: true, traits: true, toughness: true,
+      reach: true, 'reach-own': true, 'reach-only': true, surv: true, 'surv-gives': true, 'surv-needs': true, int: true, 'int-needs': true }
+  };
+
+  const MARKS = {
+    changed: ['Changed', '#FFEDD5', '#9A3412'], added: ['Added', '#DCFCE7', '#166534'], retired: ['Retired', '#E7E5E4', '#44403C'],
+    waived: ['Waived', '#E0F2FE', '#075985'], error: ['Needs a fix', '#FEE2E2', '#B91C1C']
+  };
+
+  const leaf = (id, label, value, extra) => ({ id, label, value, ...(extra || {}) });
+
+  function tree() {
+    if (state.view === 'faction') return [
+      { id: 'reach', label: 'Northern Reach', children: [
+        { id: 'reach-own', label: 'Its own rules', concept: true, children: [leaf('reach-xp', 'XP: Willpower', '+75'), leaf('reach-lang', 'Language', 'Northern'), leaf('reach-surv', 'XP: Survival', '+10')] },
+        { id: 'reach-only', label: 'Offered only to it', concept: true, children: [
+          { id: 'militia', label: 'Coastal Militia (stage 4)', children: [leaf('militia-cost', 'Cost', '500 XP'), leaf('militia-req', 'Requirement', 'Northern Reach affiliation')] },
+          { id: 'backwoods', label: 'Back Woods (stage 1)', children: [leaf('backwoods-cost', 'Cost', '290 XP'), leaf('backwoods-surv', 'XP: Survival', '+25', { mark: 'added', why: 'Living off the land.' })] } ] },
+        { id: 'reach-named', label: 'Rules that name it', concept: true, children: [leaf('ev-reach', 'Life-event modifier: frontier hardship', '−1 to the roll')] } ] },
+      { id: 'court', label: 'The High Court', children: [
+        { id: 'court-own', label: 'Its own rules', concept: true, children: [leaf('court-xp', 'XP: Charisma', '+50')] },
+        { id: 'noble', label: 'Noble upbringing (stage 1)', mark: 'retired', why: 'No nobility in this campaign.', children: [
+          leaf('noble-gentry', 'Option: Landed gentry', '', { inherited: 'retired' }), leaf('noble-page', 'Option: Court page', '', { inherited: 'retired' }) ] } ] }
+    ];
+    if (state.view === 'stat') return [
+      { id: 'surv', label: 'Survival (skill)', children: [
+        { id: 'surv-gives', label: 'Gives XP', concept: true, children: [
+          leaf('reach-surv', 'Northern Reach (affiliation)', '+10'),
+          leaf('backwoods-surv', 'Back Woods (stage 1)', '+25', { mark: 'added', why: 'Living off the land.' }),
+          leaf('f-scout', 'Scouting field (stage 3)', '+30') ] },
+        { id: 'surv-needs', label: 'Required by', concept: true, children: [leaf('ranger-req', 'Ranger Corps (stage 4)', 'Survival ≥ 3')] } ] },
+      { id: 'int', label: 'Intelligence (attribute)', children: [
+        { id: 'int-needs', label: 'Required by', concept: true, children: [
+          leaf('academy-req', 'Military Academy (stage 3)', 'Intelligence ≥ 4'),
+          leaf('tc-req', 'Technical College (stage 3)', 'Intelligence ≥ 5', { mark: 'added', why: 'Places are competitive.' }) ] } ] },
+      { id: 'body', label: 'Body (attribute)', children: [
+        { id: 'body-needs', label: 'Required by', concept: true, children: [leaf('backwoods-body', 'Back Woods (stage 1)', 'Body ≥ 5'), leaf('tough-req', 'Toughness (trait)', 'Body ≥ 4', { mark: 'waived', why: 'House rule from last campaign.' })] } ] }
+    ];
+    return [
+      { id: 'vitals', label: 'Vitals', concept: true, children: [leaf('age', 'Starting age', '18 to 60'), leaf('target', 'Target XP', '5,000')] },
+      { id: 'affiliations', label: 'Affiliations', concept: true, children: [
+        { id: 'reach-a', label: 'Northern Reach', children: [leaf('reach-xp', 'XP: Willpower', '+75'), leaf('reach-lang', 'Language', 'Northern')] },
+        { id: 'court-a', label: 'The High Court', children: [leaf('court-xp', 'XP: Charisma', '+50')] } ] },
+      { id: 's1', label: 'Stage 1 · Early childhood', concept: true, children: [
+        { id: 'backwoods', label: 'Back Woods', children: [
+          leaf('backwoods-cost', 'Cost', '290 XP'),
+          leaf('backwoods-body', 'Requirement', 'Body ≥ 5'),
+          leaf('backwoods-surv', 'XP: Survival', '+25', { mark: 'added', why: 'Living off the land.' }) ] },
+        { id: 'noble', label: 'Noble upbringing', mark: 'retired', why: 'No nobility in this campaign.', children: [
+          leaf('noble-gentry', 'Option: Landed gentry', '', { inherited: 'retired' }),
+          leaf('noble-page', 'Option: Court page', '', { inherited: 'retired' }) ] } ] },
+      { id: 's3', label: 'Stage 3 · Higher education', concept: true, children: [
+        { id: 'academy', label: 'Military Academy', children: [
+          leaf('academy-cost', 'Cost', '1,000 XP', { old: '900 XP', mark: 'changed', why: 'Officer training is rare.' }),
+          leaf('academy-req', 'Requirement', 'Intelligence ≥ 4'),
+          { id: 'academy-fields', label: 'Fields', children: [leaf('f-officer', 'Basic: Officer', '1 year'), leaf('f-tactics', 'Advanced: Tactics', '2 years')] } ] },
+        { id: 'techcollege', label: 'Technical College', children: [
+          leaf('tc-cost', 'Cost', '600 XP'),
+          leaf('tc-req', 'Requirement', 'Intelligence ≥ 5', { mark: 'added', why: 'Places are competitive.' }) ] },
+        { id: 'ocs', label: 'Officer Candidate School', children: [
+          leaf('ocs-req', 'Requirement', 'Noble upbringing, or Wealth ≥ 3', { mark: 'error' }) ] } ] },
+      { id: 's4', label: 'Stage 4 · Real life', concept: true, children: [
+        { id: 'merc', label: 'Mercenary', children: [leaf('merc-cost', 'Cost', '700 XP'), leaf('merc-tag', 'Grants tag', 'campaign:mercenary', { mark: 'added', why: 'Lets tips spot mercenaries.', when: 'From 3050' })] } ] },
+      { id: 'traits', label: 'Traits', concept: true, children: [
+        { id: 'toughness', label: 'Toughness', children: [leaf('tough-cost', 'Cost per level', '100 XP'), leaf('tough-req', 'Requirement', 'Body ≥ 4', { mark: 'waived', why: 'House rule from last campaign.' })] } ] },
+      { id: 'events', label: 'Life events', concept: true, children: [leaf('ev-dice', 'Dice', '2d6'), leaf('ev-table', 'Outcome table', '11 outcomes')] }
+    ];
+  }
+
+  const LINEAGE = {
+    'academy-cost': [['Core rules', '800 XP'], ['Frontier Era', '900 XP'], ['This pack', '1,000 XP']],
+    'tc-req': [['Core rules', 'none'], ['This pack', 'Intelligence ≥ 5']],
+    'backwoods-surv': [['Core rules', 'none'], ['This pack', '+25 XP']],
+    'tough-req': [['Core rules', 'Body ≥ 4'], ['This pack', 'waived']],
+    'merc-tag': [['Core rules', 'none'], ['This pack', 'campaign:mercenary']]
+  };
+
+  const CHECKS = [
+    { id: 'k1', kind: 'ERROR', title: 'Retiring Noble upbringing breaks a requirement', detail: 'Officer Candidate School requires Noble upbringing or Wealth 3. With the module retired, half of that requirement names nothing.', fixes: ['Drop that half of the requirement', 'Retire Officer Candidate School too'] },
+    { id: 'k2', kind: 'WARNING', title: 'High Nobility is excluded but installed', detail: 'This pack can’t be used with High Nobility. It is unticked now; a player who ticks both will be asked to choose.', fixes: ['Fine as is'] }
+  ];
+  const KIND = { ERROR: ['#B91C1C', '#FEF2F2', '#FECACA'], WARNING: ['#92400E', '#FFFBEB', '#FDE68A'] };
+
+  const VIEWS = {
+    concept: ['Concept', 'The rules as the books lay them out: stages, schools, traits.'],
+    faction: ['Affiliation', 'Everything that applies to one affiliation: its own XP, what only it offers, and rules that name it.'],
+    stat: ['Stat', 'Everything that gives or requires one skill or attribute.']
+  };
+
+  const esc = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function effective(node) {
+    if (node.id === 'ocs-req' && state.fixed.k1) return { ...node, mark: 'changed', old: node.value, value: 'Wealth ≥ 3' };
+    return node;
+  }
+  const countIn = (node) => (node.mark ? 1 : 0) + (node.children || []).reduce((n, c) => n + countIn(effective(c)), 0);
+
+  function rowsAndIndex() {
+    const rows = [];
+    const index = {};
+    const walk = (nodes, depth, path, inherited, visible) => nodes.forEach((raw) => {
+      const node = effective(raw);
+      if (!index[node.id]) index[node.id] = { node, path };
+      if (!visible) { if (node.children) walk(node.children, depth + 1, [...path, node.label], inherited, false); return; }
+      const total = countIn(node);
+      if (state.onlyChanged && !total && !inherited) { if (node.children) walk(node.children, depth + 1, [...path, node.label], inherited, false); return; }
+      const kids = !!(node.children && node.children.length);
+      const open = kids && (state.onlyChanged ? total > 0 : !!state.open[node.id]);
+      rows.push({ node, depth, kids, open, inherited, count: total - (node.mark ? 1 : 0) });
+      if (kids) walk(node.children, depth + 1, [...path, node.label], node.mark === 'retired' ? 'retired' : inherited, open);
+    });
+    walk(tree(), 0, [], null, true);
+    return { rows, index };
+  }
+
+  const caret = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>';
+  const lock = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+  const markHtml = (mark) => { const m = MARKS[mark]; return m ? `<span class="mark" style="background:${m[1]};color:${m[2]}">${m[0]}</span>` : ''; };
+
+  function packsHtml() {
+    const pack = (id, name, sub, cls) => `<label class="pack ${cls || ''}"><input type="checkbox" data-pack="${id}" ${state.packs[id] ? 'checked' : ''}><span><b>${esc(name)}</b><small>${esc(sub)}</small></span></label>`;
+    return `<nav class="packs" aria-label="Rule packs">
+      <h2>RULE PACKS</h2><p class="hint">Applied top to bottom.</p>
+      <div class="section">BASE</div>
+      <div class="pack base">${lock}<span><b>Core rules</b><small>v1.0 · always on</small></span></div>
+      <div class="section">OFFICIAL SUPPLEMENTS</div>
+      ${pack('frontier', 'Frontier Era', 'Era · v2.1')}${pack('lost', 'Lost Colonies', 'Field manual · v1.0')}
+      <div class="section">YOUR HOMEBREW</div>
+      ${pack('gritty', 'Gritty mercenary campaign', 'v0.3 draft · editing', 'editing')}${pack('contract', 'Iron Contract setting', 'v1.0')}
+      <button type="button" class="dashed">+ New homebrew pack</button>
+      <button type="button" class="dashed">Import a pack file…</button>
+    </nav>`;
+  }
+
+  function treeHtml(rows) {
+    const legend = Object.values(MARKS).map(([label, bg, fg]) => `<span class="mark" style="background:${bg};color:${fg}">${label}</span>`).join('');
+    const items = rows.map(({ node, depth, kids, open, inherited, count }) => {
+      const mark = node.mark || node.inherited;
+      const dim = mark === 'retired' || inherited === 'retired';
+      const labelClass = ['label', node.concept ? 'concept' : '', node.children ? 'branch' : '', dim ? 'dim' : ''].join(' ');
+      return `<li role="treeitem" ${kids ? `aria-expanded="${open}"` : ''} aria-selected="${state.selected === node.id}">
+        <div class="row ${state.selected === node.id ? 'selected' : ''}" style="padding-left:${depth * 22}px">
+          <button type="button" class="caret ${kids ? (open ? 'open' : '') : 'none'}" data-toggle="${node.id}" aria-label="${kids ? (open ? 'Collapse ' : 'Expand ') + esc(node.label) : ''}" ${kids ? '' : 'tabindex="-1"'}>${caret}</button>
+          <button type="button" class="pick" data-select="${node.id}">
+            <span class="${labelClass}">${esc(node.label)}</span>
+            ${node.old ? `<span class="old">${esc(node.old)}</span>` : ''}
+            <span class="value">${esc(node.value || '')}</span>
+          </button>
+          ${markHtml(mark)}
+          ${count && !open ? `<span class="count">${count} ${count === 1 ? 'change' : 'changes'}</span>` : ''}
+        </div></li>`;
+    }).join('');
+    return `<section class="card tree-pane" aria-labelledby="tree-h">
+      <h2 id="tree-h" class="visually-hidden">The rules</h2>
+      <div class="controls"><b style="font-size:13px;color:#57534E">Group by</b>
+        <div class="segmented" role="radiogroup" aria-label="Group the rules by">
+          ${Object.entries(VIEWS).map(([id, [label]]) => `<button type="button" role="radio" aria-checked="${state.view === id}" data-view="${id}">${label}</button>`).join('')}
+        </div>
+        <p class="muted" style="flex:1 1 100%;font-size:13px">${VIEWS[state.view][1]} The same rule shows in every grouping; change it once.</p>
+      </div>
+      <div class="controls">
+        <input type="search" class="search" aria-label="Search the rules" placeholder="Search the rules">
+        <label class="check"><input type="checkbox" data-only ${state.onlyChanged ? 'checked' : ''}> Only what this pack changes</label>
+      </div>
+      <div class="legend">${legend}</div>
+      <ul class="tree" role="tree" aria-label="Rules">${items}</ul>
+    </section>`;
+  }
+
+  function editorHtml(index) {
+    const picked = index[state.selected] || Object.values(index).find((entry) => !entry.node.children);
+    const node = picked.node;
+    const isLeaf = !node.children;
+    const notes = {
+      'academy-cost': ['2 saved characters attended Military Academy: each would give back 100 XP.', 'warn'],
+      'ocs-req': state.fixed.k1 ? ['Fixed: the half that named Noble upbringing was dropped.', 'ok'] : ['Half of this requirement names Noble upbringing, which this pack retires. Fix it in Checks.', 'error'],
+      noble: ['Retiring it also retires its 2 options. 1 saved character took it and will be asked to choose again.', 'warn']
+    };
+    const note = notes[node.id];
+    let body;
+    if (isLeaf) {
+      const lineage = node.id === 'ocs-req'
+        ? [['Core rules', 'Noble upbringing, or Wealth ≥ 3'], ['This pack', state.fixed.k1 ? 'Wealth ≥ 3' : 'names a retired module']]
+        : LINEAGE[node.id] || [['Core rules', node.value || '—']];
+      body = `<div><div class="small-head">VALUE, PACK BY PACK</div><ol class="lineage">
+          ${lineage.map(([pack, value], i) => `<li class="${i === lineage.length - 1 && lineage.length > 1 ? 'mine' : ''}"><span>${esc(pack)}</span><strong>${esc(value)}</strong></li>`).join('')}
+        </ol></div>
+        <label class="field">${/Cost/.test(node.label) ? 'Cost in this pack (XP)' : 'In this pack'}<input type="text" value="${esc(node.value || '')}"></label>
+        <label class="field">When<select><option>${esc(node.when || 'Always')}</option><option>From a year…</option><option>Until a year…</option></select></label>
+        <label class="field">Why (shown to players)<input type="text" value="${esc(node.why || '')}"></label>`;
+    } else {
+      const kind = node.id === 'traits' ? 'trait' : node.id === 'affiliations' ? 'affiliation' : 'module';
+      const actions = node.mark === 'retired' ? [['Offer it again', 'Undo the retirement in this pack.']]
+        : node.concept ? [[`Add a new ${kind}`, 'Introduce something the rules don’t have.']]
+        : [['Stop offering it', 'Retire it, always or from a year. What it owns goes with it.'], ['Add a requirement', 'Something a character must have first.'], ['Give XP', 'Award or take away XP in a stat.'], ['Grant a tag', 'So tips and other rules can react to it.']];
+      body = `<div class="small-head">CHANGE IT</div>${actions.map(([label, help]) => `<button type="button" class="action"><b>${esc(label)}</b><small>${esc(help)}</small></button>`).join('')}`;
+    }
+    const buttons = isLeaf ? (node.mark ? '<button type="button" class="btn primary">Save</button><button type="button" class="btn">Revert to the packs below</button>' : '<button type="button" class="btn primary">Change it in this pack</button>') : '';
+    return `<aside class="card editor" aria-labelledby="panel-h">
+      <div class="path">${esc(picked.path.join(' › ') || 'Rules')}</div>
+      <h2 id="panel-h">${esc(node.label)}</h2>
+      <p class="muted">${isLeaf ? (node.mark ? 'Changed by this pack.' : 'From the packs below. Edit it to change it in this pack.') : (node.concept ? 'A group of rules.' : 'Pick a rule below it to edit, or change it as a whole.')}</p>
+      ${body}
+      ${note ? `<div class="note ${note[1]}">${esc(note[0])}</div>` : ''}
+      <div class="buttons">${buttons}</div>
+    </aside>`;
+  }
+
+  function checksHtml() {
+    const open = CHECKS.filter((k) => !state.fixed[k.id]);
+    return `<section class="narrow" aria-labelledby="checks-h"><h2 id="checks-h">Checks</h2>
+      <p class="muted">Run on every edit, against the packs ticked on the left. The pack can’t be published while an error is open.</p>
+      ${open.map((k) => `<div class="issue" style="background:${KIND[k.kind][1]};border:1px solid ${KIND[k.kind][2]}">
+        <div class="kind" style="color:${KIND[k.kind][0]}">${k.kind}</div><strong>${esc(k.title)}</strong><p>${esc(k.detail)}</p>
+        <div class="buttons">${k.fixes.map((f) => `<button type="button" class="btn" data-fix="${k.id}">${esc(f)}</button>`).join('')}</div></div>`).join('')}
+      ${open.length ? '' : '<div class="note ok"><b>No problems. The pack is ready to publish.</b></div>'}
+    </section>`;
+  }
+
+  function charactersHtml() {
+    const list = [['Kestrel Vance', 'Attended Military Academy: the cost goes up.', '−100 XP'], ['Oren Hale', 'Noble upbringing is retired: stage 1 must be chosen again.', 'Flagged'], ['Mira Thane', 'Back Woods: +25 XP to Survival.', '+25 XP']];
+    return `<section class="narrow" aria-labelledby="chars-h"><h2 id="chars-h">What changes for saved characters</h2>
+      <p class="muted">Each character in your library, loaded with this pack. Nothing changes until the player updates the character.</p>
+      ${list.map(([name, effect, delta]) => `<div class="card character"><strong>${esc(name)}</strong><span>${esc(effect)}</span><b style="color:${delta.startsWith('+') ? '#0F766E' : '#B91C1C'}">${esc(delta)}</b></div>`).join('')}
+    </section>`;
+  }
+
+  function render() {
+    const { rows, index } = rowsAndIndex();
+    const errors = CHECKS.filter((k) => k.kind === 'ERROR' && !state.fixed[k.id]).length;
+    const tab = (id, label, badge) => `<button type="button" role="tab" class="tab" aria-selected="${state.tab === id}" data-tab="${id}">${label}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
+    const focused = document.activeElement && document.activeElement.dataset ? Object.entries(document.activeElement.dataset)[0] : null;
+    document.getElementById('app').innerHTML = `<div class="layout">${packsHtml()}
+      <main>
+        <header class="pack-head">
+          <div class="head-row"><div>
+            <div class="kicker">HOMEBREW PACK · v0.3 DRAFT</div>
+            <h1>Gritty mercenary campaign</h1>
+            <p class="muted">Requires Core rules ≥ 1.0 · after Frontier Era · can’t be used with High Nobility</p>
+          </div>
+          <div class="buttons"><button type="button" class="btn">Export pack file</button><button type="button" class="btn primary">Publish v0.3</button></div></div>
+          <div class="tabs" role="tablist" aria-label="Pack views">${tab('rules', 'Rules')}${tab('checks', 'Checks', errors)}${tab('preview', 'Saved characters')}</div>
+        </header>
+        ${state.tab === 'rules' ? `<div class="body">${treeHtml(rows)}${editorHtml(index)}</div>` : state.tab === 'checks' ? checksHtml() : charactersHtml()}
+      </main></div>`;
+    // Keep keyboard focus on the control that was used.
+    if (focused) document.querySelector(`[data-${focused[0]}="${focused[1]}"]`)?.focus();
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    const d = target.dataset;
+    if (d.toggle) state.open[d.toggle] = !state.open[d.toggle];
+    else if (d.select) state.selected = d.select;
+    else if (d.view) state.view = d.view;
+    else if (d.tab) state.tab = d.tab;
+    else if (d.fix) state.fixed[d.fix] = true;
+    else return;
+    render();
+  });
+  document.addEventListener('change', (event) => {
+    const d = event.target.dataset;
+    if (d.pack) state.packs[d.pack] = event.target.checked;
+    else if ('only' in d) state.onlyChanged = event.target.checked;
+    else return;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
