@@ -1,5 +1,5 @@
-// Walks character creation in headless Chromium: New, then stages 0 to 2 and a stage 3,
-// always taking the first available option. Screenshots go to /out; console errors are printed.
+// Walks character creation in headless Chromium: New, then the character sheet and the chapters
+// for stages 0 to 2 and a stage 3, one page at a time, always taking the first available option. Screenshots go to /out; console errors are printed.
 // Run with drive.sh (needs serve.sh running). Node runs this file directly, stripping the types.
 import { chromium } from 'playwright';
 
@@ -75,16 +75,38 @@ await page.screenshot({ path: '/out/01-start.png' });
 
 await page.click('text=+');
 await settle();
-await fillAll('stages 0-2');
-await page.screenshot({ path: '/out/02-stages-0-2.png', fullPage: true });
+await fillAll('sheet');
+await page.screenshot({ path: '/out/02-sheet.png', fullPage: true });
 
-const addThree = page.locator('text=Add Stage 3');
-if (await addThree.isEnabled()) {
+/** Turns to the next page, if there is one. Returns its heading. */
+async function turnPage(): Promise<string | undefined> {
+  const next = page.locator('.turn-page .next');
+  if (!(await next.count())) return undefined;
+  const title = (await next.textContent())?.replace('→', '').trim();
+  await next.click();
+  await settle();
+  return title;
+}
+
+// Chapters open one at a time, each once the one before it is complete.
+for (let chapter = 0; chapter < 3; chapter++) {
+  const title = await turnPage();
+  if (!title) break;
+  await fillAll(title);
+}
+await page.screenshot({ path: '/out/03-chapter2.png', fullPage: true });
+
+const addThree = page.locator('button[title=AddStage3]');
+if (await addThree.count() && await addThree.isEnabled()) {
   await addThree.click();
   await settle();
   await fillAll('stage 3');
 }
-await page.screenshot({ path: '/out/03-stage3.png', fullPage: true });
+await page.screenshot({ path: '/out/04-stage3.png', fullPage: true });
+
+await page.locator('.contents .entry').first().click();
+await settle();
+await page.screenshot({ path: '/out/05-sheet-after.png', fullPage: true });
 
 const headings = await page.locator('h1,h2').allTextContents();
 console.log('HEADINGS', headings.map(heading => heading.trim()).join(' | '));

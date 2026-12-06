@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Character } from '../../character/character';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
@@ -12,7 +12,7 @@ import { requirementsForDisplay } from '../../utils/reqs/requirements';
 import { Affiliation, affiliationTags } from '../stages/affiliation';
 import { ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
-import { StageComponent } from '../stages/stage';
+import { StageComponent, stageTitle } from '../stages/stage';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -20,10 +20,43 @@ import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../chara
 /** A stage added after childhood, education (3) or a life module (4), following the stage before it. */
 export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent };
 
+/** A stage as a chapter of the character's life, for the table of contents. */
+export type Chapter = {
+  title: string,
+  /** When it happens, such as "Born 80" or "80–92, to age 12". */
+  when: string,
+  /** Whether the stages before it are complete, so it can be opened. */
+  available: boolean,
+  complete: boolean
+};
+
+/** What the main column shows: the character sheet, a chapter by its index, or the campaign. */
+export type Page = 'sheet' | 'campaign' | number;
+
+/** A page to turn to, with its heading for the button. */
+export type PageLink = { page: Page, title: string };
+
 /**
- * The whole character: its stages, the XP they add up to, and the requirements
- * they leave it. Stages pass tags forward, so each one offers only what the
- * character's earlier choices allow.
+ * What the contents and the page-turning buttons show. The stages they describe
+ * exist only once the view is checked, so this is a snapshot taken after each
+ * check rather than read while the view is being drawn.
+ */
+export type Navigation = {
+  chapters: Chapter[],
+  /** Whether childhood is complete, so real-life chapters can follow. */
+  realLifeOpen: boolean,
+  canAddRealLife: boolean,
+  latestRealLifeIncomplete: boolean,
+  previous?: PageLink,
+  next?: PageLink
+};
+
+/**
+ * The whole character as a book: a character sheet with who they are now, then
+ * a chapter for each stage of their life, then the campaign. Stages pass tags
+ * forward, so each one offers only what the character's earlier choices allow.
+ * Every stage stays in the page while another is shown, since later stages
+ * read the ones before them.
  */
 @Component({
   selector: 'app-character',
@@ -32,7 +65,7 @@ export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class CharacterComponent implements AfterViewInit {
+export class CharacterComponent implements AfterViewInit, AfterViewChecked {
   @Input({ required: true }) character!: Character;
 
   @ViewChild('vitals') vitals?: VitalsComponent;
@@ -40,11 +73,13 @@ export class CharacterComponent implements AfterViewInit {
   @ViewChild('stageOne') stageOne?: ModuleStageComponent;
   @ViewChild('stageTwo') stageTwo?: ModuleStageComponent;
   @ViewChildren('realLife') realLife?: QueryList<StageComponent>;
-  @ViewChild('itemizedExp') itemizedExp!: ElementRef<HTMLInputElement>;
-  @ViewChild('itemizedReqs') itemizedReqs!: ElementRef<HTMLInputElement>;
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
+  /** What the main column shows. */
+  page: Page = 'sheet';
+  /** What the contents show; see {@link Navigation}. */
+  navigation: Navigation = { chapters: [], realLifeOpen: false, canAddRealLife: false, latestRealLifeIncomplete: false };
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
@@ -54,6 +89,16 @@ export class CharacterComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     // The summary reads the stages, which exist only once the view does.
     this.ref.detectChanges();
+  }
+
+  ngAfterViewChecked(): void {
+    const navigation = this.currentNavigation();
+    if (JSON.stringify(navigation) === JSON.stringify(this.navigation)) return;
+    // Drawing again within this check would change what was just checked; do it straight after.
+    queueMicrotask(() => {
+      this.navigation = navigation;
+      this.ref.detectChanges();
+    });
   }
 
   /** The stages after stage 0, oldest first. */
@@ -190,6 +235,76 @@ export class CharacterComponent implements AfterViewInit {
     return requirementsForDisplay(this.rules.catalog, this.Reqs);
   }
 
+  /* ---------- chapters ---------- */
+
+  /** Stage 0 and the stages after it, oldest first, as chapters. */
+  get chapters(): Chapter[] {
+    const zero = this.stageZero;
+    if (!zero) return [];
+    const born = this.vitals ? `Born ${this.vitals.yearOfBirth}` : '';
+    const chapters: Chapter[] = [{ title: zero.title, when: born, available: true, complete: zero.isComplete }];
+    let previousComplete = zero.isComplete;
+    for (const stage of this.stages) {
+      const end = stage.stageEndYear;
+      const span = `${stage.currentStartingYear ?? '?'}–${end ?? '?'}`;
+      const age = stage.stageCompletionAge;
+      chapters.push({
+        title: stage.title,
+        when: age === undefined ? span : `${span}, to age ${age}`,
+        available: previousComplete,
+        complete: stage.isComplete
+      });
+      previousComplete = stage.isComplete;
+    }
+    return chapters;
+  }
+
+  /** The pages in reading order: the sheet, the chapters, then the campaign. */
+  private get pages(): Page[] {
+    return ['sheet', ...this.chapters.map((_, index) => index), 'campaign'];
+  }
+
+  private canOpen(page: Page): boolean {
+    return typeof page !== 'number' || (this.chapters[page]?.available ?? false);
+  }
+
+  private link(page: Page | undefined): PageLink | undefined {
+    return page === undefined ? undefined : { page, title: this.pageTitle(page) };
+  }
+
+  private currentNavigation(): Navigation {
+    const pages = this.pages;
+    const index = pages.indexOf(this.page);
+    const next = pages[index + 1];
+    return {
+      chapters: this.chapters,
+      realLifeOpen: this.stageTwo?.isComplete ?? false,
+      canAddRealLife: this.canAddRealLifeStage,
+      latestRealLifeIncomplete: this.latestRealLifeIncomplete,
+      previous: this.link(pages[index - 1]),
+      next: next !== undefined && this.canOpen(next) ? this.link(next) : undefined
+    };
+  }
+
+  open(page: Page | undefined): void {
+    if (page === undefined || !this.canOpen(page)) return;
+    this.page = page;
+    this.navigation = this.currentNavigation();
+    this.ref.detectChanges();
+  }
+
+  /** The heading of a page, for its Previous and Next buttons. */
+  private pageTitle(page: Page): string {
+    if (page === 'sheet') return 'Character sheet';
+    if (page === 'campaign') return 'Campaign';
+    return this.chapters[page]?.title ?? '';
+  }
+
+  /** The title of a real-life stage the character could add. */
+  realLifeTitle(stage: 3 | 4): string {
+    return stageTitle(stage, this.rules.stageText(stage));
+  }
+
   /* ---------- real-life stages ---------- */
 
   /** Whether another stage fits before the character's starting year. */
@@ -210,10 +325,12 @@ export class CharacterComponent implements AfterViewInit {
     if (!previous || !this.canAddRealLifeStage) return;
     this.RealLife = [...this.RealLife, { id: this.nextId++, stage, previous }];
     this.ref.detectChanges();
+    this.open(this.chapters.length - 1);
   }
 
   removeRealLife(): void {
     this.RealLife = this.RealLife.slice(0, -1);
+    this.leaveRemovedChapters();
     this.ref.detectChanges();
   }
 
@@ -221,6 +338,7 @@ export class CharacterComponent implements AfterViewInit {
   resetRealLife(): void {
     if (this.RealLife.length === 0) return;
     this.RealLife = [];
+    this.leaveRemovedChapters();
     this.ref.detectChanges();
   }
 
@@ -268,20 +386,13 @@ export class CharacterComponent implements AfterViewInit {
       this.ref.detectChanges();
       previous = target;
     }
+    this.page = 'sheet';
     return problems;
   }
 
-  /* ---------- summary toggles ---------- */
-
-  showHideItemizedExp(_: Event): void {
-    this.toggleItemizedList(this.itemizedExp);
-  }
-
-  showHideItemizedReqs(_: Event): void {
-    this.toggleItemizedList(this.itemizedReqs);
-  }
-
-  private toggleItemizedList(input: ElementRef<HTMLInputElement>): void {
-    input.nativeElement.value = input.nativeElement.value === 'on' ? 'off' : 'on';
+  /** Opens the last chapter left if the open one was removed. */
+  private leaveRemovedChapters(): void {
+    const last = 2 + this.RealLife.length;
+    if (typeof this.page === 'number' && this.page > last) this.page = last;
   }
 }

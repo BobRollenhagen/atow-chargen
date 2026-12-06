@@ -1,65 +1,108 @@
-<div class="row">
-  <div class="leftside column">
-    <div class="character-summary">
-      <app-vitals #vitals
-        [character]="character"/>
-      <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
-      <div class="summary-toggle experience-toggle">
-        <label for="showExp">show exp?</label>
-        <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp (change)="showHideItemizedExp($event)"/>
-      </div>
-      @if (itemizedExp.value === 'on') {
-        @for (exp of Experience; track $index) {
-          <span class="wrapper itemized experience-item">
-            <span class="experience-label">{{ exp | exp:'label' }}</span>
-            <span class="experience-amount">{{ exp | exp:'amount' }}</span>
-          </span>
+<div class="book">
+  <nav class="contents" aria-label="Chapters">
+    <button type="button" class="entry" [class.current]="page === 'sheet'" [attr.aria-current]="page === 'sheet' ? 'page' : null" (click)="open('sheet')">
+      <span class="entry-title">Character sheet</span>
+      <span class="entry-when">Who they are now</span>
+    </button>
+
+    <h2 class="contents-heading">Chapters</h2>
+    @for (chapter of navigation.chapters; track $index) {
+      <button type="button" class="entry chapter-entry" [class.current]="page === $index" [class.complete]="chapter.complete"
+        [attr.aria-current]="page === $index ? 'page' : null" [disabled]="!chapter.available" (click)="open($index)">
+        <span class="entry-title"><span class="status" aria-hidden="true"></span>{{ chapter.title }}</span>
+        <span class="entry-when">{{ chapter.when }}{{ chapter.complete ? '' : ' · open' }}</span>
+      </button>
+    }
+    @if (navigation.realLifeOpen) {
+      <div class="add-chapter">
+        @if (navigation.canAddRealLife) {
+          <button type="button" title="AddStage3" [disabled]="navigation.latestRealLifeIncomplete" (click)="addRealLife(3)">+ {{ realLifeTitle(3) }}</button>
+          <button type="button" title="AddStage4" [disabled]="navigation.latestRealLifeIncomplete" (click)="addRealLife(4)">+ {{ realLifeTitle(4) }}</button>
         }
-      }
-    </div>
-    <div class="reqs">
-      <div class="summary-toggle req-toggle">
-        <label for="showReqs">show reqs?</label>
-        <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs (change)="showHideItemizedReqs($event)"/>
-      </div>
-      @if (itemizedReqs.value === 'on') {
-        @for (req of ReqsForDisplay; track $index) {
-          <app-requirement-display
-            class="req-item"
-            [requirement]="req"
-            [showHeading]="false"
-            [compact]="true" />
+        @if (RealLife.length !== 0) {
+          <button type="button" title="Remove" (click)="removeRealLife()">Remove the last chapter</button>
         }
-      }
-    </div>
-  </div>
-  <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
-  <div class="main column">
-    <app-stage0 #stageZero
-      [startingYear]="vitals.yearOfBirth"
-      [archtype]="vitals.currentArchtype" />
-    @if (stageZero.currentAffiliation; as affiliation) {
-      <app-module-stage #stageOne
-        [stage]="1"
-        [startingYear]="vitals.birthYearChanged"
-        [birthYear]="vitals.yearOfBirth"
-        [hidden]="!stageZero.isComplete"
-        [affiliation]="affiliation"
-        [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
-      <app-module-stage #stageTwo
-        [stage]="2"
-        [startingYear]="stageOne.affYearChanged"
-        [birthYear]="vitals.yearOfBirth"
-        [hidden]="!stageOne.isComplete"
-        [affiliation]="stageOne.currentAffiliation"
-        [priorTags]="tagsThrough(stageOne)"
-        [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
-        (selectionChanged)="resetRealLife()" />
-      @if (stageTwo.isComplete) {
-        <div class="real-life">
+      </div>
+    }
+
+    <h2 class="contents-heading">Campaign</h2>
+    <button type="button" class="entry" [class.current]="page === 'campaign'" [attr.aria-current]="page === 'campaign' ? 'page' : null" (click)="open('campaign')">
+      <span class="entry-title">Sessions</span>
+      <span class="entry-when">Not started</span>
+    </button>
+  </nav>
+
+  <div class="pages">
+    <header class="running-head">
+      <div class="who">
+        <span class="name">{{ character.Name || 'Unnamed character' }}</span>
+        @if (vitals) {
+          <span class="now">Starts in {{ vitals.startingYear }} · age {{ vitals.startingAge }}</span>
+        }
+      </div>
+      <div class="figures">
+        <span><strong>{{ TotalExp }}</strong> XP</span>
+        <button type="button" class="link" (click)="open('sheet')"><strong>{{ ReqsForDisplay.length }}</strong> unmet requirements</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="sheet" aria-labelledby="sheet-heading" [hidden]="page !== 'sheet'">
+        <h1 id="sheet-heading">Character sheet</h1>
+        <app-vitals #vitals
+          [character]="character"/>
+        <div class="sheet-columns">
+          <div class="sheet-box">
+            <h2 class="river-exp-total"><span>Experience </span><span class="river-exp-value">{{ TotalExp }}</span></h2>
+            @for (exp of Experience; track $index) {
+              <span class="wrapper itemized experience-item">
+                <span class="experience-label">{{ exp | exp:'label' }}</span>
+                <span class="experience-amount">{{ exp | exp:'amount' }}</span>
+              </span>
+            }
+          </div>
+          <div class="sheet-box reqs">
+            <h2>Unmet requirements</h2>
+            @for (req of ReqsForDisplay; track $index) {
+              <app-requirement-display
+                class="req-item"
+                [requirement]="req"
+                [showHeading]="false"
+                [compact]="true" />
+            } @empty {
+              <p>None.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Every stage stays in the page; only the open chapter shows. Stages are in the order they happen, so each binds to the ones before it. -->
+      <app-stage0 #stageZero class="chapter"
+        [hidden]="page !== 0"
+        [startingYear]="vitals.yearOfBirth"
+        [archtype]="vitals.currentArchtype" />
+      @if (stageZero.currentAffiliation; as affiliation) {
+        <app-module-stage #stageOne class="chapter"
+          [stage]="1"
+          [startingYear]="vitals.birthYearChanged"
+          [birthYear]="vitals.yearOfBirth"
+          [hidden]="page !== 1"
+          [affiliation]="affiliation"
+          [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
+        <app-module-stage #stageTwo class="chapter"
+          [stage]="2"
+          [startingYear]="stageOne.affYearChanged"
+          [birthYear]="vitals.yearOfBirth"
+          [hidden]="page !== 2"
+          [affiliation]="stageOne.currentAffiliation"
+          [priorTags]="tagsThrough(stageOne)"
+          [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
+          (selectionChanged)="resetRealLife()" />
+        @if (stageTwo.isComplete) {
           @for (rl of RealLife; track rl.id) {
             @if (rl.stage === 3) {
-              <app-stage3 #realLife
+              <app-stage3 #realLife class="chapter"
+                [hidden]="page !== 3 + $index"
                 [startingYear]="rl.previous.affYearChanged"
                 [endingYear]="vitals.startingYearChanged"
                 [birthYear]="vitals.yearOfBirth"
@@ -67,8 +110,9 @@
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
             } @else {
-              <app-module-stage #realLife
+              <app-module-stage #realLife class="chapter"
                 [stage]="4"
+                [hidden]="page !== 3 + $index"
                 [startingYear]="rl.previous.affYearChanged"
                 [birthYear]="vitals.yearOfBirth"
                 [affiliation]="rl.previous.currentAffiliation"
@@ -76,17 +120,23 @@
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
             }
           }
-          <span class="real-life-controls">
-            @if (canAddRealLifeStage) {
-              <input type="button" title="AddStage3" value="Add Stage 3" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(3)"/>
-              <input type="button" title="AddStage4" value="Add Stage 4" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(4)"/>
-            }
-            @if (RealLife.length !== 0) {
-              <input type="button" title="Remove" value="Remove Latest" (click)="removeRealLife()"/>
-            }
-          </span>
-        </div>
+        }
       }
-    }
+
+      <section class="campaign" aria-labelledby="campaign-heading" [hidden]="page !== 'campaign'">
+        <h1 id="campaign-heading">Campaign</h1>
+        <p>Once play starts, each session becomes a chapter here: what happened, the XP earned and spent, and what changed for the character.</p>
+        <p>Not built yet. The plan is in <a href="https://github.com/aerollen/atow-chargen/discussions/39">discussion #39</a>.</p>
+      </section>
+
+      <div class="turn-page">
+        @if (navigation.previous; as previous) {
+          <button type="button" class="previous" (click)="open(previous.page)">← {{ previous.title }}</button>
+        }
+        @if (navigation.next; as next) {
+          <button type="button" class="next" (click)="open(next.page)">{{ next.title }} →</button>
+        }
+      </div>
+    </main>
   </div>
 </div>

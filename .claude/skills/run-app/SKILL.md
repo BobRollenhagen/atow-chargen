@@ -28,19 +28,21 @@ repo into the container with `tar` rather than building in the mount.
 ```
 
 Runs `drive.ts` (Node strips its types; no build step) in `mcr.microsoft.com/playwright:v1.49.0-noble`, sharing the server
-container's network. It clicks **+** (New), then fills stages 0 to 2 by taking the first option
-of each empty select, typing into empty text boxes and accepting each life-event outcome, then
-adds and fills a stage 3. It prints what it picked, the stage headings and any console
+container's network. It clicks **+** (New), fills the character sheet, then turns the pages
+through the chapters for stages 0 to 2, taking the first option of each empty select, typing
+into empty text boxes and accepting each life-event outcome; then it adds and fills a stage 3
+and returns to the sheet. It prints what it picked, the stage headings and any console
 errors or warnings, and saves screenshots in `~/.cache/atow-drive`. **Look at the
 screenshots**; a page with only the New/Load bar means the character form never opened.
 
 Driving notes:
-- Some selects are in hidden stages; use `select:visible`, or Playwright waits 30 s and fails.
-- Stages show newest on top (CSS `column-reverse`), so the DOM order is oldest first.
+- The page shows one chapter at a time; the others stay in the DOM, hidden. Use `select:visible`,
+  or Playwright waits 30 s and fails. Turn pages with `.turn-page .next`, or click an entry in
+  the contents (`.contents .entry`); a chapter opens once the one before it is complete.
 - Open sub-skill text boxes save on **blur**, not on change: blur after typing, or the box shows
   the text while its row stays incomplete. Do one action per round and let the page settle.
 - Tick the life-event "Accept this outcome?" box (`input[name=accept]`) with a JS click; a mouse
   click can land while the page is still shifting and miss.
-- A stage counts as complete only after its life-event outcome is accepted; the "Add Stage 3/4"
-  buttons appear once stage 2 is complete.
+- A stage counts as complete only after its life-event outcome is accepted; the add-chapter
+  buttons (`button[title=AddStage3]`, `AddStage4`) appear once stage 2 is complete.
 - Keep setting names (factions, modules) out of the scripts: pick options by position, not label.

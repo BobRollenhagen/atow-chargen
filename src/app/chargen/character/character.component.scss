@@ -10,78 +10,224 @@
         text-indent: -5px;
         text-align: left;
     }
-
-    &:has(select) {
-        select {
-            margin: 6.4px;
-            padding: 1px, 2px;
-            min-height: 21px;
-            max-width: 90%;
-            text-align: left;
-            justify-self: left;
-        }
-    }
-
-    select,
-    input {
-        margin: auto, auto;
-        float: right;
-        text-align: right; 
-
-        &.num {
-            max-height: 1.5rem;
-            width: 4rem;
-            min-width: 3rem;
-            max-width: 5rem;
-        }
-        
-        &#name {
-            text-align: right;
-            max-width:90%;
-            box-sizing: content-box;
-        }
-    }
 }
 
-.row {
+/* ---------- the book: contents on the left, pages on the right ---------- */
+
+.book {
     display: grid;
-    grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);
+    grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
     align-items: start;
-    width: 100%;
-    box-sizing: border-box;
+    min-height: 100vh;
 }
 
-.leftside {
-    display: flex;
-    flex-direction: column;
+.contents {
     position: sticky;
-    top: 0.5rem;
-    width: auto;
-    height: calc(100vh - 1rem);
-    max-height: calc(100vh - 1rem);
+    top: 0;
+    height: 100vh;
     overflow-y: auto;
     box-sizing: border-box;
-    margin: 0.5rem;
-    padding: 10px;
-    background-color: lightgray;
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background-color: #1e2328;
+    color: #e7e5e0;
+
+    button {
+        font: inherit;
+        cursor: pointer;
+        margin: 0;
+    }
 }
 
-.main {
+.contents-heading {
+    margin: 1.25rem 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a8a29e;
+}
+
+.entry {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    text-align: left;
+    color: #f5f5f4;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+        background-color: #2c3238;
+    }
+
+    &.current {
+        background-color: #3f3a36;
+        box-shadow: inset 3px 0 0 #fb923c;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        color: #78716c;
+
+        .entry-when {
+            color: #78716c;
+        }
+    }
+}
+
+.entry-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.entry-when {
+    font-size: 0.8rem;
+    color: #a8a29e;
+}
+
+.chapter-entry .entry-when {
+    padding-left: 1rem;
+}
+
+/* Open chapters get an amber dot, complete ones a teal one. */
+.status {
+    flex: 0 0 auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: #fbbf24;
+
+    .complete & {
+        background-color: #2dd4bf;
+    }
+
+    :disabled & {
+        background-color: #57534e;
+    }
+}
+
+.add-chapter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+
+    button {
+        min-height: 2.5rem;
+        padding: 0.4rem 0.75rem;
+        border: 1px dashed #57534e;
+        border-radius: 0.5rem;
+        text-align: left;
+        color: #d6d3d1;
+        background: transparent;
+
+        &:disabled {
+            cursor: not-allowed;
+            color: #78716c;
+        }
+    }
+}
+
+.pages {
     min-width: 0;
 }
 
-/* Stages come in the order they happen; show the latest first. */
-.main,
-.real-life {
+.running-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
-    flex-direction: column-reverse;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding: 0.75rem 2rem;
+    border-bottom: 1px solid #e7e5e0;
+    background-color: #ffffff;
+
+    .who {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .name {
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .now {
+        font-size: 0.85rem;
+        color: #57534e;
+    }
+
+    .figures {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 1.5rem;
+        color: #57534e;
+
+        strong {
+            font-size: 1.1rem;
+            color: #1f2328;
+        }
+    }
+
+    .link {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font: inherit;
+        color: #9a3412;
+        background: none;
+        cursor: pointer;
+        text-decoration: underline;
+
+        strong {
+            color: #9a3412;
+        }
+    }
 }
 
-.character-summary {
-    flex: 0 0 auto;
+.page {
+    max-width: 70rem;
+    padding: 1rem 2rem 2rem;
+    box-sizing: border-box;
+}
 
-    h4 {
-        margin-bottom: 0.35rem;
+/* Components are inline by default, which [hidden] doesn't override for every layout. */
+[hidden] {
+    display: none !important;
+}
+
+.chapter {
+    display: block;
+}
+
+/* ---------- the character sheet ---------- */
+
+.sheet-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.sheet-box {
+    padding: 0.75rem 1rem;
+    border: 1px solid #e7e5e0;
+    border-radius: 0.5rem;
+
+    h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.1rem;
     }
 
     .river-exp-total {
@@ -111,73 +257,57 @@
     white-space: normal;
 }
 
-.reqs {
-    flex: 1 0 auto;
-    width: calc(100% + 20px);
-    margin-inline: -10px;
-    margin-bottom: -10px;
-    box-sizing: border-box;
-    background-color: #bdbdbd;
-}
-
-.summary-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.4rem;
-    padding-block: 2px;
-
-    &::before {
-        content: '';
-        flex: 0 0 13px;
-    }
-
-    input,
-    label {
-        margin: 0;
-    }
-
-    label {
-        flex: 0 0 5.5rem;
-    }
-}
-
-.req-toggle {
-    width: 100%;
-    box-sizing: border-box;
-    padding-inline: 10px;
-}
-
 app-requirement-display.req-item {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    padding-left: 15px;
-    padding-right: 10px;
 }
 
-.opt {
-    text-align-last:right;
+/* ---------- turning pages ---------- */
+
+.turn-page {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e7e5e0;
+
+    button {
+        min-height: 2.75rem;
+        margin: 0;
+        padding: 0.5rem 1rem;
+        border: 1px solid #d6d3d1;
+        border-radius: 0.5rem;
+        font: inherit;
+        background-color: #ffffff;
+        cursor: pointer;
+
+        &:disabled {
+            visibility: hidden;
+        }
+    }
+
+    .next {
+        margin-left: auto;
+        border-color: #1e2328;
+        color: #ffffff;
+        background-color: #1e2328;
+    }
 }
 
 @media screen and (max-width: 760px) {
-    .row {
+    .book {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .leftside {
-        grid-row: 2;
+    .contents {
         position: static;
         height: auto;
-        max-height: none;
-        overflow: visible;
     }
 
-    .reqs {
-        flex: 0 0 auto;
-    }
-
-    .main {
-        grid-row: 1;
+    .running-head,
+    .page {
+        padding-inline: 1rem;
     }
 }
