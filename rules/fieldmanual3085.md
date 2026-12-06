@@ -2503,7 +2503,7 @@ Unavailable after 3081.
 | --- | --- |
 | **Secondary Languages** | - French<br>- Japanese |
 | **Attributes** | - EDG (+75 XP) |
-| **Traits** | - Equipped (-55 XP)<br>- Tolerance (+125 XP)<br>- Wealth (-75 XP) |
+| **Traits** | - Equipped (-55 XP)<br>- G-Tolerance (+125 XP)<br>- Wealth (-75 XP) |
 | **Skills** | - Streetwise/Outworlds (+10 XP)<br>- Survival/Any (+10 XP)<br>- Choose one:<br>&emsp;- Martial Arts<br>&emsp;- MedTech<br>&emsp;- Small Arms<br>(+15 XP) |
 
 ##### Filtvelt Coalition
