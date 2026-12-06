@@ -6,6 +6,7 @@ import { provideTestRules, year } from '../../rules-engine/testing/fixtures';
 import { all, choose, chooseText, one, optionTexts, settle } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
+import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
 
 /*
  * Walks a character through the test setting: born in 80 (starting in 100 at
@@ -160,5 +161,69 @@ describe('CharacterComponent', () => {
     await chooseText(fixture, select(stage(0), '#bkg1'), 'Farm');
     await acceptLifeEvent(stage(0));
     expect(stage(1).querySelector('h1')!.textContent).toContain('Stage 2 - Growing Up');
+  });
+
+  describe('saving and loading', () => {
+    const load = async (saved: SavedCharacter) => {
+      const second = TestBed.createComponent(CharacterComponent);
+      second.componentRef.setInput('character', new Character({ Option: Option.Create }));
+      await settle(second);
+      const problems = second.componentInstance.restore(saved);
+      await settle(second);
+      return { loaded: second.componentInstance, problems };
+    };
+
+    it('saves every choice by its ID and loads them into a new form', async () => {
+      await finishChildhood();
+      one<HTMLInputElement>(fixture, 'input[title="AddStage4"]').click();
+      await settle(fixture);
+      await chooseText(fixture, select(stage(2), '#bkg4'), 'Job');
+      await chooseText(fixture, select(stage(2), '#bkgopt4'), 'Night shift');
+      await acceptLifeEvent(stage(2));
+
+      const saved = component.snapshot()!;
+      expect(saved.stage0.affiliation).toMatchObject({ affiliation: 'affiliation:north' });
+      expect(saved.stages.map(entry => entry.stage)).toEqual([1, 2, 4]);
+      const parsed = parseSavedCharacter(JSON.stringify(saved));
+      expect(parsed).toEqual({ character: saved });
+
+      const { loaded, problems } = await load(saved);
+      expect(problems).toEqual([]);
+      expect(loaded.snapshot()).toEqual(saved);
+      expect(loaded.TotalExp).toBe(component.TotalExp);
+      expect(loaded.Experience).toEqual(component.Experience);
+      expect(loaded.grantedTags).toEqual(component.grantedTags);
+      expect(loaded.ReqsForDisplay).toEqual(component.ReqsForDisplay);
+      expect(loaded.RealLife.map(entry => entry.stage)).toEqual([4]);
+    });
+
+    it('loads a change of affiliation', async () => {
+      await finishStageZero();
+      await chooseText(fixture, select(stage(0), '#bkg1'), 'Farm');
+      stage(0).querySelector<HTMLInputElement>('#changeAff1')!.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      await chooseText(fixture, select(stage(0), 'app-newaff #aff'), 'South');
+      const saved = component.snapshot()!;
+      expect(saved.stages[0].newAffiliation?.affiliation).toBe('affiliation:south');
+
+      const { loaded, problems } = await load(saved);
+      expect(problems).toEqual([]);
+      expect(loaded.snapshot()).toEqual(saved);
+      expect(loaded.affiliationExperience).toEqual(component.affiliationExperience);
+    });
+
+    it('reports a choice the rules no longer offer, and stops at that stage', async () => {
+      await finishChildhood();
+      const saved = component.snapshot()!;
+      const [first, second] = saved.stages;
+      if (first.stage === 3) throw new Error('Stage 1 is a module stage');
+      const changed: SavedCharacter = { ...saved, stages: [{ ...first, module: 'module-1:castle' }, second] };
+      const { loaded, problems } = await load(changed);
+      expect(problems).toEqual([
+        "Stage 1 - Small Years: the background 'module-1:castle' isn't offered",
+        'The remaining 1 stage(s) couldn\u2019t be loaded, since the one before isn\u2019t complete.'
+      ]);
+      expect(loaded.stageOne?.hasSelection).toBe(false);
+    });
   });
 });

@@ -9,6 +9,7 @@ import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { StageComponent } from '../stage';
+import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } from '../../../character/saved';
 
 export type FieldSelection = { level: string, fieldId?: TagId };
 
@@ -246,6 +247,55 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
     const school = this.currentSchool;
     if (!school) return [];
     return [school.Id, ...(school.Tags ?? []), ...this.fieldSelections.flatMap(selection => this.fieldTags(selection)), 'stage:3'];
+  }
+
+  snapshot(): SavedSchoolStage {
+    // A field has experience to save only once it is chosen.
+    const experiences = this.fieldExps?.toArray() ?? [];
+    let chosen = 0;
+    const fields = this.fieldSelections.map((selection): SavedField => {
+      const experience = this.selectedField(selection) ? experiences[chosen++]?.snapshot() : undefined;
+      return { level: selection.level, ...(selection.fieldId ? { field: selection.fieldId } : {}), experience: experience ?? EMPTY_EXPERIENCE };
+    });
+    return {
+      stage: 3,
+      ...(this.currentSchool ? { school: this.currentSchool.Id } : {}),
+      experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
+      fields,
+      ...this.snapshotCommon()
+    };
+  }
+
+  /** Chooses the saved school again, then each field in turn, since each opens the next. */
+  restore(saved: SavedStage, report: Report): void {
+    if (saved.stage !== 3 || !saved.school) return;
+    const school = this.schools.find(candidate => candidate.Id === saved.school);
+    if (!school || this.tooLong(school)) {
+      report(`the school '${saved.school}' isn't offered`);
+      return;
+    }
+    this.currentSchoolId = saved.school;
+    this.schoolChanged();
+    this.exp?.restore(saved.experience, report);
+    for (const [index, field] of saved.fields.entries()) {
+      if (index > 0) {
+        if (!this.canAddField(field.level) || !this.selectedFieldsComplete) {
+          report(`a ${this.levelLabel(field.level)} field can't be added`);
+          break;
+        }
+        this.addField(field.level);
+      }
+      const selection = this.fieldSelections[index];
+      if (!field.field) break;
+      if (!selection || !this.fields(field.level, index).some(candidate => candidate.Id === field.field)) {
+        report(`the field '${field.field}' isn't offered`);
+        break;
+      }
+      selection.fieldId = field.field;
+      this.fieldSelectionChanged();
+      this.fieldExps?.toArray()[index]?.restore(field.experience, report);
+    }
+    this.restoreCommon(saved, report);
   }
 
   ngOnInit(): void {

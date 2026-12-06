@@ -15,6 +15,7 @@ import { Year } from '../../rules-engine/year';
 import { StageComponent } from '../stages/stage';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
+import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
 
 /** A stage added after childhood, education (3) or a life module (4), following the stage before it. */
 export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent };
@@ -221,6 +222,53 @@ export class CharacterComponent implements AfterViewInit {
     if (this.RealLife.length === 0) return;
     this.RealLife = [];
     this.ref.detectChanges();
+  }
+
+  /* ---------- saving and loading ---------- */
+
+  /** Every choice made so far, to save. */
+  snapshot(): SavedCharacter | undefined {
+    if (!this.vitals || !this.stageZero) return undefined;
+    return {
+      format: SAVED_FORMAT,
+      version: SAVED_VERSION,
+      vitals: this.vitals.snapshot(),
+      stage0: this.stageZero.snapshot(),
+      stages: this.stages.map(stage => stage.snapshot())
+    };
+  }
+
+  /**
+   * Makes a saved character's choices again, stage by stage, so each stage
+   * offers its options from the ones before it. Returns what couldn't be
+   * loaded; loading stops at a stage that can't be completed.
+   */
+  restore(saved: SavedCharacter): string[] {
+    const problems: string[] = [];
+    const report = (problem: string) => problems.push(problem);
+    if (!this.vitals || !this.stageZero) return ['The character form isn’t ready.'];
+    this.vitals.restore(saved.vitals, within(report, 'Vitals'));
+    this.ref.detectChanges();
+    this.stageZero.restore(saved.stage0, within(report, this.stageZero.title));
+    this.ref.detectChanges();
+
+    let previous: StageComponent | undefined;
+    for (const [index, stage] of saved.stages.entries()) {
+      const blocked = !!previous && !previous.isComplete;
+      if (blocked || (index >= 2 && (!this.canAddRealLifeStage || this.latestRealLifeIncomplete))) {
+        // Stages saved before anything was chosen in them are no loss.
+        const lost = saved.stages.slice(index).filter(rest => rest.stage === 3 ? !!rest.school : !!rest.module).length;
+        if (lost) problems.push(`The remaining ${lost} stage(s) couldn\u2019t be loaded, since the one before isn\u2019t complete.`);
+        break;
+      }
+      if (index >= 2) this.addRealLife(stage.stage === 3 ? 3 : 4);
+      const target = index === 0 ? this.stageOne : index === 1 ? this.stageTwo : this.realLife?.last;
+      if (!target) break;
+      target.restore(stage, within(report, target.title));
+      this.ref.detectChanges();
+      previous = target;
+    }
+    return problems;
   }
 
   /* ---------- summary toggles ---------- */
