@@ -7,6 +7,7 @@ import { Citation, Experience, Requirement, StageText } from '../../rules-engine
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
+import { Report, SavedAffiliation, SavedLifeEvent, SavedStage } from '../../character/saved';
 import { Affiliation, affiliationBindings, affiliationTags } from './affiliation';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
@@ -152,6 +153,28 @@ export abstract class StageComponent {
   get excludedAffiliations(): TagId[] {
     return [this.affiliation.primary.Id];
   }
+
+  /** What is saved of the stage's choices; see `snapshot` in each stage. */
+  protected snapshotCommon(): { lifeEvent: SavedLifeEvent, newAffiliation?: SavedAffiliation } {
+    const lifeEvent = this.rle?.snapshot() ?? { roll: 0, rerolls: 0, applyModifiers: true, accepted: false, modifiers: [], shares: [] };
+    const newAffiliation = this.changeAffState === 'on' ? this.newaff?.snapshot() : undefined;
+    return { lifeEvent, ...(newAffiliation ? { newAffiliation } : {}) };
+  }
+
+  /** Restores the life event, then any change of affiliation, which happens at the stage's end. */
+  protected restoreCommon(saved: { lifeEvent: SavedLifeEvent, newAffiliation?: SavedAffiliation }, report: Report): void {
+    this.ref.detectChanges();
+    this.rle?.restore(saved.lifeEvent, report);
+    if (saved.newAffiliation) {
+      if (this.changeAffState === 'off') this.changeAffChanged();
+      this.newaff?.restore(saved.newAffiliation, report);
+      this.onNewaffComplete();
+    }
+    this.checkForComplete();
+  }
+
+  abstract snapshot(): SavedStage;
+  abstract restore(saved: SavedStage, report: Report): void;
 
   toggleVisibility(visible: boolean): void {
     this.visible = visible;

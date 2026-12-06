@@ -10,6 +10,7 @@ import { Affiliation, affiliationTags } from '../affiliation';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { stageTitle } from '../stage';
 import { DefaultExpComponent } from './default-exp/default-exp.component';
+import { EMPTY_EXPERIENCE, Report, SavedStage0 } from '../../../character/saved';
 
 /** Stage 0: the experience every character starts with, an affiliation, and a language of it. */
 @Component({
@@ -83,6 +84,20 @@ export class Stage0Component {
 
   get affReqs(): Requirement[] {
     return this.aff?.reqs ?? [];
+  }
+
+  snapshot(): SavedStage0 {
+    return {
+      affiliation: this.aff?.snapshot() ?? { experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE },
+      language: this.langsel?.snapshot() ?? {}
+    };
+  }
+
+  restore(saved: SavedStage0, report: Report): void {
+    this.aff?.restore(saved.affiliation, report);
+    this.ref.detectChanges();
+    this.langsel?.restore(saved.language, report);
+    this.checkForComplete();
   }
 
   checkForComplete(): void {

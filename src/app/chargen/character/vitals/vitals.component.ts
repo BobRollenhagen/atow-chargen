@@ -4,6 +4,7 @@ import { Character } from '../../../character/character';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { Year } from '../../../rules-engine/year';
+import { Report, SavedVitals } from '../../../character/saved';
 
 @Component({
   selector: 'app-vitals',
@@ -97,6 +98,30 @@ export class VitalsComponent implements OnInit {
     this.startYear.nativeElement.valueAsNumber = this.startingYear;
     this.characterChanged.emit(this.character);
     this.startingYearChanged.next(this.startingYear);
+    this.ref.detectChanges();
+  }
+
+  snapshot(): SavedVitals {
+    return {
+      name: this.characterName,
+      startingYear: this.startingYear,
+      startingAge: this.startingAge,
+      targetExperience: this.targetExperience,
+      ...(this.currentArchtype ? { archetype: this.currentArchtype } : {})
+    };
+  }
+
+  restore(saved: SavedVitals, report: Report): void {
+    this.characterName = saved.name;
+    this.character.Name = saved.name;
+    this.startingYear = saved.startingYear;
+    this.startingAge = saved.startingAge;
+    this.targetExperience = saved.targetExperience;
+    if (saved.archetype && this.archtypes.includes(saved.archetype)) this.currentArchtype = saved.archetype;
+    else if (saved.archetype) report(`the archetype '${saved.archetype}' isn't offered`);
+    this.startingYearChanged.next(this.startingYear);
+    this.birthYearChanged.next(this.yearOfBirth);
+    this.characterChanged.emit(this.character);
     this.ref.detectChanges();
   }
 

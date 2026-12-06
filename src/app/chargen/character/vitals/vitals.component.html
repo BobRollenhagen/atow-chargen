@@ -8,7 +8,7 @@
   <select name="archtype" id="archtype" #archtype (change)="currentArchtypeChanged()">
     <option hidden disabled selected value> -- select an option -- </option>
     @for (archtype of archtypes; track archtype) {
-      <option class="opt">{{ archtype | archtype }}</option>
+      <option class="opt" [selected]="archtype === currentArchtype">{{ archtype | archtype }}</option>
     }
   </select>
 </span>

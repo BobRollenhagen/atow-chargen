@@ -5,6 +5,7 @@ import { Citation, LifeEventOutcome } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { RngService } from '../../../utils/rng.service';
 import { SetExpComponent } from '../../../utils/set-exp/set-exp.component';
+import { Report, SavedLifeEvent } from '../../../character/saved';
 
 /** A roll on the random life event table, and sharing out the XP it gives or takes. */
 @Component({
@@ -112,6 +113,33 @@ export class RandomLifeEventComponent implements OnInit {
   onChange(): void {
     this.changed.emit();
     if (this.isComplete) this.complete.emit(this.experience);
+  }
+
+  snapshot(): SavedLifeEvent {
+    return {
+      roll: this.currentRoll,
+      rerolls: this.rerollCount,
+      applyModifiers: this.applySuggestedModifiers,
+      accepted: this.acceptance,
+      modifiers: this.acceptance ? this.acceptedModifiers.map(({ label, value }) => ({ label, value })) : [],
+      shares: (this.setExp?.toArray() ?? []).map(set => set.snapshot())
+    };
+  }
+
+  /** Takes the saved roll and the modifiers it was accepted with, instead of rolling, and shares its XP out as saved. */
+  restore(saved: SavedLifeEvent, report: Report): void {
+    this.currentRoll = saved.roll;
+    this.rerollCount = saved.rerolls;
+    this.applySuggestedModifiers = saved.applyModifiers;
+    this.acceptance = saved.accepted;
+    this.acceptedModifiers = saved.accepted ? saved.modifiers.map(({ label, value }) => ({ label, value })) : [];
+    this.ref.detectChanges();
+    if (!saved.accepted) return this.onChange();
+    (this.setExp?.toArray() ?? []).forEach((set, index) => {
+      const share = saved.shares[index];
+      if (share) set.restore(share, report);
+    });
+    this.onChange();
   }
 
   modifierSign(value: number): string {

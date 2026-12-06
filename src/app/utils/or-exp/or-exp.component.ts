@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, negate, openParams, toAward } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
+import { Report, SavedPick } from '../../character/saved';
 import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
 
 /** One stat out of a list. A stat with parameters left to choose asks for them once picked. */
@@ -32,7 +33,7 @@ export class OrExpComponent {
   selectedIndex = 0;
   private last?: Award;
 
-  constructor(private readonly rules: RulesService) {}
+  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
 
   get selectedValue(): StatRef | undefined {
     return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];
@@ -56,6 +57,28 @@ export class OrExpComponent {
 
   isDisabled(index: number): boolean {
     return this.disabledOptionIndexes.includes(index);
+  }
+
+  /** The option picked, by its catalog key, and the parameters filled in after. */
+  snapshot(): SavedPick {
+    const selected = this.selectedValue;
+    if (!selected) return {};
+    return { option: this.rules.catalog.key(selected), ...(this.needsDetail && this.detail ? { params: this.detail.snapshot() } : {}) };
+  }
+
+  /** Picks a saved option again; one this list no longer offers is reported and left unpicked. */
+  restore(saved: SavedPick, report: Report): void {
+    if (saved.option === undefined) return;
+    const index = this.options.findIndex(option => this.rules.catalog.key(option) === saved.option);
+    if (index < 0 || this.isDisabled(index)) {
+      report(`'${saved.option}' is no longer offered`);
+      return;
+    }
+    this.selectedIndex = index + 1;
+    this.ref.detectChanges();
+    if (saved.params) this.detail?.restore(saved.params, report);
+    this.picked.emit(index);
+    this.update();
   }
 
   onOrChanged(select: HTMLSelectElement): void {
