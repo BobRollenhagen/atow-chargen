@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { ParamOption, StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, OpenParam, fillTemplate, negate, openParams, paramOptions, toAward, withParam } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
+import { Report, SavedParams } from '../../character/saved';
 
 /**
  * Fills in the parameters of a stat that are left to the player: a list to
@@ -90,9 +91,31 @@ export class StatChoiceComponent {
     this.set(param, value || undefined);
   }
 
+  /** The values filled in, by parameter name. */
+  snapshot(): SavedParams {
+    return { ...this.values };
+  }
+
+  /** Fills in saved values; one a list no longer offers is reported and left empty. */
+  restore(saved: SavedParams, report: Report): void {
+    for (const param of this.params) {
+      const value = saved[param.name];
+      if (value === undefined) continue;
+      const list = this.options(param);
+      if (list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
+      else this.values[param.name] = value;
+    }
+    this.notify();
+  }
+
   private set(param: OpenParam, value: string | undefined): void {
     if (value === undefined) delete this.values[param.name];
     else this.values[param.name] = value;
+    this.notify();
+  }
+
+  /** Tells listeners what changed since the last time. */
+  private notify(): void {
     const current = this.experience;
     if (JSON.stringify(current) === JSON.stringify(this.last)) return;
     this.choice.emit({ add: current ? [current] : [], remove: this.last ? [negate(this.last)] : [] });

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
 import { Award, AwardChange, StatOption, openParams } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
+import { Report, SavedPick } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
 import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
 
@@ -40,7 +41,7 @@ export class PickExpComponent {
   private _options: readonly StatOption[] = [];
   private keys: string[] = [];
 
-  constructor(private readonly rules: RulesService) {}
+  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
 
   @Input({ required: true })
   set options(value: readonly StatOption[]) {
@@ -69,6 +70,22 @@ export class PickExpComponent {
 
   get isComplete(): boolean {
     return this.experience.length === this.count;
+  }
+
+  /** Each pick: the option and its parameters, or for free text, just the text. */
+  snapshot(): SavedPick[] {
+    if (this.isDirectFreeformOption) return (this.freeform?.toArray() ?? []).map(part => ({ params: part.snapshot() }));
+    return (this.pickers?.toArray() ?? []).map(part => part.snapshot());
+  }
+
+  /** Makes the saved picks again, one at a time, since each limits what the next may take. */
+  restore(saved: readonly SavedPick[], report: Report): void {
+    this.ref.detectChanges();
+    saved.slice(0, this.count).forEach((pick, index) => {
+      if (this.isDirectFreeformOption) this.freeform?.toArray()[index]?.restore(pick.params ?? {}, report);
+      else this.pickers?.toArray()[index]?.restore(pick, report);
+      this.ref.detectChanges();
+    });
   }
 
   /** The options another pick has used up, so this pick can't take them. */

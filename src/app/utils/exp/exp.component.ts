@@ -3,6 +3,7 @@ import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
 import { Experience } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
+import { Report, SavedExperience } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 import { SetExpComponent } from '../set-exp/set-exp.component';
@@ -89,6 +90,26 @@ export class ExpComponent {
       ...(this.pickChoices?.toArray() ?? []).flatMap(pick => pick.experience),
       ...(this.setChoices?.toArray() ?? []).filter(set => set.isComplete).flatMap(set => set.experience)
     ];
+  }
+
+  /** The choices made here, by kind, in the order the list asks them. */
+  snapshot(): SavedExperience {
+    return {
+      or: (this.orChoices?.toArray() ?? []).map(choice => choice.snapshot()),
+      params: (this.statChoices?.toArray() ?? []).map(choice => choice.snapshot()),
+      picks: (this.pickChoices?.toArray() ?? []).map(choice => choice.snapshot()),
+      shares: (this.setChoices?.toArray() ?? []).map(choice => choice.snapshot())
+    };
+  }
+
+  /** Makes the saved choices again. */
+  restore(saved: SavedExperience, report: Report): void {
+    const each = <T>(parts: QueryList<T> | undefined, values: readonly unknown[], restore: (part: T, index: number) => void) =>
+      (parts?.toArray() ?? []).slice(0, values.length).forEach(restore);
+    each(this.orChoices, saved.or, (choice, index) => choice.restore(saved.or[index], report));
+    each(this.statChoices, saved.params, (choice, index) => choice.restore(saved.params[index], report));
+    each(this.pickChoices, saved.picks, (choice, index) => choice.restore(saved.picks[index], report));
+    each(this.setChoices, saved.shares, (choice, index) => choice.restore(saved.shares[index], report));
   }
 
   onChoice(change: AwardChange): void {

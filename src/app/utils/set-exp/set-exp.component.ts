@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { Award, AwardChange, StatOption, negate } from '../../rules-engine/experience';
+import { Report, SavedShare } from '../../character/saved';
 import { clamp } from '../numbers';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 
@@ -96,6 +97,23 @@ export class SetExpComponent implements OnInit {
 
   ngOnInit(): void {
     this._quantity = Math.sign(this.limit) > 0 ? this.max : this.min;
+  }
+
+  /** The stat and amount here, and the shares of what is left after. */
+  snapshot(): SavedShare {
+    const next = this.recSetExp?.snapshot();
+    return { pick: this.picker?.snapshot()[0] ?? {}, quantity: this.quantity, ...(next ? { next } : {}) };
+  }
+
+  /** Shares the XP out as saved: this stat and amount, then the rest. */
+  restore(saved: SavedShare, report: Report): void {
+    this.ref.detectChanges();
+    this.picker?.restore([saved.pick], report);
+    this.quantity = saved.quantity;
+    if (this.counter) this.counter.nativeElement.valueAsNumber = this.quantity;
+    this.ref.detectChanges();
+    if (saved.next) this.recSetExp?.restore(saved.next, report);
+    this.onChange();
   }
 
   onPicked(selections: number[]): void {

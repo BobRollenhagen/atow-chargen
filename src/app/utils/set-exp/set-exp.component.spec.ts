@@ -72,4 +72,37 @@ describe('SetExpComponent', () => {
     await choose(fixture, selects()[1], 2);
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: -25 }, { Stat: 'attribute:wit', Quantity: -15 }]);
   });
+
+  it('saves each share and restores them in a new list', async () => {
+    const options = [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }] satisfies StatOption[];
+    create(50, options);
+    await choose(fixture, selects()[0], 1);
+    const counter = one<HTMLInputElement>(fixture, 'input.counter');
+    counter.valueAsNumber = 35;
+    counter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await choose(fixture, selects()[1], 2);
+    const saved = component.snapshot();
+    expect(saved).toEqual({
+      pick: { option: 'attribute:might' }, quantity: 35,
+      next: { pick: { option: 'attribute:wit' }, quantity: 15 }
+    });
+
+    create(50, options);
+    const problems: string[] = [];
+    component.restore(saved, problem => problems.push(problem));
+    fixture.detectChanges();
+    expect(problems).toEqual([]);
+    expect(component.isComplete).toBe(true);
+    expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 35 }, { Stat: 'attribute:wit', Quantity: 15 }]);
+    expect(changes.at(-1)?.add).toEqual(component.experience);
+  });
+
+  it('reports a saved stat the list no longer offers', () => {
+    create(50, [{ Stat: 'attribute:might' }]);
+    const problems: string[] = [];
+    component.restore({ pick: { option: 'attribute:wit' }, quantity: 50 }, problem => problems.push(problem));
+    expect(problems).toEqual(["'attribute:wit' is no longer offered"]);
+    expect(component.isComplete).toBe(false);
+  });
 });
