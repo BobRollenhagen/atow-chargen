@@ -90,4 +90,40 @@ describe('RandomLifeEventComponent', () => {
     await accept();
     expect(fixture.nativeElement.textContent).toContain('Free allocation total: -100');
   });
+
+  it('restores a saved roll without rolling, and shares its XP out as saved', async () => {
+    create(1, [6, 6]);
+    await accept();
+    expect(component.outcome.Label).toBe('Windfall');
+    const shares = component.setExp.toArray();
+    shares[0].restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
+    shares[1].restore({ pick: { option: 'attribute:might' }, quantity: 25 }, () => {});
+    fixture.detectChanges();
+    expect(component.isComplete).toBe(true);
+    const saved = component.snapshot();
+    expect(saved).toMatchObject({ roll: 12, rerolls: 0, applyModifiers: true, accepted: true });
+
+    create(1, [1, 1]);
+    const problems: string[] = [];
+    component.restore(saved, problem => problems.push(problem));
+    fixture.detectChanges();
+    expect(problems).toEqual([]);
+    expect(component.currentRoll).toBe(12);
+    expect(component.isComplete).toBe(true);
+    expect(component.experience).toEqual([{ Stat: 'skill:running', Quantity: 25 }, { Stat: 'attribute:might', Quantity: 25 }]);
+  });
+
+  it('keeps the modifiers a saved roll was accepted with, whatever is suggested on loading', async () => {
+    create(2, [6, 5], [{ label: 'Privileged upbringing', value: 1 }]);
+    await accept();
+    expect(component.finalRoll).toBe(12);
+    const saved = component.snapshot();
+    expect(saved.modifiers).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
+
+    create(2, [1, 1], [{ label: 'Hard times', value: -3 }]);
+    component.restore(saved, () => {});
+    fixture.detectChanges();
+    expect(component.finalRoll).toBe(12);
+    expect(component.appliedModifiers).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
+  });
 });

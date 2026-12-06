@@ -12,7 +12,7 @@
           }
         </select>
       } @else {
-        <input [id]="inputId(param)" type="text" [placeholder]="placeholder(param)"
+        <input [id]="inputId(param)" type="text" [placeholder]="placeholder(param)" [value]="value(param)"
           #paramText (blur)="onText(param, paramText)" [required]="true" [minLength]="1" />
       }
     }
